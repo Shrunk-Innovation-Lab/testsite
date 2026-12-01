@@ -1,0 +1,327 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0f1c"><title>SmartFooty · Bluetooth</title>
+<style>
+:root{--bg:#0a0f1c;--card:#121a2e;--card2:#182340;--line:#22304f;--ink:#eef2fb;--mute:#8b98b8;
+--green:#2fbf71;--amber:#f0a92e;--red:#e5484d;--blue:#3b82f6;--leather:#a3171d}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);
+font:15px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:980px;margin:0 auto;padding:12px 16px 28px}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin:4px 0 12px}
+header .logo{justify-self:start}
+.title{font-weight:800;font-size:20px;letter-spacing:.2px;text-align:center;white-space:nowrap;line-height:1.15}
+.title small{display:block;font-size:12px;font-weight:600;color:var(--mute);letter-spacing:.3px}
+header .pill{justify-self:end}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:.2px}
+.logo{height:42px;width:auto;display:block}.brand span{color:var(--mute);font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--card);
+border:1px solid var(--line);font-size:12px;color:var(--mute);white-space:nowrap;max-width:100%;overflow:hidden}
+.dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:var(--mute)}
+@media(max-width:379px){.title{font-size:18px}header .pill{padding:4px 8px;font-size:11px}}.dot.ok{background:var(--green);box-shadow:0 0 0 3px #2fbf7133}
+.dot.warn{background:var(--amber)}.dot.bad{background:var(--red)}
+.grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:820px){.grid{grid-template-columns:1.25fr 1fr}.span2{grid-column:1/3}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.card h2{margin:0 0 10px;font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.8px;
+display:flex;justify-content:space-between;align-items:center}
+.stage{position:relative;aspect-ratio:1/1;max-height:440px;margin:0 auto;border-radius:12px;
+background:radial-gradient(120% 90% at 50% 20%,#1c2a4d 0%,#0e1528 70%)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:auto}
+.shadow{position:absolute;left:22%;right:22%;bottom:7%;height:9%;border-radius:50%;
+background:radial-gradient(closest-side,rgba(0,0,0,.55),rgba(0,0,0,0));filter:blur(2px)}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--card2);border-radius:12px;padding:9px 10px}
+.stat small{display:block;color:var(--mute);font-size:12px}.stat b{font-size:22px;font-variant-numeric:tabular-nums}
+.stat i{font-style:normal;color:var(--mute);font-size:12px;margin-left:3px}
+.bat{display:flex;align-items:center;gap:14px}
+.cell{position:relative;width:64px;height:30px;border:2px solid var(--mute);border-radius:7px;padding:3px}
+.cell:after{content:"";position:absolute;right:-7px;top:8px;width:4px;height:10px;border-radius:0 3px 3px 0;background:var(--mute)}
+.fill{height:100%;border-radius:3px;background:var(--green);width:0;transition:width .6s}
+.big{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}.sub{color:var(--mute);font-size:13px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{padding:6px 11px;border-radius:999px;font-size:13px;font-weight:600;background:var(--card2);color:var(--ink)}
+.chip.g{background:#173d2a;color:#7ee2a8}.chip.a{background:#45330f;color:#ffd38a}.chip.b{background:#13284f;color:#9cc2ff}
+.chip.o{background:#3f2a12;color:#ffc27a}
+.mode{display:flex;align-items:center;gap:9px;font-size:20px;font-weight:800}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+button,select{font:inherit;border:0;border-radius:12px;padding:11px 12px;color:var(--ink);background:var(--card2);cursor:pointer}
+button:active{transform:scale(.98)}button.p{background:var(--blue)}button.d{background:#3a1619;color:#ffb3b5;border:1px solid #6b2328}
+button.s{background:transparent;border:1px solid var(--line);color:var(--mute);padding:8px 11px;font-size:13px}
+select{padding:8px 10px;border:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
+.diag{margin-top:10px;font-size:12px;color:var(--mute);background:#0d1424;border-radius:10px;padding:8px 10px}
+a.lbtn{display:inline-block;text-decoration:none;border-radius:12px;padding:9px 14px;background:var(--card2);color:var(--ink);border:1px solid var(--line);font-size:14px}
+footer{margin-top:14px;color:var(--mute);font-size:12px;text-align:center}
+.credit{margin-top:8px;opacity:.8;letter-spacing:.2px}
+#ov{display:none;position:fixed;inset:0;background:rgba(6,10,20,.94);z-index:9;align-items:center;justify-content:center;padding:24px}
+#ov div{max-width:420px;text-align:center;font-size:17px;line-height:1.5}
+#ov button{margin-top:16px}
+</style></head><body><div class="wrap">
+<header><img class="logo" alt="NXTplay" src="data:image/png;base64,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"><div class="title">SmartFooty<small id="dn"></small></div>
+<button class="pill" onclick="connect()"><span class="dot" id="ldot"></span><span id="link">Connect</span></button></header>
+<div class="grid">
+<section class="card"><h2>Orientation <span id="hz"></span></h2>
+<div class="stage"><div class="shadow"></div><canvas id="cv" width="260" height="260"></canvas></div>
+<div class="tools"><button class="p" onclick="zero()">Zero orientation</button>
+<label class="sub">Long axis <select id="ax" onchange="setAxis(this.value)"><option>X</option><option>Y</option><option>Z</option></select></label></div>
+<div class="stats" style="margin-top:10px">
+<div class="stat"><small>Yaw</small><b id="yaw">–</b><i>°</i></div>
+<div class="stat"><small>Pitch</small><b id="pit">–</b><i>°</i></div>
+<div class="stat"><small>Roll</small><b id="rol">–</b><i>°</i></div></div></section>
+<div style="display:grid;gap:12px">
+<section class="card"><h2>Motion <button class="s" onclick="pkMax=0;spMax=0">Reset peaks</button></h2>
+<div class="stats">
+<div class="stat"><small>Accel</small><b id="g">–</b><i>g</i></div>
+<div class="stat"><small>Peak</small><b id="pk">–</b><i>g</i></div>
+<div class="stat"><small>Spin</small><b id="sp">–</b><i>°/s</i></div></div>
+<div class="sub" style="margin-top:8px">Peak spin <b id="spm">–</b> °/s</div></section>
+<section class="card"><h2>Battery</h2>
+<div class="bat"><div class="cell"><div class="fill" id="bfill"></div></div>
+<div><div class="big" id="bpct">–</div><div class="sub" id="bv">–</div></div></div>
+<div class="chips"><span class="chip" id="src">–</span><span class="chip" id="chg">–</span></div></section>
+<section class="card"><h2>Power</h2>
+<div class="mode"><span class="dot" id="pdot"></span><span id="pm">–</span></div>
+<div class="sub" id="psub" style="margin-top:4px">–</div>
+<div class="btns"><button class="p" id="slp" onclick="sleepWake()">Sleep</button>
+<button class="d" onclick="pwr('off')">Power off</button></div>
+<button class="d" id="cancel" style="display:none;width:100%;margin-top:8px;background:#2b2210;color:#ffd38a;border-color:#6b5420" onclick="pwr('on')">Cancel power-off</button>
+<div class="row"><span class="sub">Sleep when no viewer is connected for</span>
+<select id="idle" onchange="cmd('idle='+this.value)"><option value="0">Never</option><option value="60">1 min</option>
+<option value="300">5 min</option><option value="900">15 min</option></select></div>
+<div class="diag" id="diag">Last sleep: –</div>
+<div class="row"><span class="sub">What it did while nobody was watching</span><button class="lbtn" onclick="showLog()">Power log</button></div></section>
+<section class="card"><h2>Firmware <span id="fwv"></span></h2>
+<div class="sub" id="hp">–</div>
+<div class="row"><span class="sub">Install a <b>.ino.bin</b> over Bluetooth (about 1–8 min)</span><button class="lbtn" onclick="$('fwfile').click()">Update firmware</button></div>
+<input type="file" id="fwfile" accept=".bin" style="display:none" onchange="otaStart(this.files[0]);this.value=''">
+<div id="otab" style="display:none;margin-top:10px"><div style="height:10px;background:var(--card2);border-radius:6px;overflow:hidden"><div id="otaf" style="height:100%;width:0;background:var(--green)"></div></div><div class="sub" id="otat" style="margin-top:6px"></div></div></section>
+</div></div>
+<footer><div id="foot">–</div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
+<div id="ov"><div><div id="ovt"></div><button class="s" onclick="ovHide()">Dismiss</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+let DN='',q=[1,0,0,0],ref=[1,0,0,0],pkMax=0,spMax=0,AX=0,idleSet=false;
+try{AX='XYZ'.indexOf(localStorage.getItem('ax')||'X');if(AX<0)AX=0;}catch(e){}
+$('ax').value='XYZ'[AX];
+function setAxis(v){AX='XYZ'.indexOf(v);try{localStorage.setItem('ax',v)}catch(e){}}
+const mul=(a,b)=>[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],
+ a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];
+const conj=a=>[a[0],-a[1],-a[2],-a[3]];
+function zero(){ref=conj(q);}
+// ---- AFL ball, ray-traced per pixel (orthographic; screen right = world x, up = world z, viewer at -y)
+const cv=$('cv'),cx=cv.getContext('2d'),N=cv.width,img=cx.createImageData(N,N),D=img.data,EXT=1.3;
+const LA=1.0,SA=0.62;                     // long and short semi-axes
+const L=(()=>{const v=[-0.45,-0.75,0.55],n=Math.hypot(...v);return v.map(x=>x/n)})();
+const H=(()=>{const v=[L[0],L[1]-1,L[2]],n=Math.hypot(...v);return v.map(x=>x/n)})(); // half vector, view = -y
+function hash(x,y,z){const s=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return s-Math.floor(s);}
+function draw(){
+ const Q=mul(ref,q),[w,x,y,z]=Q;
+ const R=[[1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y)],[2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x)],[2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)]];
+ const ra=[SA,SA,SA];ra[AX]=LA;const U=(AX+1)%3,V=(AX+2)%3;
+ // body-frame image of the world ray direction (0,1,0) and of the screen axes
+ const dB=[R[1][0],R[1][1],R[1][2]],ex=[R[0][0],R[0][1],R[0][2]],ez=[R[2][0],R[2][1],R[2][2]];
+ const Dn=[dB[0]/ra[0],dB[1]/ra[1],dB[2]/ra[2]],A=Dn[0]*Dn[0]+Dn[1]*Dn[1]+Dn[2]*Dn[2];
+ let k=0;
+ for(let j=0;j<N;j++){const sz=EXT*(1-2*(j+.5)/N);
+  for(let i=0;i<N;i++,k+=4){const sx=EXT*(2*(i+.5)/N-1);
+   const o=[sx*ex[0]-3*dB[0]+sz*ez[0],sx*ex[1]-3*dB[1]+sz*ez[1],sx*ex[2]-3*dB[2]+sz*ez[2]];
+   const On=[o[0]/ra[0],o[1]/ra[1],o[2]/ra[2]];
+   const B=2*(On[0]*Dn[0]+On[1]*Dn[1]+On[2]*Dn[2]),C=On[0]*On[0]+On[1]*On[1]+On[2]*On[2]-1,disc=B*B-4*A*C;
+   if(disc<=0){D[k+3]=0;continue;}
+   const t=(-B-Math.sqrt(disc))/(2*A),p=[o[0]+t*dB[0],o[1]+t*dB[1],o[2]+t*dB[2]];
+   let nb=[p[0]/(ra[0]*ra[0]),p[1]/(ra[1]*ra[1]),p[2]/(ra[2]*ra[2])];
+   const nw=[R[0][0]*nb[0]+R[0][1]*nb[1]+R[0][2]*nb[2],R[1][0]*nb[0]+R[1][1]*nb[1]+R[1][2]*nb[2],R[2][0]*nb[0]+R[2][1]*nb[1]+R[2][2]*nb[2]];
+   const nl=Math.hypot(...nw);nw[0]/=nl;nw[1]/=nl;nw[2]/=nl;
+   // leather base + grain
+   let r=163,g=26,b=32;const gr=(hash(p[0]*40,p[1]*40,p[2]*40)-.5)*16;r+=gr;g+=gr*.4;b+=gr*.4;
+   // four panel seams around the long axis
+   const pu=p[U],pv=p[V],rp=Math.hypot(pu,pv)+1e-6,phi=Math.atan2(pv,pu),pl=p[AX];
+   const dq=Math.abs(((phi%(Math.PI/2))+Math.PI/2)%(Math.PI/2)-Math.PI/4);
+   const seam=(Math.PI/4-dq)*rp;               // arc distance to nearest seam
+   if(seam<0.016){const f=0.45+0.4*(seam/0.016);r*=f;g*=f;b*=f;}
+   // laces along the seam facing the viewer at zero orientation (phi = 180 deg), middle of the ball
+   const dl=Math.abs(Math.abs(phi)-Math.PI)*rp;
+   if(Math.abs(pl)<0.36&&dl<0.07){
+     const st=((pl+0.36)/0.072)%1;
+     if(st>0.18&&st<0.72&&dl<0.058){r=238;g=232;b=218;}
+     else if(dl<0.012){r*=.4;g*=.4;b*=.4;}
+   }
+   const dif=Math.max(0,nw[0]*L[0]+nw[1]*L[1]+nw[2]*L[2]);
+   const spec=Math.pow(Math.max(0,nw[0]*H[0]+nw[1]*H[1]+nw[2]*H[2]),36)*0.55;
+   const rim=Math.pow(1-Math.abs(nw[1]),3)*0.18;
+   const sh=0.28+0.82*dif;
+   D[k]=Math.min(255,r*sh+255*spec+40*rim);D[k+1]=Math.min(255,g*sh+235*spec+45*rim);D[k+2]=Math.min(255,b*sh+220*spec+70*rim);D[k+3]=255;
+  }}
+ cx.putImageData(img,0,0);
+ const d=180/Math.PI;
+ $('yaw').textContent=(Math.atan2(2*(w*z+x*y),1-2*(y*y+z*z))*d).toFixed(0);
+ $('pit').textContent=(Math.asin(Math.max(-1,Math.min(1,2*(w*y-z*x))))*d).toFixed(0);
+ $('rol').textContent=(Math.atan2(2*(w*x+y*z),1-2*(x*x+y*y))*d).toFixed(0);
+ requestAnimationFrame(draw);}
+// ---- data
+function pct(mv){const V=[3300,3500,3600,3700,3750,3800,3850,3900,4000,4100,4200],P=[0,5,10,20,30,40,50,60,75,90,100];
+ if(mv<=V[0])return 0;for(let k=1;k<V.length;k++)if(mv<V[k])return Math.round(P[k-1]+(P[k]-P[k-1])*(mv-V[k-1])/(V[k]-V[k-1]));return 100;}
+function mmss(t){return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');}
+function link(ok,txt){$('ldot').className='dot '+(ok?'ok':'bad');$('link').textContent=txt;}
+function show(d){
+ q=[d.r,d.i,d.j,d.k];pkMax=Math.max(pkMax,d.pk);spMax=Math.max(spMax,d.sp);
+ link(d.ok,d.ok?('Live · '+d.hz+' Hz'):'IMU not found');$('hz').textContent=d.hz+' Hz';
+ $('g').textContent=d.g.toFixed(2);$('pk').textContent=pkMax.toFixed(1);$('sp').textContent=d.s.toFixed(0);$('spm').textContent=spMax.toFixed(0);
+ const onBat=d.src=='bat',p=pct(d.v);
+ $('bpct').textContent=onBat?p+'%':(d.cs=='full'?'Full':'Charging');
+ $('bv').textContent=(d.v/1000).toFixed(2)+' V'+(onBat?'':' · % shown on battery only');
+ $('bfill').style.width=(onBat?p:(d.cs=='full'?100:Math.max(p,8)))+'%';
+ $('bfill').style.background=onBat?(p<15?'var(--red)':p<35?'var(--amber)':'var(--green)'):'var(--blue)';
+ const S={bat:['On battery','o'],ext:['5 V charger / wireless','g'],usb:['USB computer','b']}[d.src]||['?',''];
+ $('src').textContent=S[0];$('src').className='chip '+S[1];
+ const C={chg:['Charging','a'],full:['Charge complete','g'],off:['Not charging','']}[d.cs]||['?',''];
+ $('chg').textContent=C[0];$('chg').className='chip '+C[1];
+ const off=d.pm=='offpend',sb=d.pm=='standby';
+ $('pm').textContent=off?'Power-off pending':sb?'Asleep':'Awake';$('pdot').className='dot '+(off||sb?'warn':'ok');
+ $('cancel').style.display=off?'':'none';
+ $('slp').textContent=sb?'Wake':'Sleep';
+ let sub='Started by '+d.why;
+ if(off)sub='Switches off when USB or the charger is removed';
+ else if(sb)sub='Sensor off, Bluetooth on · tap Wake to start · switches off after 2 h asleep with no viewer connected';
+ else if(d.im==0)sub+=' · auto-sleep off';
+ else if(d.vw)sub+=' · stays awake while connected';
+ else sub+=' · sleeps in '+mmss(Math.max(0,d.im-d.id));
+ $('psub').textContent=sub;
+ $('diag').textContent='Last event: '+d.last+(d.sd&&d.sd!='-'?' · Last sleep: '+d.sd:'');
+ if(!idleSet){$('idle').value=String(d.im);idleSet=true;}
+ $('fwv').textContent=d.fw||'';
+ if(d.dn&&d.dn!=DN){DN=d.dn;$('dn').textContent=DN;document.title=DN+' · SmartFooty';}
+ $('foot').textContent=(d.fw?'Firmware '+d.fw+' · ':'')+'Up '+mmss(d.up)+' · last reset: '+d.rr+' · brown-outs: '+d.bo+' · power source is estimated (no 5 V sense pin on rev22c)';}
+// ---- power actions
+function ov(t){$('ovt').textContent=t;$('ov').style.display='flex';}
+function ovHide(){$('ov').style.display='none';}
+
+// ---- Bluetooth link
+const OTAC='4e585450-4c41-5900-0000-000000000006';let chO=null,otaRun=false,quiet=false;
+const SVC='4e585450-4c41-5900-0000-000000000001',MOT='4e585450-4c41-5900-0000-000000000002',
+ STA='4e585450-4c41-5900-0000-000000000003',CMD='4e585450-4c41-5900-0000-000000000004',LOGC='4e585450-4c41-5900-0000-000000000005';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let dev=null,chM=null,chS=null,chC=null,chL=null,st={},mo=null,lastShow=0,expectGone='';
+let chain=Promise.resolve();                       // Web Bluetooth allows one GATT operation at a time
+function gatt(f){const p=chain.then(f,f);chain=p.catch(()=>{});return p;}
+function connected(){return !!(dev&&dev.gatt.connected);}
+async function connect(all){
+ if(!navigator.bluetooth){ov('This browser has no Web Bluetooth. Use Chrome on a computer or Android, or the Bluefy browser on iPhone.');return;}
+ if(connected()){if(confirm('Disconnect from '+(DN||'the ball')+'?'))dev.gatt.disconnect();return;}
+ try{
+  if(!dev){
+   dev=await navigator.bluetooth.requestDevice(all===true?{acceptAllDevices:true,optionalServices:[SVC]}
+     :{filters:[{namePrefix:'NXTplay_SF'},{services:[SVC]}],optionalServices:[SVC]});
+   dev.addEventListener('gattserverdisconnected',onGone);
+  }
+  link(false,'Connecting…');
+  const s=await (await dev.gatt.connect()).getPrimaryService(SVC);
+  chM=await s.getCharacteristic(MOT);chS=await s.getCharacteristic(STA);chC=await s.getCharacteristic(CMD);chL=await s.getCharacteristic(LOGC);chO=await s.getCharacteristic(OTAC);
+  chM.addEventListener('characteristicvaluechanged',onMotion);
+  await gatt(()=>chM.startNotifications());
+  if(dev.name&&dev.name!=DN){DN=dev.name;$('dn').textContent=DN;}
+  expectGone='';statusLoop();
+ }catch(e){
+  if(e.name!='NotFoundError'&&!quiet)ov('Could not connect: '+e.message+'. Make sure the ball is switched on (if it was off, plug in USB or put it on the charger), then try again. If you picked a device that isn\'t a SmartFooty, reload the page.');
+  if(e.name!='NotFoundError'&&all===true)dev=null;
+  idle();
+ }
+}
+function onMotion(ev){
+ const v=ev.target.value,i16=o=>v.getInt16(o,true),u16=o=>v.getUint16(o,true);
+ mo={r:i16(2)/16384,i:i16(4)/16384,j:i16(6)/16384,k:i16(8)/16384,g:u16(10)/100,pk:u16(12)/100,sp:u16(14),s:u16(14),mv:u16(16),fl:v.getUint8(18),hz:v.getUint8(19)};
+ q=[mo.r,mo.i,mo.j,mo.k];
+ if(performance.now()-lastShow>100)render();
+}
+async function statusLoop(){
+ while(connected()){
+  if(!otaRun)try{const v=await gatt(()=>chS.readValue());const t=new TextDecoder().decode(v);if(t.length>2){st=JSON.parse(t);render();}}catch(e){}
+  await sleep(1000);
+ }
+}
+function render(){
+ if(!st.fw)return;
+ lastShow=performance.now();
+ const m=mo||{r:q[0],i:q[1],j:q[2],k:q[3],g:0,pk:0,sp:0,s:0,hz:st.hz};
+ show(Object.assign({},st,m,{hz:m.hz||st.hz,vw:1,v:st.v}));
+ link(true,st.pm=='standby'?'Connected · asleep':'Live · '+(m.hz||st.hz)+' Hz');
+ $('hp').textContent=(st.dn?st.dn+' · ':'')+(st.hp?'free memory '+st.hp+' KB':'');
+}
+function idle(){
+ link(false,dev?'Reconnect':'Connect');
+ $('pm').textContent=expectGone||'Not connected';$('pdot').className='dot '+(expectGone?'warn':'bad');
+ $('psub').innerHTML='';
+ $('psub').append(expectGone=='Switched off'?'Plug in USB or put it on the charger to switch it on, then tap Reconnect. ':expectGone?'Tap Reconnect. ':'Tap Connect at the top and pick your ball ('+(DN||'NXTplay_SF_…')+'). ');
+ if(!dev){const a=document.createElement('a');a.href='#';a.textContent='Not in the list? Show all Bluetooth devices';a.style.color='#9cc2ff';a.onclick=e=>{e.preventDefault();connect(true);};$('psub').append(a);}
+}
+function onGone(){chM=chS=chC=chL=chO=null;idle();}
+async function cmd(c){if(!connected())return;try{await gatt(()=>chC.writeValue(new TextEncoder().encode(c)));}catch(e){}}
+async function pwr(a){
+ if(a=='off'&&!confirm('Switch off now? USB or a charger switches it back on.'))return;
+ expectGone=a=='off'?'Switched off':'';
+ await cmd(a);
+ if(a=='off')ov('Switching off. On USB it stays on until USB is unplugged. USB or a charger switches it back on.');
+}
+async function sleepWake(){await cmd(st.pm=='standby'?'wake':'sleep');}   // Bluetooth stays connected either way
+async function showLog(){
+ if(!connected()){ov('Connect to the ball first.');return;}
+ let t='';
+ for(let n=0;n<20;n++){
+  await cmd('log:'+n);await sleep(200);
+  const s=new TextDecoder().decode(await gatt(()=>chL.readValue()));
+  t+=s;if(s.length<480)break;
+ }
+ $('ovt').innerHTML='';const pre=document.createElement('pre');pre.textContent=t||'(empty)';
+ pre.style.cssText='text-align:left;font-size:12px;max-height:65vh;overflow:auto;white-space:pre;background:#0d1424;padding:10px;border-radius:10px';
+ $('ovt').appendChild(pre);$('ov').style.display='flex';
+}
+// ---- firmware update over Bluetooth (v27+)
+function otaUi(p,txt){$('otab').style.display='block';$('otaf').style.width=(p*100).toFixed(1)+'%';$('otat').textContent=txt;}
+async function otaState(){const v=await gatt(()=>chO.readValue());return {rx:v.getUint32(0,true),st:v.getUint8(4),err:v.getUint8(5)};}
+async function otaStart(f){
+ if(!f)return;
+ if(!connected()||!chO){ov('Connect to the ball first. Bluetooth updates need firmware v27 or later on the ball; older balls need one USB upload.');return;}
+ if(/merged|bootloader|partitions/i.test(f.name)){ov('That is a USB-only file. Pick the .ino.bin (not merged, bootloader or partitions).');return;}
+ const img=new Uint8Array(await f.arrayBuffer());
+ if(img.length<100000||img[0]!=0xE9){ov('That does not look like SmartFooty firmware (.ino.bin).');return;}
+ if(!confirm('Install '+f.name+' ('+(img.length/1024).toFixed(0)+' KB) on '+(DN||'the ball')+' over Bluetooth? Keep this page open and the device close. It takes a few minutes.'))return;
+ otaRun=true;let ok=false;const t0=performance.now();
+ try{
+  otaUi(0,'Starting…');
+  await cmd('ota:begin:'+img.length);
+  let s;for(let k=0;k<40;k++){await sleep(250);s=await otaState();if(s.st!=0)break;}
+  if(!s||s.st!=1)throw new Error('the ball refused the update (error '+(s?s.err:'?')+')');
+  const nr=!!chO.writeValueWithoutResponse;let size=240,off=0,n=0;
+  while(off<img.length){
+   const len=Math.min(size-4,img.length-off),pkt=new Uint8Array(4+len);
+   new DataView(pkt.buffer).setUint32(0,off,true);pkt.set(img.subarray(off,off+len),4);
+   try{await gatt(()=>nr?chO.writeValueWithoutResponse(pkt):chO.writeValue(pkt));}
+   catch(e){if(size>24){size=size>180?180:size>120?120:24;continue;}throw e;}   // packet too big for this link: smaller
+   off+=len;n++;
+   if(n%24==0||off>=img.length){                                                 // stay in step with the ball
+    const st=await otaState();
+    if(st.st==3)throw new Error('the ball reported error '+st.err);
+    if(st.rx!=off)off=st.rx;                                                       // a chunk went missing: resend from there
+    const sec=(performance.now()-t0)/1000,kbs=off/1024/sec;
+    otaUi(off/img.length,'Sending '+(off/1024).toFixed(0)+' / '+(img.length/1024).toFixed(0)+' KB · '+kbs.toFixed(1)+' KB/s · about '+Math.max(0,Math.round((img.length-off)/1024/kbs))+' s left');
+   }
+  }
+  for(let k=0;k<20;k++){const st=await otaState();if(st.rx>=img.length)break;await sleep(250);}
+  otaUi(1,'Checking and installing…');
+  await cmd('ota:end');
+  for(let k=0;k<20;k++){await sleep(250);let st;try{st=await otaState();}catch(e){ok=true;break;}if(st.st==2){ok=true;break;}if(st.st==3)throw new Error('the ball rejected the file (error '+st.err+')');}
+  if(!ok)throw new Error('no confirmation from the ball');
+  otaUi(1,'Installed. The ball is restarting; reconnecting…');expectGone='Restarting';otaRun=false;st={};
+  for(let k=0;k<40&&connected();k++)await sleep(250);                         // wait for the ball to drop the link
+  quiet=true;for(let k=0;k<15&&!connected();k++){await sleep(3000);try{await connect();}catch(e){}}quiet=false;await sleep(2500);
+  otaUi(1,connected()?'Done. Now running '+(st.fw||'the new firmware')+' — check the version above.':'Installed. Tap Reconnect to check the new version.');
+ }catch(e){
+  try{await cmd('ota:abort');}catch(_){}
+  otaUi(0,'Update failed: '+e.message+'. The ball is still running its previous firmware; you can try again.');
+ }finally{otaRun=false;}
+}
+if(!navigator.bluetooth)link(false,'No Bluetooth here');else link(false,'Connect');
+idle();
+draw();
+</script></body></html>
