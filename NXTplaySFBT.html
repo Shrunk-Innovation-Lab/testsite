@@ -68,7 +68,8 @@ footer{margin-top:14px;color:var(--mute);font-size:12px;text-align:center}
 <div class="stats" style="margin-top:10px">
 <div class="stat"><small>Yaw</small><b id="yaw">–</b><i>°</i></div>
 <div class="stat"><small>Pitch</small><b id="pit">–</b><i>°</i></div>
-<div class="stat"><small>Roll</small><b id="rol">–</b><i>°</i></div></div></section>
+<div class="stat"><small>Roll</small><b id="rol">–</b><i>°</i></div></div>
+<div class="diag" id="imud" style="display:none"></div></section>
 <div style="display:grid;gap:12px">
 <section class="card"><h2>Motion <button class="s" onclick="pkMax=0;spMax=0">Reset peaks</button></h2>
 <div class="stats">
@@ -84,7 +85,7 @@ footer{margin-top:14px;color:var(--mute);font-size:12px;text-align:center}
 <div class="mode"><span class="dot" id="pdot"></span><span id="pm">–</span></div>
 <div class="sub" id="psub" style="margin-top:4px">–</div>
 <div class="btns"><button class="p" id="slp" onclick="sleepWake()">Sleep</button>
-<button class="d" onclick="pwr('off')">Power off</button></div>
+<button class="d" id="poff" onclick="pwr('off')">Power off</button></div>
 <button class="d" id="cancel" style="display:none;width:100%;margin-top:8px;background:#2b2210;color:#ffd38a;border-color:#6b5420" onclick="pwr('on')">Cancel power-off</button>
 <div class="row"><span class="sub">Sleep when no viewer is connected for</span>
 <select id="idle" onchange="cmd('idle='+this.value)"><option value="0">Never</option><option value="60">1 min</option>
@@ -166,7 +167,8 @@ function mmss(t){return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');}
 function link(ok,txt){$('ldot').className='dot '+(ok?'ok':'bad');$('link').textContent=txt;}
 function show(d){
  q=[d.r,d.i,d.j,d.k];pkMax=Math.max(pkMax,d.pk);spMax=Math.max(spMax,d.sp);
- link(d.ok,d.ok?('Live · '+d.hz+' Hz'):'IMU not found');$('hz').textContent=d.hz+' Hz';
+ link(d.ok||d.pm!='awake',d.ok?('Live · '+d.hz+' Hz'):d.pm!='awake'?'Connected · sensor off':'Connected · no IMU data');
+ const im=d.imu||'';$('imud').style.display=im&&im!='ok'&&im!='asleep'?'':'none';$('imud').textContent='IMU: '+im;$('hz').textContent=d.hz+' Hz';
  $('g').textContent=d.g.toFixed(2);$('pk').textContent=pkMax.toFixed(1);$('sp').textContent=d.s.toFixed(0);$('spm').textContent=spMax.toFixed(0);
  const onBat=d.src=='bat',p=pct(d.v);
  $('bpct').textContent=onBat?p+'%':(d.cs=='full'?'Full':'Charging');
@@ -177,12 +179,14 @@ function show(d){
  $('src').textContent=S[0];$('src').className='chip '+S[1];
  const C={chg:['Charging','a'],full:['Charge complete','g'],off:['Not charging','']}[d.cs]||['?',''];
  $('chg').textContent=C[0];$('chg').className='chip '+C[1];
- const off=d.pm=='offpend',sb=d.pm=='standby';
- $('pm').textContent=off?'Power-off pending':sb?'Asleep':'Awake';$('pdot').className='dot '+(off||sb?'warn':'ok');
+ const off=d.pm=='offpend',sb=d.pm=='standby',so=d.pm=='off';
+ $('pm').textContent=off?'Power-off pending':so?'Switched off':sb?'Asleep':'Awake';$('pdot').className='dot '+(so?'bad':off||sb?'warn':'ok');
  $('cancel').style.display=off?'':'none';
- $('slp').textContent=sb?'Wake':'Sleep';
+ $('slp').textContent=so?'Switch on':sb?'Wake':'Sleep';
+ $('poff').style.display=so?'none':'';
  let sub='Started by '+d.why;
  if(off)sub='Switches off when USB or the charger is removed';
+ else if(so)sub='Sensor off, Bluetooth on (slow) · tap Switch on · a charger or USB also switches it on';
  else if(sb)sub='Sensor off, Bluetooth on · tap Wake to start · switches off after 2 h asleep with no viewer connected';
  else if(d.im==0)sub+=' · auto-sleep off';
  else if(d.vw)sub+=' · stays awake while connected';
@@ -245,7 +249,7 @@ function render(){
  lastShow=performance.now();
  const m=mo||{r:q[0],i:q[1],j:q[2],k:q[3],g:0,pk:0,sp:0,s:0,hz:st.hz};
  show(Object.assign({},st,m,{hz:m.hz||st.hz,vw:1,v:st.v}));
- link(true,st.pm=='standby'?'Connected · asleep':'Live · '+(m.hz||st.hz)+' Hz');
+ link(true,st.pm=='off'?'Connected · off':st.pm=='standby'?'Connected · asleep':(m.hz||st.hz)?'Live · '+(m.hz||st.hz)+' Hz':'Connected · no IMU data');
  $('hp').textContent=(st.dn?st.dn+' · ':'')+(st.hp?'free memory '+st.hp+' KB':'');
 }
 function idle(){
@@ -258,12 +262,11 @@ function idle(){
 function onGone(){chM=chS=chC=chL=chO=null;idle();}
 async function cmd(c){if(!connected())return;try{await gatt(()=>chC.writeValue(new TextEncoder().encode(c)));}catch(e){}}
 async function pwr(a){
- if(a=='off'&&!confirm('Switch off now? USB or a charger switches it back on.'))return;
- expectGone=a=='off'?'Switched off':'';
+ if(a=='off'&&!confirm('Switch off now? Bluetooth stays on (slowly), so you can switch it on from here; a charger or USB also switches it on.'))return;
+ expectGone='';
  await cmd(a);
- if(a=='off')ov('Switching off. On USB it stays on until USB is unplugged. USB or a charger switches it back on.');
 }
-async function sleepWake(){await cmd(st.pm=='standby'?'wake':'sleep');}   // Bluetooth stays connected either way
+async function sleepWake(){await cmd(st.pm=='standby'||st.pm=='off'?'wake':'sleep');}   // Bluetooth stays connected either way
 async function showLog(){
  if(!connected()){ov('Connect to the ball first.');return;}
  let t='';
