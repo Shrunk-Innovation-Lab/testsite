@@ -107,7 +107,7 @@ footer{margin-top:14px;color:var(--mute);font-size:12px;text-align:center}
 <input type="file" id="fwfile" accept=".bin" style="display:none" onchange="otaStart(this.files[0]);this.value=''">
 <div id="otab" style="display:none;margin-top:10px"><div style="height:10px;background:var(--card2);border-radius:6px;overflow:hidden"><div id="otaf" style="height:100%;width:0;background:var(--green)"></div></div><div class="sub" id="otat" style="margin-top:6px"></div></div></section>
 </div></div>
-<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-03l</div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
+<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-03m</div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
 <div id="ov"><div><div id="ovt"></div><button class="s" onclick="ovHide()">Dismiss</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -420,14 +420,18 @@ async function otaStart(f){
   // drop it, so motion data arriving mid-transfer means the ball gave up - restart at once instead of sending the
   // rest of the file into the void (03k only found out at the end, then retried at a crawl). The ladder starts with
   // fast unacknowledged 100-byte chunks and only falls back to acknowledged (slow) ones if the ball keeps giving up.
-  const MODES=[{nr:true,b:100},{nr:false,b:100},{nr:false,b:64},{nr:false,b:20}];
+  const MODES=[{nr:true,b:100,r:4},{nr:true,b:100,r:2},{nr:false,b:100},{nr:false,b:64},{nr:false,b:20}];
   const SIZES=[240,180,128,100,64,20];
   let si=0,mi=0,good=false,off=0,n=0,drops=0,restarts=0;
+  // 03m: pace unacknowledged writes. Chrome on the Mac accepts them as fast as the page can send (768 KB/s was seen)
+  // and quietly drops what the radio can't carry, so the ball got an incomplete file. Start at a rate a weak link can
+  // manage and slow down whenever the ball's position shows whole chunks went missing.
+  let rate=reliable?8:MODES[0].r,nextAt=0,sentOffs=new Set();
   const canNr=!!chO.writeValueWithoutResponse;
   const curSize=()=>reliable?SIZES[si]:MODES[mi].b;
   const curNr=()=>canNr&&(reliable||MODES[mi].nr);
   const lastStep=()=>reliable?si>=SIZES.length-1:mi>=MODES.length-1;
-  const smaller=()=>{if(lastStep())return;if(reliable){si++;good=false;}else mi++;};
+  const smaller=()=>{if(lastStep())return;if(reliable){si++;good=false;}else{mi++;if(MODES[mi].r)rate=MODES[mi].r;}};
   const restart=async(why)=>{
    if(++restarts>8)throw new Error('the transfer kept being interrupted ('+why+') - move the device closer and try again');
    try{await cmd('ota:abort');}catch(e){}
@@ -443,12 +447,13 @@ async function otaStart(f){
    }
    return false;};
   const progress=()=>{const sec=(performance.now()-t0)/1000,kbs=off/1024/sec;
-   otaUi(off/img.length,'Sending '+(off/1024).toFixed(0)+' / '+(img.length/1024).toFixed(0)+' KB · '+kbs.toFixed(1)+' KB/s · about '+Math.max(0,Math.round((img.length-off)/1024/Math.max(kbs,0.01)))+' s left · '+curSize()+' B'+(reliable?'':curNr()?' safe mode':' safe mode, acknowledged')+(drops?' · reconnected '+drops+'×':''));};
+   otaUi(off/img.length,'Sending '+(off/1024).toFixed(0)+' / '+(img.length/1024).toFixed(0)+' KB · '+kbs.toFixed(1)+' KB/s · about '+Math.max(0,Math.round((img.length-off)/1024/Math.max(kbs,0.01)))+' s left · '+curSize()+' B'+(curNr()?' at ≤'+rate.toFixed(1)+' KB/s':'')+(reliable?'':curNr()?' safe mode':' safe mode, acknowledged')+(drops?' · reconnected '+drops+'×':''));};
   const send=async()=>{
    while(off<img.length){
     try{
      const size=curSize(),nr=curNr(),len=Math.min(size-4,img.length-off),pkt=new Uint8Array(4+len);
      new DataView(pkt.buffer).setUint32(0,off,true);pkt.set(img.subarray(off,off+len),4);
+     if(nr){const now=performance.now();if(nextAt>now)await sleep(nextAt-now);nextAt=Math.max(nextAt,performance.now())+len/(rate*1.024);}
      try{if(!chO)throw new Error('Bluetooth disconnected');await gatt(()=>nr?chO.writeValueWithoutResponse(pkt):chO.writeValue(pkt));}
      catch(e){
       if(!connected()||!chO)throw e;
@@ -456,13 +461,20 @@ async function otaStart(f){
       if(!lastStep()){smaller();continue;}                                     // refused as too big: not sent, go smaller
       throw e;
      }
-     off+=len;n++;
+     sentOffs.add(off);off+=len;n++;
      if(reliable&&(n%24==0||off>=img.length)){                                 // stay in step with the ball
       const s=await otaState();
       if(s&&s.st==3)throw new Error('the ball reported '+errTxt(s.err));
       if(s&&s.st==1&&s.rx<=img.length){
        if(s.rx==off)good=true;                                                  // this packet size works
-       else{if(s.rx<off&&!good)smaller();off=s.rx;}                             // part missing: smaller, carry on from the ball's position
+       else{
+        if(s.rx<off){
+         if(sentOffs.has(s.rx))rate=Math.max(1,rate*0.6);                       // whole chunks lost: send slower
+         else if(!good)smaller();                                               // chunk cut short: smaller packets
+        }
+        off=s.rx;
+       }
+       sentOffs.clear();
       }
       progress();
      }else if(!reliable&&n%20==0){
