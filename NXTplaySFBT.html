@@ -107,7 +107,7 @@ footer{margin-top:14px;color:var(--mute);font-size:12px;text-align:center}
 <input type="file" id="fwfile" accept=".bin" style="display:none" onchange="otaStart(this.files[0]);this.value=''">
 <div id="otab" style="display:none;margin-top:10px"><div style="height:10px;background:var(--card2);border-radius:6px;overflow:hidden"><div id="otaf" style="height:100%;width:0;background:var(--green)"></div></div><div class="sub" id="otat" style="margin-top:6px"></div></div></section>
 </div></div>
-<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-03d</div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
+<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-03e</div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
 <div id="ov"><div><div id="ovt"></div><button class="s" onclick="ovHide()">Dismiss</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -371,7 +371,9 @@ async function showLog(){
 }
 // ---- firmware update over Bluetooth (v27+)
 function otaUi(p,txt){$('otab').style.display='block';$('otaf').style.width=(p*100).toFixed(1)+'%';$('otat').textContent=txt;}
-async function otaState(){const v=await gatt(()=>chO.readValue());return {rx:v.getUint32(0,true),st:v.getUint8(4),err:v.getUint8(5)};}
+// the state is exactly 8 bytes. Firmware before v36 could hand back the last chunk written instead (longer):
+// that is not a state, so it is ignored (null) rather than read as an error - it caused a false "error 87".
+async function otaState(){const v=await gatt(()=>chO.readValue());if(v.byteLength!=8)return null;return {rx:v.getUint32(0,true),st:v.getUint8(4),err:v.getUint8(5)};}
 async function otaStart(f){
  if(!f)return;
  if(!connected()||!chO){ov('Connect to the ball first. Bluetooth updates need firmware v27 or later on the ball; older balls need one USB upload.');return;}
@@ -383,9 +385,12 @@ async function otaStart(f){
  try{
   otaUi(0,'Starting…');
   await cmd('ota:begin:'+img.length);
-  let s;for(let k=0;k<40;k++){await sleep(250);s=await otaState();if(s.st!=0)break;}
+  let s;for(let k=0;k<40;k++){await sleep(250);s=await otaState();if(s&&s.st!=0)break;}
   if(!s||s.st!=1)throw new Error('the ball refused the update (error '+(s?s.err:'?')+')');
-  const nr=!!chO.writeValueWithoutResponse;let size=240,off=0,n=0;
+  const pre36=!/^v\d+/.test(st.fw||'')||parseInt((st.fw||'v0').slice(1))<36;
+  // before v36 the ball can't always report where it is, so a lost chunk could not be recovered: send each chunk
+  // with an acknowledgement instead (slower, but nothing can go missing)
+  const nr=!pre36&&!!chO.writeValueWithoutResponse;let size=240,off=0,n=0;
   while(off<img.length){
    const len=Math.min(size-4,img.length-off),pkt=new Uint8Array(4+len);
    new DataView(pkt.buffer).setUint32(0,off,true);pkt.set(img.subarray(off,off+len),4);
@@ -394,16 +399,16 @@ async function otaStart(f){
    off+=len;n++;
    if(n%24==0||off>=img.length){                                                 // stay in step with the ball
     const st=await otaState();
-    if(st.st==3)throw new Error('the ball reported error '+st.err);
-    if(st.rx!=off)off=st.rx;                                                       // a chunk went missing: resend from there
+    if(st&&st.st==3)throw new Error('the ball reported error '+st.err);
+    if(st&&st.rx!=off&&st.rx<=img.length)off=st.rx;                                                       // a chunk went missing: resend from there
     const sec=(performance.now()-t0)/1000,kbs=off/1024/sec;
     otaUi(off/img.length,'Sending '+(off/1024).toFixed(0)+' / '+(img.length/1024).toFixed(0)+' KB · '+kbs.toFixed(1)+' KB/s · about '+Math.max(0,Math.round((img.length-off)/1024/kbs))+' s left');
    }
   }
-  for(let k=0;k<20;k++){const st=await otaState();if(st.rx>=img.length)break;await sleep(250);}
+  for(let k=0;k<20;k++){const st=await otaState();if(st&&st.rx>=img.length)break;await sleep(250);}
   otaUi(1,'Checking and installing…');
   await cmd('ota:end');
-  for(let k=0;k<20;k++){await sleep(250);let st;try{st=await otaState();}catch(e){ok=true;break;}if(st.st==2){ok=true;break;}if(st.st==3)throw new Error('the ball rejected the file (error '+st.err+')');}
+  for(let k=0;k<20;k++){await sleep(250);let st;try{st=await otaState();}catch(e){ok=true;break;}if(!st)continue;if(st.st==2){ok=true;break;}if(st.st==3)throw new Error('the ball rejected the file (error '+st.err+')');}
   if(!ok)throw new Error('no confirmation from the ball');
   otaUi(1,'Installed. The ball is restarting; reconnecting…');expectGone='Restarting';otaRun=false;st={};
   for(let k=0;k<40&&connected();k++)await sleep(250);                         // wait for the ball to drop the link
