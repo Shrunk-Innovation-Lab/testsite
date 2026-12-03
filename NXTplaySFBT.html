@@ -107,7 +107,7 @@ footer{margin-top:14px;color:var(--mute);font-size:12px;text-align:center}
 <input type="file" id="fwfile" accept=".bin" style="display:none" onchange="otaStart(this.files[0]);this.value=''">
 <div id="otab" style="display:none;margin-top:10px"><div style="height:10px;background:var(--card2);border-radius:6px;overflow:hidden"><div id="otaf" style="height:100%;width:0;background:var(--green)"></div></div><div class="sub" id="otat" style="margin-top:6px"></div></div></section>
 </div></div>
-<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-03h</div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
+<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-03i</div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
 <div id="ov"><div><div id="ovt"></div><button class="s" onclick="ovHide()">Dismiss</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -167,7 +167,13 @@ const LA=1.0,SA=0.62;                     // long and short semi-axes
 const L=(()=>{const v=[-0.45,-0.75,0.55],n=Math.hypot(...v);return v.map(x=>x/n)})();
 const H=(()=>{const v=[L[0],L[1]-1,L[2]],n=Math.hypot(...v);return v.map(x=>x/n)})(); // half vector, view = -y
 function hash(x,y,z){const s=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return s-Math.floor(s);}
+let lastDraw=0,lastKey='';
 function draw(){
+ // 03i: the ray-traced ball is heavy. Redraw only when the orientation changed, at most ~30 times a second, and not
+ // at all during a firmware update, so the phone keeps time for Bluetooth.
+ const key=q.join()+'|'+ref.join()+'|'+AX+'|'+(Dm?Dm[0].join():'')+'|'+(LB?LB.join():''),now=performance.now();
+ if(otaRun||document.hidden||now-lastDraw<33||key==lastKey){requestAnimationFrame(draw);return;}
+ lastDraw=now;lastKey=key;
  const Q=mul(ref,q),[w,x,y,z]=Q;
  const Rq=qm(Q),R=mm(Dm||defaultView(),Rq);                       // zeroed: through the "laces up, away from you" view
  const lb=LB||(()=>{const v=[0,0,0];v[(AX+1)%3]=-1;return v})();
@@ -295,7 +301,12 @@ const SVC='4e585450-4c41-5900-0000-000000000001',MOT='4e585450-4c41-5900-0000-00
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let dev=null,chM=null,chS=null,chC=null,chL=null,st={},mo=null,lastShow=0,expectGone='';
 let chain=Promise.resolve();                       // Web Bluetooth allows one GATT operation at a time
-function gatt(f){const p=chain.then(f,f);chain=p.catch(()=>{});return p;}
+// 03i: every operation gets a time limit. Before, one read or write that never answered (it happens when the link
+// fades) blocked the queue for good: nothing after it ran, so the page sat on "Connecting…" or an update stalled
+// until the ball gave up (error 97), and only reloading the page helped.
+function gatt(f,ms){
+ const run=()=>{let t;return Promise.race([Promise.resolve().then(f),new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error('Bluetooth did not answer')),ms||6000);})]).finally(()=>clearTimeout(t));};
+ const p=chain.then(run,run);chain=p.catch(()=>{});return p;}
 function connected(){return !!(dev&&dev.gatt.connected);}
 async function connect(all){
  if(!navigator.bluetooth){ov('This browser has no Web Bluetooth. Use Chrome on a computer or Android, or the Bluefy browser on iPhone.');return;}
@@ -309,7 +320,8 @@ async function connect(all){
   link(false,'Connecting…');
   const s=await (await dev.gatt.connect()).getPrimaryService(SVC);
   chM=await s.getCharacteristic(MOT);chS=await s.getCharacteristic(STA);chC=await s.getCharacteristic(CMD);chL=await s.getCharacteristic(LOGC);chO=await s.getCharacteristic(OTAC);
-  chM.addEventListener('characteristicvaluechanged',onMotion);
+  if(chM.removeEventListener)chM.removeEventListener('characteristicvaluechanged',onMotion);chM.addEventListener('characteristicvaluechanged',onMotion);
+  chain=Promise.resolve();                                 // a fresh link starts with an empty queue
   await gatt(()=>chM.startNotifications());
   if(dev.name&&dev.name!=DN){DN=dev.name;$('dn').textContent=DN;}
   expectGone='';needAuto=true;prevHz=0;statusLoop();
@@ -328,8 +340,10 @@ function onMotion(ev){
  if(needAuto&&mo.hz>0&&Math.abs(Math.hypot(...q)-1)<0.05){needAuto=false;autoZero();}   // ends top to bottom straight away
  if(performance.now()-lastShow>100)render();
 }
+let loopId=0;
 async function statusLoop(){
- while(connected()){
+ const me=++loopId;                                        // a reconnect starts a new loop; the old one stops
+ while(connected()&&me==loopId){
   if(!otaRun)try{const v=await gatt(()=>chS.readValue());const t=new TextDecoder().decode(v);if(t.length>2){st=JSON.parse(t);render();rssiUpdate(st.rs);}}catch(e){}
   await sleep(1000);
  }
@@ -349,7 +363,7 @@ function idle(){
  $('psub').append(expectGone=='Switched off'?'Plug in USB or put it on the charger to switch it on, then tap Reconnect. ':expectGone?'Tap Reconnect. ':'Tap Connect at the top and pick your ball ('+(DN||'NXTplay_SF_…')+'). ');
  if(!dev){const a=document.createElement('a');a.href='#';a.textContent='Not in the list? Show all Bluetooth devices';a.style.color='#9cc2ff';a.onclick=e=>{e.preventDefault();connect(true);};$('psub').append(a);}
 }
-function onGone(){chM=chS=chC=chL=chO=null;rsF=null;calEnd=0;rssiShow();idle();}
+function onGone(){chM=chS=chC=chL=chO=null;chain=Promise.resolve();rsF=null;calEnd=0;rssiShow();idle();}
 async function cmd(c){if(!connected())return;try{await gatt(()=>chC.writeValue(new TextEncoder().encode(c)));}catch(e){}}
 async function pwr(a){
  if(a=='off'&&!confirm('Switch off now? Bluetooth stays on (slowly), so you can switch it on from here; a charger or USB also switches it on.'))return;
