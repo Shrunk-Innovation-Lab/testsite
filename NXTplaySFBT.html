@@ -107,7 +107,7 @@ footer{margin-top:14px;color:var(--mute);font-size:12px;text-align:center}
 <input type="file" id="fwfile" accept=".bin" style="display:none" onchange="otaStart(this.files[0]);this.value=''">
 <div id="otab" style="display:none;margin-top:10px"><div style="height:10px;background:var(--card2);border-radius:6px;overflow:hidden"><div id="otaf" style="height:100%;width:0;background:var(--green)"></div></div><div class="sub" id="otat" style="margin-top:6px"></div></div></section>
 </div></div>
-<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-03f</div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
+<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-03h</div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
 <div id="ov"><div><div id="ovt"></div><button class="s" onclick="ovHide()">Dismiss</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -373,7 +373,7 @@ async function showLog(){
 function otaUi(p,txt){$('otab').style.display='block';$('otaf').style.width=(p*100).toFixed(1)+'%';$('otat').textContent=txt;}
 // the state is exactly 8 bytes. Firmware before v36 could hand back the last chunk written instead (longer):
 // that is not a state, so it is ignored (null) rather than read as an error - it caused a false "error 87".
-async function otaState(){const v=await gatt(()=>chO.readValue());if(v.byteLength!=8)return null;return {rx:v.getUint32(0,true),st:v.getUint8(4),err:v.getUint8(5)};}
+async function otaState(){if(!chO||!connected())throw new Error('Bluetooth disconnected');const v=await gatt(()=>chO.readValue());if(v.byteLength!=8)return null;return {rx:v.getUint32(0,true),st:v.getUint8(4),err:v.getUint8(5)};}
 async function otaStart(f){
  if(!f)return;
  if(!connected()||!chO){ov('Connect to the ball first. Bluetooth updates need firmware v27 or later on the ball; older balls need one USB upload.');return;}
@@ -394,29 +394,43 @@ async function otaStart(f){
   // is sent with an acknowledgement, at most 180 bytes so it fits one Bluetooth packet (a longer acknowledged write
   // is split by the phone and older firmware only kept the first part - the transfer then stalled: error 97), and
   // the position is checked only after a boundary-crossing chunk.
-  const nr=!pre36&&!!chO.writeValueWithoutResponse;let size=pre36?180:240,off=0,n=0,lastChk=0,restarts=0;
+  // 03g: older balls (before v36) use the same fast method that installed v27-v34 without trouble; the only change is
+  // that a read that isn't an 8-byte state is ignored. Acknowledged writes (03e/03f) failed on a real v34 ball.
+  const nr=!!chO.writeValueWithoutResponse;let size=240,off=0,n=0,lastChk=0,restarts=0;
+  // a dropped link: reconnect, then carry on where the ball got to (v37+ keeps the update open for 60 s) or, on
+  // older firmware (which abandons the update when the link drops), start the transfer again
+  let drops=0;
+  const relink=async()=>{
+   for(let k=0;k<12;k++){
+    if(connected()&&chO)return true;
+    otaUi(off/img.length,'Bluetooth dropped - reconnecting ('+(k+1)+')… keep the device next to the ball');
+    quiet=true;try{await connect();}catch(e){}quiet=false;
+    if(connected()&&chO)return true;
+    await sleep(2000);
+   }
+   return false;};
   while(off<img.length){
-   const len=Math.min(size-4,img.length-off),pkt=new Uint8Array(4+len);
-   new DataView(pkt.buffer).setUint32(0,off,true);pkt.set(img.subarray(off,off+len),4);
-   try{await gatt(()=>nr?chO.writeValueWithoutResponse(pkt):chO.writeValue(pkt));}
-   catch(e){if(!connected())throw new Error('Bluetooth disconnected');if(size>24){size=size>180?180:size>120?120:24;continue;}throw e;}   // packet too big for this link: smaller
-   const crossed=Math.floor((off+len)/1024)>Math.floor(off/1024);
-   off+=len;n++;
-   const check=nr?(n%24==0||off>=img.length):((crossed&&n-lastChk>=6)||off>=img.length);
-   if(check){                                                                    // stay in step with the ball
-    lastChk=n;
-    const st=await otaState();
-    if(st&&st.st==3)throw new Error('the ball reported error '+st.err);
-    if(st&&st.rx!=off&&st.rx<=img.length){                                       // a chunk went missing or only partly arrived
-     if(!nr&&st.rx<off&&size>24)size=size>120?120:24;
-     off=st.rx;
-    }else if(!st&&!nr){                                                          // older ball lost track: start again, smaller
-     if(++restarts>2)throw new Error('the transfer kept losing its place');
-     size=size>120?120:24;await cmd('ota:abort');await sleep(500);await begin();off=0;n=0;lastChk=0;
-     otaUi(0,'Restarting with smaller packets…');continue;
+   try{
+    const len=Math.min(size-4,img.length-off),pkt=new Uint8Array(4+len);
+    new DataView(pkt.buffer).setUint32(0,off,true);pkt.set(img.subarray(off,off+len),4);
+    try{if(!chO)throw new Error('Bluetooth disconnected');await gatt(()=>nr?chO.writeValueWithoutResponse(pkt):chO.writeValue(pkt));}
+    catch(e){if(!connected()||!chO)throw e;if(size>24){size=size>180?180:size>120?120:24;continue;}throw e;}   // packet too big for this link: smaller
+    off+=len;n++;
+    if(n%24==0||off>=img.length){                                                // stay in step with the ball
+     const st=await otaState();
+     if(st&&st.st==3)throw new Error('the ball reported error '+st.err);
+     if(st&&st.rx!=off&&st.rx<=img.length)off=st.rx;                            // a chunk went missing: resend from there
+     const sec=(performance.now()-t0)/1000,kbs=off/1024/sec;
+     otaUi(off/img.length,'Sending '+(off/1024).toFixed(0)+' / '+(img.length/1024).toFixed(0)+' KB · '+kbs.toFixed(1)+' KB/s · about '+Math.max(0,Math.round((img.length-off)/1024/kbs))+' s left'+(drops?' · reconnected '+drops+'×':''));
     }
-    const sec=(performance.now()-t0)/1000,kbs=off/1024/sec;
-    otaUi(off/img.length,'Sending '+(off/1024).toFixed(0)+' / '+(img.length/1024).toFixed(0)+' KB · '+kbs.toFixed(1)+' KB/s · about '+Math.max(0,Math.round((img.length-off)/1024/kbs))+' s left'+(nr?'':' (safe mode for firmware before v36)'));
+   }catch(e){
+    if(connected()&&chO)throw e;
+    if(++drops>10)throw new Error('Bluetooth kept dropping ('+drops+' times) - move the device closer and try again');
+    if(!await relink())throw new Error('Bluetooth dropped and the ball could not be reconnected');
+    await sleep(500);
+    const s2=await otaState();
+    if(s2&&s2.st==1&&s2.rx>0&&s2.rx<=img.length){off=s2.rx;n=0;otaUi(off/img.length,'Reconnected - carrying on from '+(off/1024).toFixed(0)+' KB');}
+    else{await begin();off=0;n=0;otaUi(0,'Reconnected - this firmware has to start the transfer again');}
    }
   }
   for(let k=0;k<20;k++){const st=await otaState();if(st&&st.rx>=img.length)break;await sleep(250);}
