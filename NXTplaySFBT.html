@@ -107,7 +107,7 @@ footer{margin-top:14px;color:var(--mute);font-size:12px;text-align:center}
 <input type="file" id="fwfile" accept=".bin" style="display:none" onchange="otaStart(this.files[0]);this.value=''">
 <div id="otab" style="display:none;margin-top:10px"><div style="height:10px;background:var(--card2);border-radius:6px;overflow:hidden"><div id="otaf" style="height:100%;width:0;background:var(--green)"></div></div><div class="sub" id="otat" style="margin-top:6px"></div></div></section>
 </div></div>
-<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-03i</div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
+<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-03j</div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
 <div id="ov"><div><div id="ovt"></div><button class="s" onclick="ovHide()">Dismiss</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -388,6 +388,7 @@ function otaUi(p,txt){$('otab').style.display='block';$('otaf').style.width=(p*1
 // the state is exactly 8 bytes. Firmware before v36 could hand back the last chunk written instead (longer):
 // that is not a state, so it is ignored (null) rather than read as an error - it caused a false "error 87".
 async function otaState(){if(!chO||!connected())throw new Error('Bluetooth disconnected');const v=await gatt(()=>chO.readValue());if(v.byteLength!=8)return null;return {rx:v.getUint32(0,true),st:v.getUint8(4),err:v.getUint8(5)};}
+const errTxt=e=>e==97?'no data reached it for 30 s, or the link dropped (error 97)':e==98?'the file did not arrive completely (error 98)':e==99?'the file is too small (error 99)':'error '+e;
 async function otaStart(f){
  if(!f)return;
  if(!connected()||!chO){ov('Connect to the ball first. Bluetooth updates need firmware v27 or later on the ball; older balls need one USB upload.');return;}
@@ -403,17 +404,24 @@ async function otaStart(f){
    if(!s||s.st!=1)throw new Error('the ball refused the update (error '+(s?s.err:'?')+')');};
   await begin();
   const pre36=!/^v\d+/.test(st.fw||'')||parseInt((st.fw||'v0').slice(1))<36;
-  // Before v36 the ball only reports its position reliably straight after a chunk that crosses a 1 KB boundary
-  // (otherwise a read returns the chunk itself), and a lost chunk can't be found again. So for those balls each chunk
-  // is sent with an acknowledgement, at most 180 bytes so it fits one Bluetooth packet (a longer acknowledged write
-  // is split by the phone and older firmware only kept the first part - the transfer then stalled: error 97), and
-  // the position is checked only after a boundary-crossing chunk.
-  // 03g: older balls (before v36) use the same fast method that installed v27-v34 without trouble; the only change is
-  // that a read that isn't an 8-byte state is ignored. Acknowledged writes (03e/03f) failed on a real v34 ball.
-  const nr=!!chO.writeValueWithoutResponse;let size=240,off=0,n=0,lastChk=0,restarts=0;
+  // 03j. Packet size: a write longer than the link carries in one packet (MTU - 3: 182 bytes at best on iPhone and
+  // Mac, often less) is cut short or split, and older firmware then keeps only part of the chunk. So the packet
+  // size is found by trying: start big, and step down whenever the ball's position shows a chunk didn't fully land.
+  // Older balls (before v36) only report their position straight after a chunk that crosses a 1 KB boundary (other
+  // reads return the chunk itself) and drop the update if they lose their place, so for them every chunk is
+  // acknowledged, the position is checked at each 1 KB boundary, and the transfer restarts (smaller) if it is lost.
+  const SIZES=[240,180,128,100,64,20];
+  let si=pre36?1:0,good=false,off=0,n=0,drops=0,restarts=0;
+  const nr=!pre36&&!!chO.writeValueWithoutResponse;
+  const smaller=()=>{if(si<SIZES.length-1){si++;good=false;}};
+  const restart=async(why,shrink)=>{
+   if(++restarts>8)throw new Error('the transfer kept losing its place - move the device closer and try again');
+   if(shrink&&!good)smaller();
+   try{await cmd('ota:abort');}catch(e){}
+   await sleep(400);await begin();off=0;n=0;
+   otaUi(0,why+' - starting again with '+SIZES[si]+'-byte packets');};
   // a dropped link: reconnect, then carry on where the ball got to (v37+ keeps the update open for 60 s) or, on
   // older firmware (which abandons the update when the link drops), start the transfer again
-  let drops=0;
   const relink=async()=>{
    for(let k=0;k<12;k++){
     if(connected()&&chO)return true;
@@ -425,17 +433,29 @@ async function otaStart(f){
    return false;};
   while(off<img.length){
    try{
-    const len=Math.min(size-4,img.length-off),pkt=new Uint8Array(4+len);
+    const size=SIZES[si],len=Math.min(size-4,img.length-off),pkt=new Uint8Array(4+len);
     new DataView(pkt.buffer).setUint32(0,off,true);pkt.set(img.subarray(off,off+len),4);
     try{if(!chO)throw new Error('Bluetooth disconnected');await gatt(()=>nr?chO.writeValueWithoutResponse(pkt):chO.writeValue(pkt));}
-    catch(e){if(!connected()||!chO)throw e;if(size>24){size=size>180?180:size>120?120:24;continue;}throw e;}   // packet too big for this link: smaller
+    catch(e){
+     if(!connected()||!chO)throw e;
+     if(/did not answer/.test(e.message)){if(pre36)await restart('The ball stopped answering',false);continue;}   // delivered or not: unknown
+     if(si<SIZES.length-1){smaller();continue;}                                // refused as too big: not sent, just go smaller
+     throw e;
+    }
+    const crossed=Math.floor((off+len)/1024)>Math.floor(off/1024);
     off+=len;n++;
-    if(n%24==0||off>=img.length){                                                // stay in step with the ball
-     const st=await otaState();
-     if(st&&st.st==3)throw new Error('the ball reported error '+st.err);
-     if(st&&st.rx!=off&&st.rx<=img.length)off=st.rx;                            // a chunk went missing: resend from there
+    if(pre36?(crossed||off>=img.length):(n%24==0||off>=img.length)){          // stay in step with the ball
+     const s=await otaState();
+     if(s&&s.st==3){
+      if(pre36&&s.err==97){await restart('The ball stopped waiting',true);continue;}
+      throw new Error('the ball reported '+errTxt(s.err));
+     }
+     if(s&&s.st==1&&s.rx<=img.length){
+      if(s.rx==off)good=true;                                                   // this packet size works
+      else{if(s.rx<off&&!good)smaller();off=s.rx;}                              // part of a chunk missing: smaller, carry on from the ball's position
+     }else if(!s&&pre36){await restart('Lost its place',true);continue;}       // older ball: boundary chunk not taken
      const sec=(performance.now()-t0)/1000,kbs=off/1024/sec;
-     otaUi(off/img.length,'Sending '+(off/1024).toFixed(0)+' / '+(img.length/1024).toFixed(0)+' KB · '+kbs.toFixed(1)+' KB/s · about '+Math.max(0,Math.round((img.length-off)/1024/kbs))+' s left'+(drops?' · reconnected '+drops+'×':''));
+     otaUi(off/img.length,'Sending '+(off/1024).toFixed(0)+' / '+(img.length/1024).toFixed(0)+' KB · '+kbs.toFixed(1)+' KB/s · about '+Math.max(0,Math.round((img.length-off)/1024/kbs))+' s left · '+SIZES[si]+' B'+(pre36?' acknowledged':'')+(drops?' · reconnected '+drops+'×':''));
     }
    }catch(e){
     if(connected()&&chO)throw e;
@@ -450,7 +470,7 @@ async function otaStart(f){
   for(let k=0;k<20;k++){const st=await otaState();if(st&&st.rx>=img.length)break;await sleep(250);}
   otaUi(1,'Checking and installing…');
   await cmd('ota:end');
-  for(let k=0;k<20;k++){await sleep(250);let st;try{st=await otaState();}catch(e){ok=true;break;}if(!st)continue;if(st.st==2){ok=true;break;}if(st.st==3)throw new Error('the ball rejected the file (error '+st.err+')');}
+  for(let k=0;k<20;k++){await sleep(250);let st;try{st=await otaState();}catch(e){ok=true;break;}if(!st)continue;if(st.st==2){ok=true;break;}if(st.st==3)throw new Error('the ball did not accept the file: '+errTxt(st.err));}
   if(!ok)throw new Error('no confirmation from the ball');
   otaUi(1,'Installed. The ball is restarting; reconnecting…');expectGone='Restarting';otaRun=false;st={};
   for(let k=0;k<40&&connected();k++)await sleep(250);                         // wait for the ball to drop the link
