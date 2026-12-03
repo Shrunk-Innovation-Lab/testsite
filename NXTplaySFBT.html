@@ -50,6 +50,9 @@ button:active{transform:scale(.98)}button.p{background:var(--blue)}button.d{back
 button.s{background:transparent;border:1px solid var(--line);color:var(--mute);padding:8px 11px;font-size:13px}
 select{padding:8px 10px;border:1px solid var(--line)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
+.bars{display:flex;align-items:flex-end;gap:4px;width:64px;height:30px}
+.bars i{flex:1;background:var(--card2);border-radius:2px}.bars i:nth-child(1){height:20%}.bars i:nth-child(2){height:40%}
+.bars i:nth-child(3){height:60%}.bars i:nth-child(4){height:80%}.bars i:nth-child(5){height:100%}.bars i.on{background:var(--green)}
 .diag{margin-top:10px;font-size:12px;color:var(--mute);background:#0d1424;border-radius:10px;padding:8px 10px}
 a.lbtn{display:inline-block;text-decoration:none;border-radius:12px;padding:9px 14px;background:var(--card2);color:var(--ink);border:1px solid var(--line);font-size:14px}
 footer{margin-top:14px;color:var(--mute);font-size:12px;text-align:center}
@@ -65,6 +68,7 @@ footer{margin-top:14px;color:var(--mute);font-size:12px;text-align:center}
 <div class="stage"><div class="shadow"></div><canvas id="cv" width="260" height="260"></canvas></div>
 <div class="tools"><button class="p" onclick="zero()">Zero orientation</button>
 <label class="sub">Long axis <select id="ax" onchange="setAxis(this.value)"><option>X</option><option>Y</option><option>Z</option></select></label></div>
+<div class="sub" id="zhint" style="margin-top:6px">Lay the ball flat, laces up, pointing away from you, then tap Zero orientation.</div>
 <div class="stats" style="margin-top:10px">
 <div class="stat"><small>Yaw</small><b id="yaw">–</b><i>°</i></div>
 <div class="stat"><small>Pitch</small><b id="pit">–</b><i>°</i></div>
@@ -81,6 +85,11 @@ footer{margin-top:14px;color:var(--mute);font-size:12px;text-align:center}
 <div class="bat"><div class="cell"><div class="fill" id="bfill"></div></div>
 <div><div class="big" id="bpct">–</div><div class="sub" id="bv">–</div></div></div>
 <div class="chips"><span class="chip" id="src">–</span><span class="chip" id="chg">–</span></div></section>
+<section class="card"><h2>Distance <span id="rsv" style="text-transform:none"></span></h2>
+<div class="bat"><div class="bars" id="bars"><i></i><i></i><i></i><i></i><i></i></div>
+<div><div class="big" id="dist">–</div><div class="sub" id="dsub">Connect to see the signal</div></div></div>
+<div class="row"><span class="sub">Surroundings</span><select id="env" onchange="setEnv(this.value)"><option value="2">Open field</option><option value="2.7">Indoors</option></select></div>
+<div class="row"><span class="sub" id="calt">Hold the phone 1 m from the ball, then</span><button class="lbtn" style="white-space:nowrap" onclick="calib()">Calibrate at 1 m</button></div></section>
 <section class="card"><h2>Power</h2>
 <div class="mode"><span class="dot" id="pdot"></span><span id="pm">–</span></div>
 <div class="sub" id="psub" style="margin-top:4px">–</div>
@@ -98,18 +107,60 @@ footer{margin-top:14px;color:var(--mute);font-size:12px;text-align:center}
 <input type="file" id="fwfile" accept=".bin" style="display:none" onchange="otaStart(this.files[0]);this.value=''">
 <div id="otab" style="display:none;margin-top:10px"><div style="height:10px;background:var(--card2);border-radius:6px;overflow:hidden"><div id="otaf" style="height:100%;width:0;background:var(--green)"></div></div><div class="sub" id="otat" style="margin-top:6px"></div></div></section>
 </div></div>
-<footer><div id="foot">–</div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
+<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-03d</div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
 <div id="ov"><div><div id="ovt"></div><button class="s" onclick="ovHide()">Dismiss</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
 let DN='',q=[1,0,0,0],ref=[1,0,0,0],pkMax=0,spMax=0,AX=0,idleSet=false;
 try{AX='XYZ'.indexOf(localStorage.getItem('ax')||'X');if(AX<0)AX=0;}catch(e){}
 $('ax').value='XYZ'[AX];
-function setAxis(v){AX='XYZ'.indexOf(v);try{localStorage.setItem('ax',v)}catch(e){}}
+function setAxis(v){AX='XYZ'.indexOf(v);try{localStorage.setItem('ax',v)}catch(e){}applyZero(false);}
 const mul=(a,b)=>[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],
  a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];
 const conj=a=>[a[0],-a[1],-a[2],-a[3]];
-function zero(){ref=conj(q);}
+// ---- zero = "laces up, pointing away from me" (the usual way the ball sits in front of the user).
+// At zero the ball is drawn from above, long axis up the screen, laces facing you. Gravity at that moment (world
+// up in the sensor's frame) says where the laces are, so it works however the board is mounted. After that the
+// view is fixed to the room: turning the ball turns it on screen the same way as you see it.
+// Screen frame: x = your right, y = down into the floor, z = away from you (up the screen). The renderer looks
+// along +y, so the camera is above the ball, like looking down at it on the ground.
+const qm=Q=>{const [w,x,y,z]=Q;return [[1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y)],[2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x)],[2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)]];};
+const mm=(A,B)=>A.map(r=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j]));
+const mv=(A,v)=>A.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]);
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+let q0=null,Dm=null,LB=null,LONG=null,needAuto=true,prevHz=0;
+// where the laces are in the sensor's axes - fixed by how the board sits in the ball, so it is remembered
+let LACE=null;try{const v=JSON.parse(localStorage.getItem('lace')||'null');if(Array.isArray(v)&&v.length==3)LACE=v;}catch(e){}
+function laceDefault(){const v=[0,0,0];v[(AX+1)%3]=-1;return v;}
+// manual: the ball is laces up now, so "up" is where the laces are. auto: keep the remembered laces position.
+function applyZero(manual){
+ if(!q0){Dm=null;LB=null;LONG=null;return;}
+ const R0=qm(q0),up=[R0[2][0],R0[2][1],R0[2][2]];        // world up in sensor axes
+ const lg=[0,0,0];lg[AX]=1;const k=lg[0]*up[0]+lg[1]*up[1]+lg[2]*up[2];
+ let a=[lg[0]-k*up[0],lg[1]-k*up[1],lg[2]-k*up[2]],n=Math.hypot(...a);
+ if(n<0.5){
+  if(manual){$('zhint').textContent='The long axis ('+'XYZ'[AX]+') was pointing up, not along the ground. Lay the ball flat and Zero again, or pick another long axis.';q0=null;Dm=null;LB=null;LONG=null;return;}
+  const o=[0,0,0];o[(AX+1)%3]=1;const k2=o[0]*up[0]+o[1]*up[1]+o[2]*up[2];   // ball on its end: any heading will do
+  a=[o[0]-k2*up[0],o[1]-k2*up[1],o[2]-k2*up[2]];n=Math.hypot(...a);
+ }
+ a=a.map(v=>v/n);
+ const ey=up.map(v=>-v),ez=a,ex=cross(ey,ez);                // long axis -> up the screen, world up -> towards you
+ Dm=[ex,ey,ez];LONG=lg;
+ if(manual){LACE=up.slice();try{localStorage.setItem('lace',JSON.stringify(LACE))}catch(e){}}
+ LB=LACE||laceDefault();
+ $('zhint').textContent=manual?'Zeroed: laces up, pointing away from you. If the ball turns the wrong way on screen, try another long axis.'
+  :LACE?'Lined up automatically. Tap Zero orientation to reset the direction.'
+  :'Lined up automatically. Lay the ball laces up and tap Zero orientation once so the laces show in the right place (it is remembered).';
+}
+// before any line-up (not connected yet, or no motion data): still draw it ends top to bottom, laces facing you
+function defaultView(){
+ const lg=[0,0,0];lg[AX]=1;let l=(LACE||laceDefault()).slice();const k=l[0]*lg[0]+l[1]*lg[1]+l[2]*lg[2];
+ l=[l[0]-k*lg[0],l[1]-k*lg[1],l[2]-k*lg[2]];const n=Math.hypot(...l);
+ if(n<0.5)l=laceDefault();else l=l.map(v=>v/n);
+ const ey=l.map(v=>-v),ez=lg,ex=cross(ey,ez);return [ex,ey,ez];
+}
+function autoZero(){ref=conj(q);q0=q.slice();applyZero(false);}
+function zero(){ref=conj(q);q0=q.slice();applyZero(true);needAuto=false;}
 // ---- AFL ball, ray-traced per pixel (orthographic; screen right = world x, up = world z, viewer at -y)
 const cv=$('cv'),cx=cv.getContext('2d'),N=cv.width,img=cx.createImageData(N,N),D=img.data,EXT=1.3;
 const LA=1.0,SA=0.62;                     // long and short semi-axes
@@ -118,8 +169,10 @@ const H=(()=>{const v=[L[0],L[1]-1,L[2]],n=Math.hypot(...v);return v.map(x=>x/n)
 function hash(x,y,z){const s=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return s-Math.floor(s);}
 function draw(){
  const Q=mul(ref,q),[w,x,y,z]=Q;
- const R=[[1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y)],[2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x)],[2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)]];
+ const Rq=qm(Q),R=mm(Dm||defaultView(),Rq);                       // zeroed: through the "laces up, away from you" view
+ const lb=LB||(()=>{const v=[0,0,0];v[(AX+1)%3]=-1;return v})();
  const ra=[SA,SA,SA];ra[AX]=LA;const U=(AX+1)%3,V=(AX+2)%3;
+ const PHIL=Math.atan2(lb[V],lb[U]);
  // body-frame image of the world ray direction (0,1,0) and of the screen axes
  const dB=[R[1][0],R[1][1],R[1][2]],ex=[R[0][0],R[0][1],R[0][2]],ez=[R[2][0],R[2][1],R[2][2]];
  const Dn=[dB[0]/ra[0],dB[1]/ra[1],dB[2]/ra[2]],A=Dn[0]*Dn[0]+Dn[1]*Dn[1]+Dn[2]*Dn[2];
@@ -137,7 +190,8 @@ function draw(){
    // leather base + grain
    let r=163,g=26,b=32;const gr=(hash(p[0]*40,p[1]*40,p[2]*40)-.5)*16;r+=gr;g+=gr*.4;b+=gr*.4;
    // four panel seams around the long axis
-   const pu=p[U],pv=p[V],rp=Math.hypot(pu,pv)+1e-6,phi=Math.atan2(pv,pu),pl=p[AX];
+   const pu=p[U],pv=p[V],rp=Math.hypot(pu,pv)+1e-6,phi0=Math.atan2(pv,pu),pl=p[AX];
+   let phi=phi0-PHIL+Math.PI;phi=Math.atan2(Math.sin(phi),Math.cos(phi));   // laces where the sensor saw "up" at zero
    const dq=Math.abs(((phi%(Math.PI/2))+Math.PI/2)%(Math.PI/2)-Math.PI/4);
    const seam=(Math.PI/4-dq)*rp;               // arc distance to nearest seam
    if(seam<0.016){const f=0.45+0.4*(seam/0.016);r*=f;g*=f;b*=f;}
@@ -156,15 +210,48 @@ function draw(){
   }}
  cx.putImageData(img,0,0);
  const d=180/Math.PI;
+ if(Dm){                                                  // zeroed: angles as you see them
+  const f=mv(R,LONG),L=mv(R,lb),fu=-f[1];
+  let u=[-f[0]*fu,-1-f[1]*fu,-f[2]*fu];const un=Math.hypot(...u)||1;u=u.map(v=>v/un);   // up, square to the long axis
+  const rt=cross(f,u);
+  $('yaw').textContent=(Math.atan2(-f[0],f[2])*d).toFixed(0);                // + = nose turned left
+  $('pit').textContent=(Math.asin(Math.max(-1,Math.min(1,fu)))*d).toFixed(0);  // + = nose up
+  $('rol').textContent=(Math.atan2(L[0]*rt[0]+L[1]*rt[1]+L[2]*rt[2],L[0]*u[0]+L[1]*u[1]+L[2]*u[2])*d).toFixed(0);   // + = laces rolled right
+ }else{
  $('yaw').textContent=(Math.atan2(2*(w*z+x*y),1-2*(y*y+z*z))*d).toFixed(0);
  $('pit').textContent=(Math.asin(Math.max(-1,Math.min(1,2*(w*y-z*x))))*d).toFixed(0);
- $('rol').textContent=(Math.atan2(2*(w*x+y*z),1-2*(x*x+y*y))*d).toFixed(0);
+ $('rol').textContent=(Math.atan2(2*(w*x+y*z),1-2*(x*x+y*y))*d).toFixed(0);}
  requestAnimationFrame(draw);}
 // ---- data
 function pct(mv){const V=[3300,3500,3600,3700,3750,3800,3850,3900,4000,4100,4200],P=[0,5,10,20,30,40,50,60,75,90,100];
  if(mv<=V[0])return 0;for(let k=1;k<V.length;k++)if(mv<V[k])return Math.round(P[k-1]+(P[k]-P[k-1])*(mv-V[k-1])/(V[k]-V[k-1]));return 100;}
 function mmss(t){return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');}
 function link(ok,txt){$('ldot').className='dot '+(ok?'ok':'bad');$('link').textContent=txt;}
+// ---- distance from Bluetooth signal strength (v35 firmware sends "rs", the viewer's RSSI at the ball, dBm)
+// d = 10^((RSSI at 1 m - RSSI) / (10 n)). Rough: hands, bodies, the ball's leather and its orientation all change
+// the signal, so it is an estimate (often +/-50 %). Calibrating at 1 m with this phone makes it much better.
+let rsF=null,REF=-59,PLN=2.7,calEnd=0,calS=0,calN=0;
+try{const r=parseFloat(localStorage.getItem('rsref'));if(r<0)REF=r;const n=parseFloat(localStorage.getItem('rsn'));if(n>0)PLN=n;}catch(e){}
+$('env').value=String(PLN);
+function setEnv(v){PLN=parseFloat(v);try{localStorage.setItem('rsn',v)}catch(e){}rssiShow();}
+function calib(){if(!connected()){ov('Connect to the ball first.');return;}calEnd=performance.now()+5000;calS=0;calN=0;$('calt').textContent='Calibrating… keep the phone still, 1 m from the ball';}
+function rssiUpdate(rs){
+ if(rs==null||rs==127||rs>=20){rsF=null;rssiShow(rs==null?'Needs ball firmware v35 or later':'No signal reading yet');return;}
+ rsF=rsF==null?rs:rsF*0.7+rs*0.3;                       // smooth out the jumps
+ if(calEnd){calS+=rs;calN++;
+  if(performance.now()>calEnd&&calN>=3){REF=Math.round(calS/calN);calEnd=0;try{localStorage.setItem('rsref',REF)}catch(e){}
+   $('calt').textContent='Calibrated: '+REF+' dBm at 1 m. Redo it if you change phone';}}
+ rssiShow();
+}
+function rssiShow(msg){
+ const b=document.querySelectorAll('#bars i');
+ if(rsF==null){$('dist').textContent='–';$('dsub').textContent=msg||'Connect to see the signal';$('rsv').textContent='';b.forEach(x=>x.className='');return;}
+ const d=Math.pow(10,(REF-rsF)/(10*PLN)),n=rsF>-55?5:rsF>-65?4:rsF>-75?3:rsF>-85?2:1;
+ b.forEach((x,k)=>x.className=k<n?'on':'');
+ $('dist').textContent='≈ '+(d<1?Math.max(10,Math.round(d*100/10)*10)+' cm':d<10?d.toFixed(1)+' m':Math.round(d)+' m');
+ $('dsub').textContent=(d<1?'Very close':d<3?'Close':d<10?'In range':d<25?'Far':'Very far, may drop out')+' · estimate, roughly ±50 %';
+ $('rsv').textContent=rsF.toFixed(0)+' dBm';
+}
 function show(d){
  q=[d.r,d.i,d.j,d.k];pkMax=Math.max(pkMax,d.pk);spMax=Math.max(spMax,d.sp);
  link(d.ok||d.pm!='awake',d.ok?('Live · '+d.hz+' Hz'):d.pm!='awake'?'Connected · sensor off':'Connected · no IMU data');
@@ -225,7 +312,7 @@ async function connect(all){
   chM.addEventListener('characteristicvaluechanged',onMotion);
   await gatt(()=>chM.startNotifications());
   if(dev.name&&dev.name!=DN){DN=dev.name;$('dn').textContent=DN;}
-  expectGone='';statusLoop();
+  expectGone='';needAuto=true;prevHz=0;statusLoop();
  }catch(e){
   if(e.name!='NotFoundError'&&!quiet)ov('Could not connect: '+e.message+'. Make sure the ball is switched on (if it was off, plug in USB or put it on the charger), then try again. If you picked a device that isn\'t a SmartFooty, reload the page.');
   if(e.name!='NotFoundError'&&all===true)dev=null;
@@ -236,11 +323,14 @@ function onMotion(ev){
  const v=ev.target.value,i16=o=>v.getInt16(o,true),u16=o=>v.getUint16(o,true);
  mo={r:i16(2)/16384,i:i16(4)/16384,j:i16(6)/16384,k:i16(8)/16384,g:u16(10)/100,pk:u16(12)/100,sp:u16(14),s:u16(14),mv:u16(16),fl:v.getUint8(18),hz:v.getUint8(19)};
  q=[mo.r,mo.i,mo.j,mo.k];
+ if(mo.hz>0&&prevHz==0)needAuto=true;                    // IMU (re)started: its heading starts afresh
+ prevHz=mo.hz;
+ if(needAuto&&mo.hz>0&&Math.abs(Math.hypot(...q)-1)<0.05){needAuto=false;autoZero();}   // ends top to bottom straight away
  if(performance.now()-lastShow>100)render();
 }
 async function statusLoop(){
  while(connected()){
-  if(!otaRun)try{const v=await gatt(()=>chS.readValue());const t=new TextDecoder().decode(v);if(t.length>2){st=JSON.parse(t);render();}}catch(e){}
+  if(!otaRun)try{const v=await gatt(()=>chS.readValue());const t=new TextDecoder().decode(v);if(t.length>2){st=JSON.parse(t);render();rssiUpdate(st.rs);}}catch(e){}
   await sleep(1000);
  }
 }
@@ -259,7 +349,7 @@ function idle(){
  $('psub').append(expectGone=='Switched off'?'Plug in USB or put it on the charger to switch it on, then tap Reconnect. ':expectGone?'Tap Reconnect. ':'Tap Connect at the top and pick your ball ('+(DN||'NXTplay_SF_…')+'). ');
  if(!dev){const a=document.createElement('a');a.href='#';a.textContent='Not in the list? Show all Bluetooth devices';a.style.color='#9cc2ff';a.onclick=e=>{e.preventDefault();connect(true);};$('psub').append(a);}
 }
-function onGone(){chM=chS=chC=chL=chO=null;idle();}
+function onGone(){chM=chS=chC=chL=chO=null;rsF=null;calEnd=0;rssiShow();idle();}
 async function cmd(c){if(!connected())return;try{await gatt(()=>chC.writeValue(new TextEncoder().encode(c)));}catch(e){}}
 async function pwr(a){
  if(a=='off'&&!confirm('Switch off now? Bluetooth stays on (slowly), so you can switch it on from here; a charger or USB also switches it on.'))return;
