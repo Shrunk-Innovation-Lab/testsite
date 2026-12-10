@@ -338,7 +338,7 @@ const OPEN={w:230, d:200, y:BIN.bodyH+BIN.bandH+BIN.skirtH-40, z:35};   // openi
 })();
 // ===== mounting hardware (part of the sign kit, shown in both views) =====
 // clip-on bracket + end caps, T-nuts, security screws, clamp plate. Each part registers an explode direction.
-const hw=new THREE.Group(); scene.add(hw);
+const hw=new THREE.Group(); hw.visible=false; scene.add(hw);   // shown only on the bin (the page opens on Sign only)
 const EXPLODE=[]; let explodeTarget=0, explodeVal=0;
 // offsets are given in scene axes (x right, y up, z toward the bin front); parts inside the rotated holder group are converted
 // each part moves during its own stage [start,end] of the explode slider, so the disassembly plays out in order
@@ -654,7 +654,7 @@ function applyTheme(){const bg=cssVar('--scene')||'#E9ECEA'; scene.background=ne
 // mount: sign only, or on a 60L bin via the bracket
 function setMount(m){
   mountMode=m; const onBin=m==='bin';
-  mountGroup.visible=onBin;
+  mountGroup.visible=onBin; hw.visible=onBin;   // sign only: just the holder, sign and acrylic, no bracket or fixings
   Object.assign(key.shadow.camera,onBin?{left:-1700,right:1700,top:1700,bottom:-1700,far:3600}:{left:-380,right:380,top:380,bottom:-380,far:1600});
   key.shadow.bias=onBin?-0.0009:-0.0004; key.shadow.normalBias=onBin?0.8:0.3;
   key.shadow.camera.updateProjectionMatrix();
@@ -684,7 +684,7 @@ document.getElementById('explode').addEventListener('input',e=>{explodeTarget=e.
 let fitTimer=null; const _fb=new THREE.Box3(), _fs=new THREE.Sphere();
 function fitToParts(target){
   const keep=explodeVal; explodeVal=target; applyExplode(); scene.updateMatrixWorld(true);
-  _fb.makeEmpty(); [model,hw].concat(mountGroup.visible?[bin]:[]).forEach(o=>_fb.expandByObject(o));
+  _fb.makeEmpty(); [model].concat(hw.visible?[hw]:[],mountGroup.visible?[bin]:[]).forEach(o=>_fb.expandByObject(o));
   explodeVal=keep; applyExplode(); scene.updateMatrixWorld(true);
   _fb.getBoundingSphere(_fs);
   // the controls panel covers the left of the screen on wide layouts: fit into the space to its right
