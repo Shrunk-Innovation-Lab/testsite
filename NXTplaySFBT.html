@@ -207,7 +207,7 @@ body.mobile footer{margin-top:10px}
 <input type="file" id="fwfile" accept=".bin" style="display:none" onchange="otaStart(this.files[0]);this.value=''">
 <div id="otab" style="display:none;margin-top:10px"><div style="height:10px;background:var(--card2);border-radius:6px;overflow:hidden"><div id="otaf" style="height:100%;width:0;background:var(--green)"></div></div><div class="sub" id="otat" style="margin-top:6px"></div><a href="#" id="otad" style="display:none;color:#9cc2ff;font-size:13px" onclick="otaDetails();return false">Show details</a> <a href="#" id="otax" style="display:none;color:#ffb3b5;font-size:13px;margin-left:12px" onclick="otaCancel=true;return false">Cancel update</a></div></section>
 </div></div>
-<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11y</div><div style="margin-top:6px"><a href="#" id="vswitch" style="color:#9cc2ff" onclick="setView(VIEW=='mobile'?'desktop':'mobile');return false">Switch view</a></div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
+<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11z</div><div style="margin-top:6px"><a href="#" id="vswitch" style="color:#9cc2ff" onclick="setView(VIEW=='mobile'?'desktop':'mobile');return false">Switch view</a></div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
 <nav id="tabs"><button data-t="live" onclick="setTab('live')">Live</button><button data-t="power" onclick="setTab('power')">Power</button><button data-t="device" onclick="setTab('device')">Device</button></nav>
 <div id="find" class="find" hidden>
 <div class="ftop"><small>FINDING</small><b id="fname">Your ball</b></div>
@@ -1069,12 +1069,26 @@ async function otaStart(f){
       if(n%20==0)progress();
      }
     }catch(e){
-     if(connected()&&chO)throw e;
+     // 11z: an answer that never comes usually means the link is stalling or about to drop (the ball reached 690 KB
+     // of 762 that way, and the update failed). The ball keeps the update open for 60 s (v37+), so check again,
+     // restart the link if it is stuck, and carry on from where the ball is.
+     if(connected()&&chO){
+      if(!(reliable&&/did not answer/.test(e&&e.message)))throw e;
+      otaLog('No answer from the ball at '+(off/1024).toFixed(0)+' KB - checking the link');
+      let s=null;
+      for(let k=0;k<2&&connected()&&chO&&!s;k++){await sleep(1500);try{s=await otaState();}catch(_){}}
+      if(s&&s.st==3)throw new Error('the ball reported '+errTxt(s.err));
+      if(s&&s.st==1&&s.rx<=img.length){off=s.rx;n=0;sentOffs.clear();nextAt=0;rate=Math.max(2,rate*0.7);
+       otaUi(off/img.length,'The ball answered again - carrying on from '+(off/1024).toFixed(0)+' KB');continue;}
+      otaLog('Still no answer - restarting the Bluetooth link');
+      try{if(dev&&dev.gatt.connected)dev.gatt.disconnect();}catch(_){}
+      for(let k=0;k<10&&connected();k++)await sleep(200);
+     }
      otaLog('Link dropped at '+(off/1024).toFixed(0)+' KB ('+(e&&e.message)+')');
      if(++drops>10)throw new Error('Bluetooth kept dropping ('+drops+' times) - move the device closer and try again');
      if(!await relink())throw new Error('Bluetooth dropped and the ball could not be reconnected');
      await sleep(500);
-     const s2=reliable?await otaState():null;
+     let s2=null;if(reliable)for(let k=0;k<3&&!s2;k++){try{s2=await otaState();}catch(_){await sleep(1000);}}
      if(s2&&s2.st==1&&s2.rx>0&&s2.rx<=img.length){off=s2.rx;n=0;otaUi(off/img.length,'Reconnected - carrying on from '+(off/1024).toFixed(0)+' KB');}
      else{await begin();off=0;n=0;otaUi(0,'Reconnected - starting the transfer again');}
     }
@@ -1121,7 +1135,7 @@ async function otaStart(f){
   }
   for(let att=0;;att++){
    await send();
-   for(let k=0;k<20;k++){const s=await otaState();if(s&&s.rx>=img.length)break;if(s&&s.st==3)break;await sleep(250);}
+   for(let k=0;k<20;k++){let s=null;try{s=await otaState();}catch(e){if(!connected())break;}if(s&&s.rx>=img.length)break;if(s&&s.st==3)break;await sleep(250);}
    otaUi(1,'Checking and installing…');
    await cmd('ota:end');
    let fail=null;
