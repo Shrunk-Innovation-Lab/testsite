@@ -70,23 +70,38 @@ footer{margin-top:14px;color:var(--mute);font-size:12px;text-align:center}
 #ov button{margin-top:16px}
 #side{display:grid;gap:12px}
 #tabs{display:none}
-/* find my ball: full screen hot / cold */
-.find{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column;align-items:center;
- padding:16px 16px calc(20px + env(safe-area-inset-bottom));overflow:auto}
+.bleft{margin-top:12px;background:var(--card2);border-radius:12px;padding:10px 12px}
+.bl1{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.bl1 span{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.bl1 small{color:var(--mute);font-size:13px}.bleft .sub{margin-top:4px;font-size:12px}
+/* find my ball (11v): like the iPhone's "Finding" screen - big arrow, distance, direction word */
+.find{position:fixed;inset:0;z-index:8;background:#101826;display:flex;flex-direction:column;color:#fff;
+ padding:calc(18px + env(safe-area-inset-top)) 22px calc(18px + env(safe-area-inset-bottom));transition:background .6s;overflow:hidden}
 .find[hidden]{display:none}
-.fhead{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:center;font-size:18px}
-.fbody{flex:1;width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:12px 0}
-.fring{--c:#3b82f6;--dur:1.5s;position:relative;width:min(64vw,260px);aspect-ratio:1/1;border-radius:50%;display:flex;align-items:center;justify-content:center;
+.find.go{background:#1faa55}
+.ftop small{display:block;font-size:12px;font-weight:700;letter-spacing:.6px;opacity:.75}
+.ftop b{display:block;font-size:26px;font-weight:800;line-height:1.15;margin-top:2px}
+.fmid{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;position:relative}
+#farrow{width:min(70vw,300px);height:min(70vw,300px);display:none}
+#farr{transition:transform .5s cubic-bezier(.2,.8,.2,1);transform-origin:0 0}
+#fdot{transition:opacity .4s}
+.fring{--c:#3b82f6;--dur:1.5s;position:relative;width:min(64vw,250px);aspect-ratio:1/1;border-radius:50%;display:flex;align-items:center;justify-content:center;
  border:6px solid var(--c);background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 28%,transparent),transparent);transition:border-color .5s}
 .fring:before{content:"";position:absolute;inset:-6px;border-radius:50%;border:4px solid var(--c);opacity:0;animation:fpulse var(--dur) ease-out infinite}
 .fring.off{--c:#4b5878}.fring.off:before{animation:none}
+.fring.near{--c:#fff;--dur:.9s;background:radial-gradient(closest-side,rgba(255,255,255,.25),transparent)}
 @keyframes fpulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.35);opacity:0}}
-.fcore{text-align:center}.fword{font-size:34px;font-weight:800;line-height:1.1}.fdist{font-size:16px;color:var(--mute);margin-top:6px;font-variant-numeric:tabular-nums}
-.fmeter{width:100%;height:12px;border-radius:7px;background:var(--card2);overflow:hidden}
-.fmeter i{display:block;height:100%;width:0;border-radius:7px;transition:width .5s,background .5s}
-.ftrend{font-size:22px;font-weight:800;min-height:28px}
-.ftip{text-align:center;max-width:420px;line-height:1.5}
-.frow{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+#fsweep{position:absolute;inset:-14px;width:calc(100% + 28px);height:calc(100% + 28px);transform:rotate(-90deg)}
+.fword{font-size:30px;font-weight:800;line-height:1.1;text-align:center;padding:0 12px}
+.fbot{margin-bottom:14px}
+.fdist2{font-size:64px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.fdist2 small{font-size:64px;opacity:.45;margin-left:6px}
+.fdir{font-size:40px;font-weight:600;line-height:1.15;margin-top:4px}
+.ftrend{font-size:15px;font-weight:700;margin-top:8px;min-height:20px;opacity:.9}
+.ftip{font-size:13px;opacity:.75;margin-top:6px;line-height:1.45;max-width:460px}
+.fbtns{display:flex;justify-content:space-between}
+.fcirc{width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;display:flex;align-items:center;justify-content:center;padding:0}
+.fcirc svg{width:24px;height:24px}
+@media(min-width:700px){.fdist2,.fdist2 small{font-size:56px}.fdir{font-size:32px}}
 /* desktop: the ball large on the left, the cards in two columns beside it */
 body.desktop .wrap{max-width:1320px;padding:16px 24px 32px}
 /* desktop: a dashboard - status strip across the top, readouts on the left, the ball and live charts in the middle,
@@ -155,7 +170,8 @@ body.mobile footer{margin-top:10px}
 <section class="card" id="cBat" data-tab="live"><h2>Battery</h2>
 <div class="bat"><div class="cell"><div class="fill" id="bfill"></div></div>
 <div><div class="big" id="bpct">–</div><div class="sub" id="bv">–</div></div></div>
-<div class="chips"><span class="chip" id="src">–</span><span class="chip" id="chg">–</span></div></section>
+<div class="chips"><span class="chip" id="src">–</span><span class="chip" id="chg">–</span></div>
+<div class="bleft"><div class="bl1"><span id="blt">–</span><small id="blm"></small></div><div class="sub" id="bls">Time left: connect to work it out</div></div></section>
 <section class="card" id="cDist" data-tab="live"><h2>Distance <span id="rsv" style="text-transform:none"></span></h2>
 <div class="bat"><div class="bars" id="bars"><i></i><i></i><i></i><i></i><i></i></div>
 <div><div class="big" id="dist">–</div><div class="sub" id="dsub">Connect to see the signal</div></div></div>
@@ -179,17 +195,22 @@ body.mobile footer{margin-top:10px}
 <input type="file" id="fwfile" accept=".bin" style="display:none" onchange="otaStart(this.files[0]);this.value=''">
 <div id="otab" style="display:none;margin-top:10px"><div style="height:10px;background:var(--card2);border-radius:6px;overflow:hidden"><div id="otaf" style="height:100%;width:0;background:var(--green)"></div></div><div class="sub" id="otat" style="margin-top:6px"></div><a href="#" id="otad" style="display:none;color:#9cc2ff;font-size:13px" onclick="otaDetails();return false">Show details</a> <a href="#" id="otax" style="display:none;color:#ffb3b5;font-size:13px;margin-left:12px" onclick="otaCancel=true;return false">Cancel update</a></div></section>
 </div></div>
-<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11u</div><div style="margin-top:6px"><a href="#" id="vswitch" style="color:#9cc2ff" onclick="setView(VIEW=='mobile'?'desktop':'mobile');return false">Switch view</a></div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
+<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11v</div><div style="margin-top:6px"><a href="#" id="vswitch" style="color:#9cc2ff" onclick="setView(VIEW=='mobile'?'desktop':'mobile');return false">Switch view</a></div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
 <nav id="tabs"><button data-t="live" onclick="setTab('live')">Live</button><button data-t="power" onclick="setTab('power')">Power</button><button data-t="device" onclick="setTab('device')">Device</button></nav>
 <div id="find" class="find" hidden>
-<div class="fhead"><b>Find my ball</b><button class="s" onclick="findStop()">Done</button></div>
-<div class="fbody">
-<div class="fring off" id="fring"><div class="fcore"><div class="fword" id="fword">…</div><div class="fdist" id="fdist"></div></div></div>
-<div class="ftrend" id="ftrend"></div>
-<div class="fmeter"><i id="fmeter"></i></div>
-<div class="frow"><button id="fsnd" onclick="findSound()">Sound on</button><span class="sub" id="frs"></span></div>
-<div class="sub ftip" id="ftip">Hold the phone out in front of you and turn slowly. Your body blocks the signal, so it is strongest when you face the ball. Walk the way it gets warmer.</div>
-</div></div>
+<div class="ftop"><small>FINDING</small><b id="fname">Your ball</b></div>
+<div class="fmid">
+<svg id="farrow" viewBox="-100 -100 200 200" aria-hidden="true"><circle id="fdot" cx="0" cy="-90" r="10" fill="#fff"/>
+<g id="farr"><path d="M0,62 L0,-52 M-40,-12 L0,-52 L40,-12" stroke="#fff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg>
+<div class="fring off" id="fring"><svg id="fsweep" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="3"/>
+<circle id="fswp" cx="50" cy="50" r="47" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 296"/></svg>
+<div class="fword" id="fword">…</div></div>
+</div>
+<div class="fbot"><div class="fdist2"><span id="fdn">–</span><small id="fdu"></small></div><div class="fdir" id="fdir"></div>
+<div class="ftrend" id="ftrend"></div><div class="ftip" id="ftip"></div></div>
+<div class="fbtns"><button class="fcirc" aria-label="Close" onclick="findStop()"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+<button class="fcirc" id="fsnd" aria-label="Sound" onclick="findSound()"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path id="fsw" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path id="fsx" d="M16 9l5 6M21 9l-5 6" stroke="#fff" stroke-width="2" stroke-linecap="round" style="display:none"/></svg></button></div>
+</div>
 <div id="ov"><div><div id="ovt"></div><button class="s" onclick="ovHide()">Dismiss</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -444,52 +465,151 @@ function calib(){if(!connected()){ov('Connect to the ball first.');return;}calEn
 function rssiUpdate(rs){
  if(rs==null||rs==127||rs>=20){rsF=null;rssiShow(rs==null?'Needs ball firmware v35 or later':'No signal reading yet');findShow();return;}
  rsF=rsF==null?rs:rsF*0.7+rs*0.3;                       // smooth out the jumps
- fHist.push({t:performance.now(),r:rs});if(fHist.length>30)fHist.shift();
+ findSample(rs);
  if(calEnd){calS+=rs;calN++;
   if(performance.now()>calEnd&&calN>=3){REF=Math.round(calS/calN);calEnd=0;try{localStorage.setItem('rsref',REF)}catch(e){}
    $('calt').textContent='Calibrated: '+REF+' dBm at 1 m. Redo it if you change phone';}}
  rssiShow();findShow();
 }
+// ---- battery time left (2026-12-11v): how fast the battery has been going down, from the ball's own power log
+// (a voltage reading every 10 minutes, kept for the last ~10 h, separately for awake / asleep / switched off) plus
+// this session's readings. Rate in % per hour (the same % curve as the battery gauge), time left = % above the
+// ball's low-battery cut-off (3.40 V) / rate. Rising voltage (charging) is left out.
+const CUT=3400;let BLOG=null,BLOGAT=0,blogBusy=false,LIVE=[];
+const BMODE={awake:'awake',asleep:'asleep','soft off (still)':'off'};
+function battLog(txt){
+ const rows=[];
+ for(const ln of (txt||'').split('\n')){const m=ln.match(/^#(\d+)\s+(\d+):(\d\d)\s+(.+?)\s+(\d\.\d\d) V\s+viewer (\d)/);
+  if(m)rows.push({boot:+m[1],t:(+m[2])*3600+(+m[3])*60,ev:m[4].trim(),mv:Math.round(parseFloat(m[5])*1000)});}
+ // runs of 10-minute ticks in the same mode and switch-on, with nothing else in between
+ const runs=[];let cur=null;
+ for(const r of rows){const md=BMODE[r.ev];
+  if(md&&cur&&cur.mode==md&&cur.boot==r.boot&&r.t>cur.pts[cur.pts.length-1].t)cur.pts.push(r);
+  else{cur=md?{mode:md,boot:r.boot,pts:[r]}:null;if(cur)runs.push(cur);}}
+ const rate={};
+ for(const md of ['awake','asleep','off']){
+  let dp=0,dt=0;
+  for(const run of runs.filter(r=>r.mode==md).reverse()){                 // newest first, up to ~4 h of data
+   const a=run.pts[0],b=run.pts[run.pts.length-1];
+   if(run.pts.length<2||b.mv>a.mv+20)continue;                             // too short, or charging
+   dp+=pct(a.mv)-pct(b.mv);dt+=(b.t-a.t)/3600;if(dt>=4)break;}
+  if(dt>=0.5&&dp>0)rate[md]={r:dp/dt,h:dt};}
+ BLOG=rate;BLOGAT=performance.now();battShow();}
+async function battFetch(){
+ if(blogBusy||otaRun||!connected()||!chL)return;blogBusy=true;
+ try{battLog(await readLog());}catch(e){}blogBusy=false;}
+function battLive(d){                                                       // this session, awake on battery
+ const now=performance.now();
+ if(d.src!='bat'||d.pm!='awake'||!d.v){LIVE=[];return;}
+ LIVE.push({t:now,v:d.v});while(LIVE.length&&now-LIVE[0].t>3*3600e3)LIVE.shift();
+ if(BLOGAT&&now-BLOGAT>600e3)battFetch();}                                 // the log gains a tick every 10 min
+function liveRate(){
+ if(LIVE.length<60)return null;const t0=LIVE[0].t,t1=LIVE[LIVE.length-1].t;if(t1-t0<20*60e3)return null;
+ const avg=(a,b)=>{let s=0,n=0;for(const p of LIVE)if(p.t>=a&&p.t<=b){s+=p.v;n++;}return n?s/n:null;};
+ const v0=avg(t0,t0+120e3),v1=avg(t1-120e3,t1),dp=pct(v0)-pct(v1),h=(t1-t0-120e3)/3600e3;
+ return dp>0?{r:dp/h,h}:null;}
+const fmtH=h=>h>=48?Math.round(h/24)+' days':h>=24?'1 day '+Math.round(h-24)+' h':h>=10?Math.round(h)+' h':h>=1?Math.floor(h)+' h '+String(Math.round((h%1)*60)).padStart(2,'0')+' min':Math.max(1,Math.round(h*60))+' min';
+function battShow(){
+ const d=st;if(!d||!d.v)return;
+ if(d.src!='bat'){$('blt').textContent=d.cs=='full'?'Full':'Charging';$('blm').textContent='';$('bls').textContent='Time left is worked out when it runs on battery.';return;}
+ const md=d.pm=='standby'?'asleep':d.pm=='off'?'off':'awake';
+ let r=BLOG&&BLOG[md];const lv=md=='awake'?liveRate():null;
+ if(lv&&(!r||lv.h>=r.h*0.5))r=r?{r:(r.r*r.h+lv.r*lv.h)/(r.h+lv.h),h:r.h+lv.h}:lv;  // blend in this session
+ const left=Math.max(0,pct(d.v)-pct(CUT));
+ const others=['awake','asleep','off'].filter(m=>m!=md&&BLOG&&BLOG[m]).map(m=>'≈ '+fmtH(left/BLOG[m].r)+' '+m).join(' · ');
+ if(!r){$('blt').textContent='Working it out…';$('blm').textContent='';
+  $('bls').textContent=(BLOG?'Needs about 30 min '+md+' on battery to measure':'Reading the ball\'s power log')+(others?' · '+others:'');return;}
+ const h=left/r.r;
+ $('blt').textContent='≈ '+fmtH(h);$('blm').textContent='left '+md;
+ $('bls').textContent='From the last '+fmtH(r.h)+' '+md+' ('+r.r.toFixed(1)+' %/h)'+(others?' · '+others:'')+'. Estimate: it changes with use.';
+ $('kBat2').textContent='≈ '+fmtH(h)+' left '+md;}
 const rsDist=r=>Math.pow(10,(REF-r)/(10*PLN));
 const fmtDist=d=>'≈ '+(d<1?Math.max(10,Math.round(d*100/10)*10)+' cm':d<10?d.toFixed(1)+' m':Math.round(d)+' m');
-// ---- find my ball (2026-12-11u): hot / cold from the signal strength the ball measures (status "rs", once a second).
-// Closer = warmer colour, faster pulse, faster and higher beeps; the trend compares the last 2 s with 3-6 s ago.
+// ---- find my ball (2026-12-11v), like the iPhone's "Finding" screen: an arrow and the distance.
+// Bluetooth can't tell direction by itself (iPhones use ultra-wideband for that). But your body blocks the signal, so
+// it is strongest when you face the ball. Turning slowly in a circle, the phone's compass heading is paired with the
+// signal the ball measures (status "rs", once a second, ~0.7 s old): the direction it peaks in is where the arrow
+// points. Distance from the signal strength. Phones without a compass (and computers) get warmer / colder instead.
 let findOn=false,fHist=[],fBeepT=null,fAudio=null,fSnd=true,fWake=null,fP=0;
+let fHead=null,fHeadAt=0,fHH=[],fSamp=[],fDir=null,fComp=false;
 try{fSnd=localStorage.getItem('fsnd')!='0';}catch(e){}
+function onHeading(e){let h=null;
+ if(typeof e.webkitCompassHeading=='number'&&!isNaN(e.webkitCompassHeading))h=e.webkitCompassHeading;   // iPhone
+ else if(e.absolute&&typeof e.alpha=='number')h=(360-e.alpha)%360;                                       // Android
+ if(h==null)return;
+ const so=(screen.orientation&&screen.orientation.angle)||window.orientation||0;h=(h+so+360)%360;
+ const now=performance.now();fHead=h;fHeadAt=now;
+ if(!fHH.length||now-fHH[fHH.length-1].t>50){fHH.push({t:now,h});while(fHH.length&&now-fHH[0].t>4000)fHH.shift();}
+ if(findOn)findArrow();}
+function compassOn(){                                                      // iPhone asks permission (needs the tap)
+ window.addEventListener('deviceorientationabsolute',onHeading);window.addEventListener('deviceorientation',onHeading);
+ try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission=='function')DeviceOrientationEvent.requestPermission().catch(()=>{});}catch(e){}}
+function compassOff(){window.removeEventListener('deviceorientationabsolute',onHeading);window.removeEventListener('deviceorientation',onHeading);}
+const headAt=t=>{let b=null;for(const p of fHH)if(!b||Math.abs(p.t-t)<Math.abs(b.t-t))b=p;return b&&Math.abs(b.t-t)<600?b.h:null;};
+function findSample(rs){                                                     // a signal reading, paired with where you faced
+ const now=performance.now();fHist.push({t:now,r:rs});if(fHist.length>30)fHist.shift();
+ if(fHead==null||now-fHeadAt>1500)return;
+ const h=headAt(now-700);if(h==null)return;
+ fSamp.push({t:now,h,r:rs});while(fSamp.length&&now-fSamp[0].t>45000)fSamp.shift();
+ // signal by direction: 12 sectors of 30 deg, newer readings count more; then the best-fitting single peak
+ const sec=Array.from({length:12},()=>({w:0,s:0}));
+ for(const p of fSamp){const w=Math.exp(-(now-p.t)/20000),k=Math.floor(p.h/30)%12;sec[k].w+=w;sec[k].s+=w*p.r;}
+ const got=sec.map((x,k)=>x.w>0?{a:(k*30+15)*Math.PI/180,r:x.s/x.w}:null).filter(Boolean);
+ fComp=true;fDir={cover:got.length};
+ if(got.length<7)return;
+ const m=got.reduce((a,b)=>a+b.r,0)/got.length;let C=0,S=0;for(const g of got){C+=(g.r-m)*Math.cos(g.a);S+=(g.r-m)*Math.sin(g.a);}
+ const amp=2*Math.hypot(C,S)/got.length;
+ fDir={cover:got.length,amp,hd:(Math.atan2(S,C)*180/Math.PI+360)%360};}
 function findStart(){
  if(!connected()&&!dev){ov('Connect to the ball first (Connect at the top), then tap Find my ball.');return;}
  if(connected()&&st.fw&&st.rs===undefined){ov('Find my ball needs ball firmware v35 or later (this ball has '+st.fw+').');return;}
- findOn=true;$('find').hidden=false;fHist=[];
+ findOn=true;$('find').hidden=false;fHist=[];fSamp=[];fDir=null;fComp=false;$('fname').textContent=DN||'Your ball';
+ compassOn();
  try{if(!fAudio)fAudio=new (window.AudioContext||window.webkitAudioContext)();fAudio.resume();}catch(e){fAudio=null;}
  try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{fWake=l;}).catch(()=>{});}catch(e){}
- $('fsnd').textContent=fSnd?'Sound on':'Sound off';
+ findSoundIcon();
  if(!connected()&&!autoRun)autoReconnect();
  findShow();clearTimeout(fBeepT);findBeep();}
-function findStop(){findOn=false;$('find').hidden=true;clearTimeout(fBeepT);try{if(fWake)fWake.release();}catch(e){}fWake=null;lastKey='';}
-function findSound(){fSnd=!fSnd;$('fsnd').textContent=fSnd?'Sound on':'Sound off';try{localStorage.setItem('fsnd',fSnd?'1':'0')}catch(e){}
- try{if(fAudio)fAudio.resume();}catch(e){}}
+function findStop(){findOn=false;$('find').hidden=true;clearTimeout(fBeepT);compassOff();try{if(fWake)fWake.release();}catch(e){}fWake=null;lastKey='';}
+function findSoundIcon(){$('fsw').style.display=fSnd?'':'none';$('fsx').style.display=fSnd?'none':'';}
+function findSound(){fSnd=!fSnd;findSoundIcon();try{localStorage.setItem('fsnd',fSnd?'1':'0')}catch(e){}try{if(fAudio)fAudio.resume();}catch(e){}}
 const fAvg=(a,b)=>{const now=performance.now();let s=0,n=0;for(const h of fHist)if(now-h.t>=a&&now-h.t<b){s+=h.r;n++;}return n?s/n:null;};
+const hasCompass=()=>fHead!=null&&performance.now()-fHeadAt<1500;
+function findArrow(){                                                        // the arrow follows the compass at once
+ const ok=connected()&&rsF!=null&&hasCompass()&&fDir&&fDir.amp>=1.5&&!(rsDist(rsF)<1.2);
+ $('farrow').style.display=ok?'block':'none';$('fring').style.display=ok?'none':'';
+ if(!ok){$('find').classList.remove('go');return false;}
+ let d=((fDir.hd-fHead)%360+540)%360-180;
+ $('farr').style.transform='rotate('+d.toFixed(0)+'deg)';
+ const ad=Math.abs(d),side=d>0?'right':'left';
+ $('fdir').textContent=ad<25?'ahead':ad<70?'ahead, '+side:ad<135?'to your '+side:'behind you';
+ $('find').classList.toggle('go',ad<25);$('fdot').style.opacity=ad<25?1:0;
+ return true;}
 function findShow(){
  if(!findOn)return;
  const ring=$('fring');
  if(!connected()||rsF==null){
-  fP=0;ring.className='fring off';$('fmeter').style.width='0';
-  $('fword').textContent=connected()?'Listening…':'Out of range';
-  $('fdist').textContent=connected()?'waiting for the signal':'reconnecting…';
-  $('ftrend').textContent='';$('frs').textContent='';
-  $('ftip').textContent=connected()?'Hold still for a second.':'The ball\'s signal is lost. Walk back towards where it was last warmer; it reconnects by itself.';
+  fP=0;ring.className='fring off';$('farrow').style.display='none';ring.style.display='';$('find').classList.remove('go');
+  $('fword').textContent=connected()?'Listening…':'Out of range';$('fdn').textContent='–';$('fdu').textContent='';
+  $('fdir').textContent='';$('ftrend').textContent='';$('fswp').setAttribute('stroke-dasharray','0 296');
+  $('ftip').textContent=connected()?'Hold still for a second.':'Lost the ball\'s signal. Walk back towards where it was last warmer; it reconnects by itself.';
   return;}
  const p=Math.min(1,Math.max(0,(rsF+92)/47));fP=p;
+ const dist=rsDist(rsF),near=dist<1.2;
+ const ds=fmtDist(dist).replace('≈ ','').split(' ');$('fdn').textContent='≈'+ds[0];$('fdu').textContent=ds[1]||'';
+ const a=fAvg(0,2200),b=fAvg(3000,6500),tr=a==null||b==null?'':a-b>2?'Getting warmer':a-b<-2?'Getting colder':'';
+ $('ftrend').textContent=tr;
  const col='hsl('+Math.round(215-215*p)+',85%,'+Math.round(55+5*p)+'%)';
- ring.className='fring';ring.style.setProperty('--c',col);ring.style.setProperty('--dur',(1.7-1.4*p).toFixed(2)+'s');
- $('fmeter').style.width=Math.max(4,p*100)+'%';$('fmeter').style.background=col;
- $('fword').textContent=p>0.85?'Right here!':p>0.65?'Hot':p>0.45?'Warm':p>0.25?'Cool':'Cold';
- $('fdist').textContent=fmtDist(rsDist(rsF));
- const a=fAvg(0,2200),b=fAvg(3000,6500);
- $('ftrend').textContent=a==null||b==null?'':a-b>2?'Warmer ↑':a-b<-2?'Colder ↓':'Steady';
- $('ftrend').style.color=a!=null&&b!=null&&a-b>2?'var(--amber)':a!=null&&b!=null&&a-b<-2?'#9cc2ff':'var(--mute)';
- $('frs').textContent=rsF.toFixed(0)+' dBm';
- $('ftip').textContent=p>0.85?'It\'s within a metre or two. Look around your feet.':'Hold the phone out in front of you and turn slowly. Your body blocks the signal, so it is strongest when you face the ball. Walk the way it gets warmer.';
+ ring.className='fring'+(near?' near':'');ring.style.setProperty('--c',col);ring.style.setProperty('--dur',(1.7-1.4*p).toFixed(2)+'s');
+ const cov=fDir?fDir.cover:0;$('fswp').setAttribute('stroke-dasharray',(hasCompass()&&!near?cov/12*296:0).toFixed(0)+' 296');
+ const arrow=findArrow();
+ if(near){$('fword').textContent='Nearby';$('fdir').textContent='nearby';$('ftip').textContent='It\'s within a metre or so. Look around your feet.';return;}
+ if(arrow){$('ftip').textContent=fDir.amp<3?'Direction is rough. Turning slowly again sharpens it.':'Walk the way the arrow points. Turn slowly now and then to keep it accurate.';return;}
+ $('fword').textContent=p>0.65?'Hot':p>0.45?'Warm':p>0.25?'Cool':'Cold';
+ if(hasCompass()){$('fdir').textContent=cov>=7?'no clear direction':'turn slowly';
+  $('ftip').textContent=cov>=7?'The signal is about the same all round. Walk a few steps and turn slowly again.':'Hold the phone flat in front of you and turn slowly in a full circle (about 20 s). Your body blocks the signal, so the arrow finds where it is strongest.';}
+ else{$('fdir').textContent=p>0.45?'warm':'cold';
+  $('ftip').textContent='No compass on this device, so no arrow: walk the way it gets warmer. Your body blocks the signal, so it is strongest when you face the ball.';}
 }
 function findBeep(){
  if(!findOn)return;
@@ -543,7 +663,8 @@ function show(d){
  $('kPow').textContent=$('pm').textContent;$('kPow2').textContent='Started by '+d.why;
  $('kImu').textContent=d.hz?d.hz+' Hz':(d.pm!='awake'?'Off':'No data');$('kImu2').textContent=d.hz?'streaming':(d.imu||'');
  $('kFw').textContent=d.fw||'–';$('kFw2').textContent=d.dn||'';
- $('foot').textContent=(d.fw?'Firmware '+d.fw+' · ':'')+'Up '+mmss(d.up)+' · last reset: '+d.rr+' · brown-outs: '+d.bo+' · power source is estimated (no 5 V sense pin on rev22c)';}
+ $('foot').textContent=(d.fw?'Firmware '+d.fw+' · ':'')+'Up '+mmss(d.up)+' · last reset: '+d.rr+' · brown-outs: '+d.bo+' · power source is estimated (no 5 V sense pin on rev22c)';
+ battLive(d);battShow();}
 // ---- power actions
 function ov(t){$('ovt').textContent=t;$('ov').style.display='flex';}
 function ovHide(){$('ov').style.display='none';}
@@ -598,7 +719,7 @@ async function connect(all){
   chain=Promise.resolve();                                 // a fresh link starts with an empty queue
   await gatt(()=>chM.startNotifications());
   if(dev.name&&dev.name!=DN){DN=dev.name;$('dn').textContent=DN;}
-  expectGone='';needAuto=true;prevHz=0;statusLoop();
+  expectGone='';needAuto=true;prevHz=0;statusLoop();setTimeout(battFetch,3000);
  }catch(e){
   if(e.name!='NotFoundError'&&!quiet)ov('Could not connect: '+e.message+'. Make sure the ball is switched on (if it was off, plug in USB or put it on the charger), then try again. If you picked a device that isn\'t a SmartFooty, reload the page.');
   if(e.name!='NotFoundError'&&all===true)dev=null;
@@ -705,14 +826,18 @@ async function pwr(a){
  await cmd(a);
 }
 async function sleepWake(){await cmd(st.pm=='standby'||st.pm=='off'?'wake':'sleep');}   // Bluetooth stays connected either way
-async function showLog(){
- if(!connected()){ov('Connect to the ball first.');return;}
+async function readLog(){
  let t='';
  for(let n=0;n<20;n++){
+  if(!connected()||!chL)break;
   await cmd('log:'+n);await sleep(200);
   const s=new TextDecoder().decode(await gatt(()=>chL.readValue()));
   t+=s;if(s.length<480)break;
  }
+ return t;}
+async function showLog(){
+ if(!connected()){ov('Connect to the ball first.');return;}
+ const t=await readLog();battLog(t);
  $('ovt').innerHTML='';const pre=document.createElement('pre');pre.textContent=t||'(empty)';
  pre.style.cssText='text-align:left;font-size:12px;max-height:65vh;overflow:auto;white-space:pre;background:#0d1424;padding:10px;border-radius:10px';
  $('ovt').appendChild(pre);$('ov').style.display='flex';
