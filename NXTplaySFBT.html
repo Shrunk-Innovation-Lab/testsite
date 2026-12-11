@@ -64,11 +64,24 @@ footer{margin-top:14px;color:var(--mute);font-size:12px;text-align:center}
 #tabs{display:none}
 /* desktop: the ball large on the left, the cards in two columns beside it */
 body.desktop .wrap{max-width:1320px;padding:16px 24px 32px}
-body.desktop .grid{grid-template-columns:minmax(420px,1.1fr) 2fr;align-items:start;gap:14px}
-body.desktop #orient{position:sticky;top:12px}
-body.desktop #side{display:block;column-count:2;column-gap:14px}
-body.desktop #side>section{break-inside:avoid;margin-bottom:14px}
-body.desktop .stage{max-height:600px}
+/* desktop: a dashboard - status strip across the top, readouts on the left, the ball and live charts in the middle,
+   controls on the right */
+.kpis{display:none}
+body.desktop .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:0 0 14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.kpi small{display:block;color:var(--mute);font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase}
+.kpi b{display:block;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px}
+.kpi i{display:block;font-style:normal;color:var(--mute);font-size:12px}
+body.desktop .grid{grid-template-columns:300px minmax(460px,1fr) 340px;align-items:start;gap:14px}
+.col{display:grid;gap:14px;align-content:start;min-width:0}
+body.desktop #colC{position:sticky;top:12px}
+body.desktop .stage{max-height:none;width:min(100%,400px)}
+body.desktop #colC{position:static}
+body.desktop #cMot .stats{grid-template-columns:1fr}
+body.desktop #cMot .stat b{font-size:30px}
+.chart{margin-top:6px}.chart+.chart{margin-top:12px}
+.ct{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-bottom:4px}.ct b{color:var(--ink);font-size:15px}
+.chart canvas{display:block;width:100%;height:110px;border-radius:8px;background:#0d1424;cursor:crosshair}
 /* mobile: one column, the ball first, the rest behind tabs at the bottom where a thumb reaches */
 body.mobile .grid{grid-template-columns:1fr!important}
 body.mobile .wrap{padding:8px 12px calc(84px + env(safe-area-inset-bottom))}
@@ -76,6 +89,7 @@ body.mobile header{margin:2px 0 8px}body.mobile .logo{height:34px}
 body.mobile .stage{max-height:none;width:min(100%,42vh)}
 body.mobile .stat b{font-size:19px}body.mobile #zhint{font-size:12px}
 body.mobile #side>section{display:none}
+body.mobile .chart canvas{height:90px}
 body.mobile[data-tab=live] #side>[data-tab=live],body.mobile[data-tab=power] #side>[data-tab=power],body.mobile[data-tab=device] #side>[data-tab=device]{display:block}
 body.mobile #tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;position:fixed;left:0;right:0;bottom:0;z-index:5;
  padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:rgba(10,15,28,.96);border-top:1px solid var(--line);backdrop-filter:blur(8px)}
@@ -85,6 +99,12 @@ body.mobile footer{margin-top:10px}
 </style></head><body><div class="wrap">
 <header><img class="logo" alt="NXTplay" src="data:image/png;base64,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"><div class="title">SmartFooty<small id="dn"></small></div>
 <button class="pill" onclick="connect()"><span class="dot" id="ldot"></span><span id="link">Connect</span></button></header>
+<div class="kpis" id="kpis">
+<div class="kpi"><small>Battery</small><b id="kBat">–</b><i id="kBat2"></i></div>
+<div class="kpi"><small>Signal</small><b id="kSig">–</b><i id="kSig2"></i></div>
+<div class="kpi"><small>Power</small><b id="kPow">–</b><i id="kPow2"></i></div>
+<div class="kpi"><small>Sensor</small><b id="kImu">–</b><i id="kImu2"></i></div>
+<div class="kpi"><small>Firmware</small><b id="kFw">–</b><i id="kFw2"></i></div></div>
 <div class="grid">
 <section class="card" id="orient"><h2>Orientation <span id="hz"></span></h2>
 <div class="stage"><div class="shadow"></div><canvas id="cv" width="260" height="260"></canvas></div>
@@ -97,22 +117,25 @@ body.mobile footer{margin-top:10px}
 <div class="stat"><small>Roll</small><b id="rol">–</b><i>°</i></div></div>
 <div class="diag" id="imud" style="display:none"></div></section>
 <div id="side">
-<section class="card" data-tab="live"><h2>Motion <button class="s" onclick="pkMax=0;spMax=0">Reset peaks</button></h2>
+<section class="card" id="cMot" data-tab="live"><h2>Motion <button class="s" onclick="pkMax=0;spMax=0">Reset peaks</button></h2>
 <div class="stats">
 <div class="stat"><small>Accel</small><b id="g">–</b><i>g</i></div>
 <div class="stat"><small>Peak</small><b id="pk">–</b><i>g</i></div>
 <div class="stat"><small>Spin</small><b id="sp">–</b><i>°/s</i></div></div>
 <div class="sub" style="margin-top:8px">Peak spin <b id="spm">–</b> °/s</div></section>
-<section class="card" data-tab="live"><h2>Battery</h2>
+<section class="card" id="cChart" data-tab="live"><h2>Live · last 20 s</h2>
+<div class="chart"><div class="ct"><span>Acceleration</span><span><b id="cgv">–</b> g</span></div><canvas id="cg"></canvas></div>
+<div class="chart"><div class="ct"><span>Spin</span><span><b id="csv">–</b> °/s</span></div><canvas id="cs"></canvas></div></section>
+<section class="card" id="cBat" data-tab="live"><h2>Battery</h2>
 <div class="bat"><div class="cell"><div class="fill" id="bfill"></div></div>
 <div><div class="big" id="bpct">–</div><div class="sub" id="bv">–</div></div></div>
 <div class="chips"><span class="chip" id="src">–</span><span class="chip" id="chg">–</span></div></section>
-<section class="card" data-tab="live"><h2>Distance <span id="rsv" style="text-transform:none"></span></h2>
+<section class="card" id="cDist" data-tab="live"><h2>Distance <span id="rsv" style="text-transform:none"></span></h2>
 <div class="bat"><div class="bars" id="bars"><i></i><i></i><i></i><i></i><i></i></div>
 <div><div class="big" id="dist">–</div><div class="sub" id="dsub">Connect to see the signal</div></div></div>
 <div class="row"><span class="sub">Surroundings</span><select id="env" onchange="setEnv(this.value)"><option value="2">Open field</option><option value="2.7">Indoors</option></select></div>
 <div class="row"><span class="sub" id="calt">Hold the phone 1 m from the ball, then</span><button class="lbtn" style="white-space:nowrap" onclick="calib()">Calibrate at 1 m</button></div></section>
-<section class="card" data-tab="power"><h2>Power</h2>
+<section class="card" id="cPow" data-tab="power"><h2>Power</h2>
 <div class="mode"><span class="dot" id="pdot"></span><span id="pm">–</span></div>
 <div class="sub" id="psub" style="margin-top:4px">–</div>
 <div class="btns"><button class="p" id="slp" onclick="sleepWake()">Sleep</button>
@@ -123,13 +146,13 @@ body.mobile footer{margin-top:10px}
 <option value="300">5 min</option><option value="900">15 min</option></select></div>
 <div class="diag" id="diag">Last sleep: –</div>
 <div class="row"><span class="sub">What it did while nobody was watching</span><button class="lbtn" onclick="showLog()">Power log</button></div></section>
-<section class="card" data-tab="device"><h2>Firmware <span id="fwv"></span></h2>
+<section class="card" id="cFw" data-tab="device"><h2>Firmware <span id="fwv"></span></h2>
 <div class="sub" id="hp">–</div>
 <div class="row"><span class="sub">Install a <b>.ino.bin</b> over Bluetooth (about 1–8 min)</span><button class="lbtn" onclick="$('fwfile').click()">Update firmware</button></div>
 <input type="file" id="fwfile" accept=".bin" style="display:none" onchange="otaStart(this.files[0]);this.value=''">
 <div id="otab" style="display:none;margin-top:10px"><div style="height:10px;background:var(--card2);border-radius:6px;overflow:hidden"><div id="otaf" style="height:100%;width:0;background:var(--green)"></div></div><div class="sub" id="otat" style="margin-top:6px"></div></div></section>
 </div></div>
-<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11k</div><div style="margin-top:6px"><a href="#" id="vswitch" style="color:#9cc2ff" onclick="setView(VIEW=='mobile'?'desktop':'mobile');return false">Switch view</a></div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
+<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11l</div><div style="margin-top:6px"><a href="#" id="vswitch" style="color:#9cc2ff" onclick="setView(VIEW=='mobile'?'desktop':'mobile');return false">Switch view</a></div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
 <nav id="tabs"><button data-t="live" onclick="setTab('live')">Live</button><button data-t="power" onclick="setTab('power')">Power</button><button data-t="device" onclick="setTab('device')">Device</button></nav>
 <div id="ov"><div><div id="ovt"></div><button class="s" onclick="ovHide()">Dismiss</button></div></div>
 <script>
@@ -142,9 +165,22 @@ let VIEW=detectView(),TAB='live';
 try{const v=localStorage.getItem('view');if(v=='mobile'||v=='desktop')VIEW=v;const t=localStorage.getItem('tab');if(t)TAB=t;}catch(e){}
 function setTab(t){TAB=t;document.body.dataset.tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.className=b.dataset.t==t?'on':'');
  try{localStorage.setItem('tab',t)}catch(e){}window.scrollTo(0,0);}
-function setView(v){VIEW=v;document.body.classList.remove('mobile','desktop');document.body.classList.add(v);
+let setView;setView=function(v){VIEW=v;document.body.classList.remove('mobile','desktop');document.body.classList.add(v);
  $('vswitch').textContent=v=='mobile'?'Switch to desktop view':'Switch to mobile view';
- try{if(v==detectView())localStorage.removeItem('view');else localStorage.setItem('view',v);}catch(e){}}
+ try{if(v==detectView())localStorage.removeItem('view');else localStorage.setItem('view',v);}catch(e){}};
+function layout(){
+ const grid=document.querySelector('.grid'),side=$('side'),o=$('orient');
+ const order=['cMot','cChart','cBat','cDist','cPow','cFw'];
+ if(VIEW=='desktop'){
+  const mk=id=>{let c=$(id);if(!c){c=document.createElement('div');c.id=id;c.className='col';}return c;};
+  const L=mk('colL'),C=mk('colC'),R=mk('colR');
+  grid.append(L,C,R);L.append($('cMot'),$('cDist'));C.append(o,$('cChart'));R.append($('cPow'),$('cBat'),$('cFw'));side.style.display='none';
+ }else{
+  grid.prepend(o);grid.append(side);side.style.display='';order.forEach(id=>side.append($(id)));
+  ['colL','colC','colR'].forEach(id=>{const c=$(id);if(c)c.remove();});
+ }
+}
+const _setView=setView;setView=v=>{_setView(v);layout();};
 setView(VIEW);setTab(TAB);
 $('cv').width=$('cv').height=VIEW=='desktop'?380:260;   // sharper ball on a big screen
 let DN='',q=[1,0,0,0],ref=[1,0,0,0],pkMax=0,spMax=0,AX=0,idleSet=false;
@@ -341,12 +377,12 @@ function rssiUpdate(rs){
 }
 function rssiShow(msg){
  const b=document.querySelectorAll('#bars i');
- if(rsF==null){$('dist').textContent='–';$('dsub').textContent=msg||'Connect to see the signal';$('rsv').textContent='';b.forEach(x=>x.className='');return;}
+ if(rsF==null){$('dist').textContent='–';$('dsub').textContent=msg||'Connect to see the signal';$('rsv').textContent='';b.forEach(x=>x.className='');$('kSig').textContent='–';$('kSig2').textContent=msg||'not connected';return;}
  const d=Math.pow(10,(REF-rsF)/(10*PLN)),n=rsF>-55?5:rsF>-65?4:rsF>-75?3:rsF>-85?2:1;
  b.forEach((x,k)=>x.className=k<n?'on':'');
  $('dist').textContent='≈ '+(d<1?Math.max(10,Math.round(d*100/10)*10)+' cm':d<10?d.toFixed(1)+' m':Math.round(d)+' m');
  $('dsub').textContent=(d<1?'Very close':d<3?'Close':d<10?'In range':d<25?'Far':'Very far, may drop out')+' · estimate, roughly ±50 %';
- $('rsv').textContent=rsF.toFixed(0)+' dBm';
+ $('rsv').textContent=rsF.toFixed(0)+' dBm';$('kSig').textContent=rsF.toFixed(0)+' dBm';$('kSig2').textContent=$('dist').textContent+' away';
 }
 function show(d){
  q=[d.r,d.i,d.j,d.k];pkMax=Math.max(pkMax,d.pk);spMax=Math.max(spMax,d.sp);
@@ -379,6 +415,10 @@ function show(d){
  if(!idleSet){$('idle').value=String(d.im);idleSet=true;}
  $('fwv').textContent=d.fw||'';
  if(d.dn&&d.dn!=DN){DN=d.dn;$('dn').textContent=DN;document.title=DN+' · SmartFooty';}
+ $('kBat').textContent=onBat?p+'%':(d.cs=='full'?'Full':'Charging');$('kBat2').textContent=(d.v/1000).toFixed(2)+' V · '+S[0];
+ $('kPow').textContent=$('pm').textContent;$('kPow2').textContent='Started by '+d.why;
+ $('kImu').textContent=d.hz?d.hz+' Hz':(d.pm!='awake'?'Off':'No data');$('kImu2').textContent=d.hz?'streaming':(d.imu||'');
+ $('kFw').textContent=d.fw||'–';$('kFw2').textContent=d.dn||'';
  $('foot').textContent=(d.fw?'Firmware '+d.fw+' · ':'')+'Up '+mmss(d.up)+' · last reset: '+d.rr+' · brown-outs: '+d.bo+' · power source is estimated (no 5 V sense pin on rev22c)';}
 // ---- power actions
 function ov(t){$('ovt').textContent=t;$('ov').style.display='flex';}
@@ -430,12 +470,50 @@ async function connect(all){
  }
  connBusy=false;
 }
+// ---- live charts: the last 20 s of acceleration and spin, one measure per chart (one scale each), hover for values
+const HIST=[],SPAN=20000;let hover=null;
+function chartDraw(id,key,unit,minMax){
+ const c=$(id);if(!c||!c.offsetWidth)return;
+ const dpr=window.devicePixelRatio||1,W=c.offsetWidth,H=c.offsetHeight;
+ if(c.width!=Math.round(W*dpr)||c.height!=Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);}
+ const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+ const now=performance.now(),pad={l:34,r:8,t:8,b:16},pw=W-pad.l-pad.r,ph=H-pad.t-pad.b;
+ let mx=minMax;for(const p of HIST)if(p[key]>mx)mx=p[key];mx=niceMax(mx);
+ x.font='10px system-ui,sans-serif';x.fillStyle='#8b98b8';x.strokeStyle='#22304f';x.lineWidth=1;
+ for(const f of [0,0.5,1]){const yy=pad.t+ph*(1-f);x.beginPath();x.moveTo(pad.l,yy);x.lineTo(W-pad.r,yy);x.stroke();
+  x.textAlign='right';x.fillText(fmt(mx*f),pad.l-5,yy+3);}
+ x.textAlign='center';x.fillText('-20 s',pad.l+6,H-3);x.fillText('now',W-pad.r-10,H-3);
+ const X=t=>pad.l+pw*(1-(now-t)/SPAN),Y=v=>pad.t+ph*(1-Math.min(v,mx)/mx);
+ x.strokeStyle='#3b82f6';x.lineWidth=2;x.lineJoin='round';x.beginPath();let first=true;
+ for(const p of HIST){const xx=X(p.t);if(xx<pad.l)continue;if(first){x.moveTo(xx,Y(p[key]));first=false;}else x.lineTo(xx,Y(p[key]));}
+ x.stroke();
+ if(hover&&hover.id==id&&HIST.length){                                     // crosshair + value
+  const tx=now-SPAN*(1-(hover.x-pad.l)/pw);let best=null;for(const p of HIST)if(!best||Math.abs(p.t-tx)<Math.abs(best.t-tx))best=p;
+  if(best&&Math.abs(best.t-tx)<500){const xx=X(best.t),yy=Y(best[key]);
+   x.strokeStyle='#8b98b8';x.lineWidth=1;x.beginPath();x.moveTo(xx,pad.t);x.lineTo(xx,pad.t+ph);x.stroke();
+   x.fillStyle='#3b82f6';x.beginPath();x.arc(xx,yy,4,0,7);x.fill();x.strokeStyle='#0d1424';x.lineWidth=2;x.stroke();
+   const lab=fmt(best[key])+' '+unit+' · '+((now-best.t)/1000).toFixed(1)+' s ago';x.font='11px system-ui,sans-serif';
+   const tw=x.measureText(lab).width+12,bx=Math.min(Math.max(xx-tw/2,pad.l),W-pad.r-tw);
+   x.fillStyle='#182340';x.fillRect(bx,pad.t,tw,18);x.fillStyle='#eef2fb';x.textAlign='left';x.fillText(lab,bx+6,pad.t+13);}}
+}
+function niceMax(v){const steps=[1,2,2.5,5,10];const e=Math.pow(10,Math.floor(Math.log10(Math.max(v,1e-6))));for(const k of steps)if(k*e>=v)return k*e;return 10*e;}
+function fmt(v){return v>=100?v.toFixed(0):v>=10?v.toFixed(1):v.toFixed(2);}
+function chartsTick(){
+ if(otaRun||document.hidden)return;
+ const now=performance.now();while(HIST.length&&now-HIST[0].t>SPAN)HIST.shift();
+ chartDraw('cg','g','g',2);chartDraw('cs','s','°/s',200);
+}
+setInterval(chartsTick,100);
+for(const [id] of [['cg'],['cs']]){const c=$(id);
+ c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();hover={id,x:e.clientX-r.left};});
+ c.addEventListener('pointerleave',()=>{hover=null;});}
 let lastMotionAt=0;
 function onMotion(ev){
  lastMotionAt=performance.now();
  const v=ev.target.value,i16=o=>v.getInt16(o,true),u16=o=>v.getUint16(o,true);
  mo={r:i16(2)/16384,i:i16(4)/16384,j:i16(6)/16384,k:i16(8)/16384,g:u16(10)/100,pk:u16(12)/100,sp:u16(14),s:u16(14),mv:u16(16),fl:v.getUint8(18),hz:v.getUint8(19)};
  q=[mo.r,mo.i,mo.j,mo.k];
+ HIST.push({t:lastMotionAt,g:mo.g,s:mo.s});$('cgv').textContent=mo.g.toFixed(2);$('csv').textContent=mo.s.toFixed(0);
  if(mo.hz>0&&prevHz==0)needAuto=true;                    // IMU (re)started: its heading starts afresh
  prevHz=mo.hz;
  if(needAuto&&mo.hz>0&&Math.abs(Math.hypot(...q)-1)<0.05){needAuto=false;autoZero();}   // ends top to bottom straight away
