@@ -150,9 +150,9 @@ body.mobile footer{margin-top:10px}
 <div class="sub" id="hp">–</div>
 <div class="row"><span class="sub">Install a <b>.ino.bin</b> over Bluetooth (about 1–8 min)</span><button class="lbtn" onclick="$('fwfile').click()">Update firmware</button></div>
 <input type="file" id="fwfile" accept=".bin" style="display:none" onchange="otaStart(this.files[0]);this.value=''">
-<div id="otab" style="display:none;margin-top:10px"><div style="height:10px;background:var(--card2);border-radius:6px;overflow:hidden"><div id="otaf" style="height:100%;width:0;background:var(--green)"></div></div><div class="sub" id="otat" style="margin-top:6px"></div></div></section>
+<div id="otab" style="display:none;margin-top:10px"><div style="height:10px;background:var(--card2);border-radius:6px;overflow:hidden"><div id="otaf" style="height:100%;width:0;background:var(--green)"></div></div><div class="sub" id="otat" style="margin-top:6px"></div><a href="#" id="otad" style="display:none;color:#9cc2ff;font-size:13px" onclick="otaDetails();return false">Show details</a></div></section>
 </div></div>
-<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11l</div><div style="margin-top:6px"><a href="#" id="vswitch" style="color:#9cc2ff" onclick="setView(VIEW=='mobile'?'desktop':'mobile');return false">Switch view</a></div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
+<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11m</div><div style="margin-top:6px"><a href="#" id="vswitch" style="color:#9cc2ff" onclick="setView(VIEW=='mobile'?'desktop':'mobile');return false">Switch view</a></div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
 <nav id="tabs"><button data-t="live" onclick="setTab('live')">Live</button><button data-t="power" onclick="setTab('power')">Power</button><button data-t="device" onclick="setTab('device')">Device</button></nav>
 <div id="ov"><div><div id="ovt"></div><button class="s" onclick="ovHide()">Dismiss</button></div></div>
 <script>
@@ -582,7 +582,15 @@ async function showLog(){
  $('ovt').appendChild(pre);$('ov').style.display='flex';
 }
 // ---- firmware update over Bluetooth (v27+)
-function otaUi(p,txt){$('otab').style.display='block';$('otaf').style.width=(p*100).toFixed(1)+'%';$('otat').textContent=txt;}
+// 2026-12-11m: every update keeps a short log of what happened (packet sizes, restarts, drops, the ball's answers),
+// shown with "Show details" so a failed update can be diagnosed from a screenshot
+let OTALOG=[],otaT0=0,lastSend=0;
+function otaLog(m){OTALOG.push(((performance.now()-otaT0)/1000).toFixed(1).padStart(6)+' s  '+m);if(OTALOG.length>200)OTALOG.splice(1,1);}
+function otaUi(p,txt){$('otab').style.display='block';$('otaf').style.width=(p*100).toFixed(1)+'%';$('otat').textContent=txt;
+ if(!/^Sending/.test(txt))otaLog(txt);else if(performance.now()-lastSend>10000){lastSend=performance.now();otaLog(txt);}}
+function otaDetails(){$('ovt').innerHTML='';const pre=document.createElement('pre');pre.textContent=OTALOG.join('\n')||'(no update yet)';
+ pre.style.cssText='text-align:left;font-size:11px;max-height:65vh;overflow:auto;white-space:pre-wrap;background:#0d1424;padding:10px;border-radius:10px';
+ $('ovt').appendChild(pre);$('ov').style.display='flex';}
 // the state is exactly 8 bytes. Firmware before v36 could hand back the last chunk written instead (longer):
 // that is not a state, so it is ignored (null) rather than read as an error - it caused a false "error 87".
 async function otaState(){if(!chO||!connected())throw new Error('Bluetooth disconnected');
@@ -597,6 +605,9 @@ async function otaStart(f){
  if(img.length<100000||img[0]!=0xE9){ov('That does not look like SmartFooty firmware (.ino.bin).');return;}
  if(!confirm('Install '+f.name+' ('+(img.length/1024).toFixed(0)+' KB) on '+(DN||'the ball')+' over Bluetooth? Keep this page open and the device close. It takes a few minutes.'))return;
  otaRun=true;let ok=false;const t0=performance.now();
+ OTALOG=[];otaT0=t0;lastSend=0;$('otad').style.display='none';
+ otaLog('Viewer '+$('vv').textContent+' · '+VIEW+' view · ball '+(st.fw||'?')+' · file '+f.name+' '+img.length+' B');
+ otaLog('Browser: '+navigator.userAgent);
  try{
   otaUi(0,'Starting…');
   let beganAt=0;
@@ -611,6 +622,7 @@ async function otaStart(f){
   // acknowledged and at most 100 bytes (fits one packet on Apple devices, so nothing is cut or split and nothing can
   // go missing), no position reads until the end, and a retry with smaller packets if the ball says it's incomplete.
   const reliable=!!chOS;
+  otaLog(reliable?'Ball has the v38 update state: fast mode with resync':'Ball is older than v38: safe mode');
   // 03l, older balls: they stop streaming motion while an update is being received and start again the moment they
   // drop it, so motion data arriving mid-transfer means the ball gave up - restart at once instead of sending the
   // rest of the file into the void (03k only found out at the end, then retried at a crawl). The ladder starts with
@@ -626,7 +638,7 @@ async function otaStart(f){
   const curSize=()=>reliable?SIZES[si]:MODES[mi].b;
   const curNr=()=>canNr&&(reliable||MODES[mi].nr);
   const lastStep=()=>reliable?si>=SIZES.length-1:mi>=MODES.length-1;
-  const smaller=()=>{if(lastStep())return;if(reliable){si++;good=false;}else{mi++;if(MODES[mi].r)rate=MODES[mi].r;}};
+  const smaller=()=>{if(lastStep())return;if(reliable){si++;good=false;}else{mi++;if(MODES[mi].r)rate=MODES[mi].r;}otaLog('-> '+curSize()+' B'+(curNr()?' unacknowledged ≤'+rate.toFixed(1)+' KB/s':' acknowledged'));};
   const restart=async(why)=>{
    if(++restarts>8)throw new Error('the transfer kept being interrupted ('+why+') - move the device closer and try again');
    try{await cmd('ota:abort');}catch(e){}
@@ -678,6 +690,7 @@ async function otaStart(f){
      }
     }catch(e){
      if(connected()&&chO)throw e;
+     otaLog('Link dropped at '+(off/1024).toFixed(0)+' KB ('+(e&&e.message)+')');
      if(++drops>10)throw new Error('Bluetooth kept dropping ('+drops+' times) - move the device closer and try again');
      if(!await relink())throw new Error('Bluetooth dropped and the ball could not be reconnected');
      await sleep(500);
@@ -705,8 +718,9 @@ async function otaStart(f){
   otaUi(1,connected()?'Done. Now running '+(st.fw||'the new firmware')+' — check the version above.':'Installed. Tap Reconnect to check the new version.');
  }catch(e){
   try{await cmd('ota:abort');}catch(_){}
+  otaLog('ERROR: '+(e&&e.stack?e.stack.split('\n').slice(0,3).join(' | '):e));
   otaUi(0,'Update failed: '+e.message+'. The ball is still running its previous firmware; you can try again.');
- }finally{otaRun=false;}
+ }finally{otaRun=false;$('otad').style.display='';}
 }
 if(!navigator.bluetooth)link(false,'No Bluetooth here');else link(false,'Connect');
 idle();
