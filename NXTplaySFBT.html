@@ -70,6 +70,9 @@ footer{margin-top:14px;color:var(--mute);font-size:12px;text-align:center}
 #ov button{margin-top:16px}
 #side{display:grid;gap:12px}
 #tabs{display:none}
+.calr{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:10px;margin-top:8px;font-size:14px}
+.calb{display:flex;gap:4px}.calb i{flex:1;height:8px;border-radius:4px;background:var(--card2)}
+.calr b{font-size:12px;color:var(--mute);font-weight:600;min-width:74px;text-align:right}
 .bleft{margin-top:12px;background:var(--card2);border-radius:12px;padding:10px 12px}
 .bl1{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.bl1 span{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
 .bl1 small{color:var(--mute);font-size:13px}.bleft .sub{margin-top:4px;font-size:12px}
@@ -153,7 +156,9 @@ body.mobile footer{margin-top:10px}
 <section class="card" id="orient"><h2>Orientation <span id="hz"></span></h2>
 <div class="stage"><div class="shadow"></div><canvas id="cv" width="260" height="260"></canvas></div>
 <div class="tools"><button class="p" onclick="zero()">Zero orientation</button>
-<label class="sub">Long axis <select id="ax" onchange="setAxis(this.value)"><option>X</option><option>Y</option><option>Z</option></select></label></div>
+<label class="sub">Long axis <select id="ax" onchange="setAxis(this.value)"><option>X</option><option>Y</option><option>Z</option></select></label>
+<label class="sub">View <select id="vmode" onchange="setVmode(this.value)"><option value="zero">Zeroed</option><option value="north">North up</option><option value="phone">Line up with phone</option></select></label></div>
+<div class="chips" id="ochips" style="margin-top:8px;display:none"><span class="chip" id="cms">–</span><span class="chip" id="chd">–</span></div>
 <div class="sub" id="zhint" style="margin-top:6px">Lay the ball flat, laces up, pointing away from you, then tap Zero orientation.</div>
 <div class="stats" style="margin-top:10px">
 <div class="stat"><small>Yaw</small><b id="yaw">–</b><i>°</i></div>
@@ -181,6 +186,10 @@ body.mobile footer{margin-top:10px}
 <div class="row"><span class="sub">Surroundings</span><select id="env" onchange="setEnv(this.value)"><option value="2">Open field</option><option value="2.7">Indoors</option></select></div>
 <div class="row"><span class="sub" id="calt">Hold the phone 1 m from the ball, then</span><button class="lbtn" style="white-space:nowrap" onclick="calib()">Calibrate at 1 m</button></div>
 <button class="p" style="width:100%;margin-top:12px" onclick="findStart()">Find my ball</button></section>
+<section class="card" id="cCal" data-tab="device"><h2>Sensor calibration <span id="calsum" style="text-transform:none"></span></h2>
+<div id="calrows"></div>
+<div class="sub" id="caldcd" style="margin-top:8px">–</div>
+<div class="row"><button class="lbtn" onclick="calSave()">Save calibration now</button><a href="#" style="color:#9cc2ff;font-size:13px" onclick="calHelp();return false">How to calibrate</a></div></section>
 <section class="card" id="cPow" data-tab="power"><h2>Power</h2>
 <div class="mode"><span class="dot" id="pdot"></span><span id="pm">–</span></div>
 <div class="sub" id="psub" style="margin-top:4px">–</div>
@@ -198,7 +207,7 @@ body.mobile footer{margin-top:10px}
 <input type="file" id="fwfile" accept=".bin" style="display:none" onchange="otaStart(this.files[0]);this.value=''">
 <div id="otab" style="display:none;margin-top:10px"><div style="height:10px;background:var(--card2);border-radius:6px;overflow:hidden"><div id="otaf" style="height:100%;width:0;background:var(--green)"></div></div><div class="sub" id="otat" style="margin-top:6px"></div><a href="#" id="otad" style="display:none;color:#9cc2ff;font-size:13px" onclick="otaDetails();return false">Show details</a> <a href="#" id="otax" style="display:none;color:#ffb3b5;font-size:13px;margin-left:12px" onclick="otaCancel=true;return false">Cancel update</a></div></section>
 </div></div>
-<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11x</div><div style="margin-top:6px"><a href="#" id="vswitch" style="color:#9cc2ff" onclick="setView(VIEW=='mobile'?'desktop':'mobile');return false">Switch view</a></div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
+<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11y</div><div style="margin-top:6px"><a href="#" id="vswitch" style="color:#9cc2ff" onclick="setView(VIEW=='mobile'?'desktop':'mobile');return false">Switch view</a></div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
 <nav id="tabs"><button data-t="live" onclick="setTab('live')">Live</button><button data-t="power" onclick="setTab('power')">Power</button><button data-t="device" onclick="setTab('device')">Device</button></nav>
 <div id="find" class="find" hidden>
 <div class="ftop"><small>FINDING</small><b id="fname">Your ball</b></div>
@@ -237,11 +246,11 @@ let setView;setView=function(v){VIEW=v;document.body.classList.remove('mobile','
  try{if(v==detectView())localStorage.removeItem('view');else localStorage.setItem('view',v);}catch(e){}};
 function layout(){
  const grid=document.querySelector('.grid'),side=$('side'),o=$('orient');
- const order=['cMot','cChart','cBat','cDist','cPow','cFw'];
+ const order=['cMot','cChart','cBat','cDist','cPow','cFw','cCal'];
  if(VIEW=='desktop'){
   const mk=id=>{let c=$(id);if(!c){c=document.createElement('div');c.id=id;c.className='col';}return c;};
   const L=mk('colL'),C=mk('colC'),R=mk('colR');
-  grid.append(L,C,R);L.append($('cMot'),$('cDist'));C.append(o,$('cChart'));R.append($('cPow'),$('cBat'),$('cFw'));side.style.display='none';
+  grid.append(L,C,R);L.append($('cMot'),$('cDist'),$('cCal'));C.append(o,$('cChart'));R.append($('cPow'),$('cBat'),$('cFw'));side.style.display='none';
  }else{
   grid.prepend(o);grid.append(side);side.style.display='';order.forEach(id=>side.append($(id)));
   ['colL','colC','colR'].forEach(id=>{const c=$(id);if(c)c.remove();});
@@ -386,11 +395,12 @@ let lastDraw=0,lastKey='';
 function draw(){
  // 03i: the ray-traced ball is heavy. Redraw only when the orientation changed, at most ~30 times a second, and not
  // at all during a firmware update, so the phone keeps time for Bluetooth.
- const key=q.join()+'|'+ref.join()+'|'+AX+'|'+(Dm?Dm[0].join():'')+'|'+(LB?LB.join():''),now=performance.now();
+ const room=roomDm();
+ const key=q.join()+'|'+ref.join()+'|'+AX+'|'+(Dm?Dm[0].join():'')+'|'+(LB?LB.join():'')+'|'+(room?room[0].join():''),now=performance.now();
  if(otaRun||findOn||document.hidden||now-lastDraw<33||key==lastKey){requestAnimationFrame(draw);return;}
  lastDraw=now;lastKey=key;
- const Q=mul(ref,q),[w,x,y,z]=Q;
- const Rq=qm(Q),R=mm(Dm||defaultView(),Rq);                       // zeroed: through the "laces up, away from you" view
+ const Q=room?q:mul(ref,q),[w,x,y,z]=Q;
+ const Rq=qm(Q),R=mm(room||Dm||defaultView(),Rq);                       // zeroed: through the "laces up, away from you" view
  const lb=LB||(()=>{const v=[0,0,0];v[(AX+1)%3]=-1;return v})();
  const ra=[SA,SA,SA];ra[AX]=LA;const U=(AX+1)%3,V=(AX+2)%3;
  const PHIL=Math.atan2(lb[V],lb[U]);
@@ -447,8 +457,8 @@ function draw(){
   }}
  cx.putImageData(img,0,0);
  const d=180/Math.PI;
- if(Dm){                                                  // zeroed: angles as you see them
-  const f=mv(R,LONG),L=mv(R,lb),fu=-f[1];
+ if(Dm||room){                                            // zeroed / room: angles as you see them
+  const f=mv(R,LONG||(()=>{const v=[0,0,0];v[AX]=1;return v;})()),L=mv(R,lb),fu=-f[1];
   let u=[-f[0]*fu,-1-f[1]*fu,-f[2]*fu];const un=Math.hypot(...u)||1;u=u.map(v=>v/un);   // up, square to the long axis
   const rt=cross(f,u);
   $('yaw').textContent=(Math.atan2(-f[0],f[2])*d).toFixed(0);                // + = nose turned left
@@ -535,6 +545,51 @@ function battShow(){
  $('kBat2').textContent='≈ '+fmtH(h)+' left '+md;}
 const rsDist=r=>Math.pow(10,(REF-r)/(10*PLN));
 const fmtDist=d=>'≈ '+(d<1?Math.max(10,Math.round(d*100/10)*10)+' cm':d<10?d.toFixed(1)+' m':Math.round(d)+' m');
+// ---- v39 sensor extras (2026-12-11y): calibration, motion state, compass heading, room-aligned view
+let XS=null,VMODE='zero',extAt=0;try{const m=localStorage.getItem('vmode');if(m)VMODE=m;}catch(e){}
+const ACCW=['Unreliable','Low','Medium','High'],MSW=['Still','Held','Moving','In the air'],MSC=['','b','a','g'];
+const compassWord=h=>['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round(h/22.5)%16];
+function setVmode(m){
+ VMODE=m;try{localStorage.setItem('vmode',m)}catch(e){}
+ if(m=='phone'){compassOn();}                                             // iPhone: asks for compass access (needs the tap)
+ if(m=='zero')applyZero(false);
+ lastKey='';extShow();}
+setTimeout(()=>{$('vmode').value=VMODE;if(VMODE=='phone')compassOn(true);},0);
+// view matrix lined up with the room: screen up = north, or = where the phone's top points. XS.yo is the ball's
+// compass heading minus its non-compass heading, so Rz(-yo) turns its non-compass world into east-north-up.
+function roomDm(){
+ if(VMODE=='zero'||!XS||XS.yo==null||performance.now()-XS.t>3000)return null;
+ const H=(VMODE=='phone'&&hasCompass()?fHead:0)*Math.PI/180,o=-XS.yo*Math.PI/180,co=Math.cos(o),so=Math.sin(o);
+ const Dh=[[Math.cos(H),-Math.sin(H),0],[0,0,-1],[Math.sin(H),Math.cos(H),0]],Rz=[[co,-so,0],[so,co,0],[0,0,1]];
+ return mm(Dh,Rz);}
+function extShow(){
+ const e=XS,live=e&&performance.now()-e.t<3000;
+ $('ochips').style.display=live?'':'none';
+ if(live){
+  $('cms').textContent=MSW[e.ms]||'–';$('cms').className='chip '+(MSC[e.ms]||'');
+  $('chd').textContent=e.hd!=null?'Pointing '+Math.round(e.hd)+'° '+compassWord(e.hd):e.ca[2]==0?'Compass: calibrating':'Compass: no heading';
+  $('chd').className='chip'+(e.hd!=null?' b':'');}
+ const vm=$('vmode');vm.value=VMODE;
+ const room=VMODE!='zero';
+ $('zhint').textContent=!room?$('zhint').textContent:!e?'Lining up with the room needs ball firmware v39.':e.yo==null?'Waiting for the ball\'s compass: turn it slowly through all directions to calibrate.':
+  VMODE=='phone'?(hasCompass()?'Lined up with your phone: hold it flat, top pointing away from you.':'Waiting for the phone\'s compass (allow Motion & Orientation access).'):'North is up the screen.';
+ calShow();}
+function calShow(){
+ const e=XS&&performance.now()-XS.t<3000?XS:null,ca=e?e.ca:st.ca?String(st.ca).split('').map(Number):null;
+ const rows=[['Accel',0,'Hold still in a few different positions'],['Gyro',1,'Leave it still for a few seconds'],['Compass',2,'Turn it slowly through all directions']];
+ if(!ca){$('calrows').innerHTML='<div class="sub">'+(st.fw?'Needs ball firmware v39 or later (this ball has '+st.fw+').':'Connect to see the sensor calibration.')+'</div>';
+  $('calsum').textContent='';$('caldcd').textContent='';$('kImu2').textContent=$('kImu2').textContent;return;}
+ $('calrows').innerHTML=rows.map(([n,k,tip])=>{const a=ca[k]||0,col=a>=3?'var(--green)':a==2?'#7ee2a8':a==1?'var(--amber)':'var(--red)';
+  return '<div class="calr"><span>'+n+'</span><span class="calb">'+[1,2,3].map(j=>'<i style="background:'+(j<=a?col:'')+'"></i>').join('')+'</span><b>'+ACCW[a]+'</b></div>'+
+   (a<2?'<div class="sub" style="margin:2px 0 0 106px;font-size:12px">'+tip+'</div>':'');}).join('');
+ const good=ca[0]>=2&&ca[1]>=2;$('calsum').textContent=good&&ca[2]>=2?'Calibrated':good?'Compass calibrating':'Calibrating';
+ $('caldcd').textContent=st.dcd>=0?'Saved in the sensor '+fmtAgo(st.dcd)+' ago ('+(st.dcdn||1)+' saves since switch-on). It is kept when the ball switches off.':
+  'Not saved yet this switch-on: it saves by itself once accel and gyro reach Medium.';
+ if(st.fw)$('kImu2').textContent=good&&ca[2]>=2?'calibrated':good?'compass calibrating':'calibrating';}
+const fmtAgo=s=>s<60?s+' s':s<3600?Math.round(s/60)+' min':Math.round(s/3600)+' h';
+async function calSave(){if(!connected()){ov('Connect to the ball first.');return;}await cmd('imu:save');
+ $('caldcd').textContent='Saving… (it shows here within a second or two)';}
+function calHelp(){ov('Accel: hold the ball still in about six different positions (laces up, down, each end up, each side), a second or two each. Gyro: leave it completely still for a few seconds. Compass: away from metal and phones, turn the ball slowly through every direction, like a figure of eight. The battery and charging coil sit next to the sensor, so the compass may stay at Low or Medium inside the ball. Calibration is saved in the sensor by itself; Save calibration now does it straight away.');}
 // ---- find my ball (2026-12-11v), like the iPhone's "Finding" screen: an arrow and the distance.
 // Bluetooth can't tell direction by itself (iPhones use ultra-wideband for that). But your body blocks the signal, so
 // it is strongest when you face the ball. Turning slowly in a circle, the phone's compass heading is paired with the
@@ -585,7 +640,7 @@ function findStart(){
  findSoundIcon();
  if(!connected()&&!autoRun)autoReconnect();
  findShow();clearTimeout(fBeepT);findBeep();}
-function findStop(){findOn=false;$('find').hidden=true;clearTimeout(fBeepT);compassOff();try{if(fWake)fWake.release();}catch(e){}fWake=null;lastKey='';}
+function findStop(){findOn=false;$('find').hidden=true;clearTimeout(fBeepT);if(VMODE!='phone')compassOff();try{if(fWake)fWake.release();}catch(e){}fWake=null;lastKey='';}
 function findSoundIcon(){$('fsw').style.display=fSnd?'':'none';$('fsx').style.display=fSnd?'none':'';}
 function findSound(){fSnd=!fSnd;findSoundIcon();try{localStorage.setItem('fsnd',fSnd?'1':'0')}catch(e){}try{if(fAudio)fAudio.resume();}catch(e){}}
 const fAvg=(a,b)=>{const now=performance.now();let s=0,n=0;for(const h of fHist)if(now-h.t>=a&&now-h.t<b){s+=h.r;n++;}return n?s/n:null;};
@@ -624,7 +679,7 @@ function findShow(){
 
  const waitC=!comp&&performance.now()-fOpenAt>2500&&('ontouchstart' in window||navigator.maxTouchPoints>0);
  $('fcomp').style.display=waitC&&fAsked<3?'inline-block':'none';
- if(near){$('fword').textContent='Nearby';$('fdir').textContent='nearby';$('ftip').textContent='It\'s within a metre or so. Look around your feet.';return;}
+ if(near){$('fword').textContent='Nearby';$('fdir').textContent='nearby';$('ftip').textContent='It\'s within a metre or so. Look around your feet.'+(comp?' Compass: on.':' Compass: no reading yet.');return;}
  if(arrow){$('ftip').textContent=fDir.amp<3?'Direction is rough. Turning slowly again sharpens it.':'Walk the way the arrow points. Turn slowly now and then to keep it accurate.';return;}
  $('fword').textContent=p>0.65?'Hot':p>0.45?'Warm':p>0.25?'Cool':'Cold';
  if(hasCompass()){$('fdir').textContent=cov>=7?'no clear direction':'turn slowly';
@@ -689,7 +744,7 @@ function show(d){
  $('kImu').textContent=d.hz?d.hz+' Hz':(d.pm!='awake'?'Off':'No data');$('kImu2').textContent=d.hz?'streaming':(d.imu||'');
  $('kFw').textContent=d.fw||'–';$('kFw2').textContent=d.dn||'';
  $('foot').textContent=(d.fw?'Firmware '+d.fw+' · ':'')+'Up '+mmss(d.up)+' · last reset: '+d.rr+' · brown-outs: '+d.bo+' · power source is estimated (no 5 V sense pin on rev22c)';
- battLive(d);battShow();}
+ battLive(d);battShow();calShow();}
 // ---- power actions
 function ov(t){$('ovt').textContent=t;$('ov').style.display='flex';}
 function ovHide(){$('ov').style.display='none';}
@@ -795,6 +850,11 @@ function onMotion(ev){
  const v=ev.target.value,i16=o=>v.getInt16(o,true),u16=o=>v.getUint16(o,true);
  mo={r:i16(2)/16384,i:i16(4)/16384,j:i16(6)/16384,k:i16(8)/16384,g:u16(10)/100,pk:u16(12)/100,sp:u16(14),s:u16(14),mv:u16(16),fl:v.getUint8(18),hz:v.getUint8(19)};
  q=[mo.r,mo.i,mo.j,mo.k];
+ if(v.byteLength>=32&&v.getUint8(20)>=2){                 // v39 motion packet: calibration, motion state, compass
+  const c=v.getUint8(21),hd=u16(24),yo=i16(26),er=u16(30);
+  XS={ca:[c&3,(c>>2)&3,(c>>4)&3,(c>>6)&3],ms:v.getUint8(22),girv:!!(v.getUint8(23)&1),dcd:!!(v.getUint8(23)&2),
+   hd:hd==0xFFFF?null:hd/10,yo:yo==-32768?null:yo/10,lin:u16(28)/100,err:er==0xFFFF?null:er/10,t:performance.now()};
+  if(XS.t-extAt>250){extAt=XS.t;extShow();}}
  HIST.push({t:lastMotionAt,g:mo.g,s:mo.s});$('cgv').textContent=mo.g.toFixed(2);$('csv').textContent=mo.s.toFixed(0);
  if(mo.hz>0&&prevHz==0)needAuto=true;                    // IMU (re)started: its heading starts afresh
  prevHz=mo.hz;
