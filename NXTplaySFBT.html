@@ -156,7 +156,7 @@ body.mobile footer{margin-top:10px}
 <input type="file" id="fwfile" accept=".bin" style="display:none" onchange="otaStart(this.files[0]);this.value=''">
 <div id="otab" style="display:none;margin-top:10px"><div style="height:10px;background:var(--card2);border-radius:6px;overflow:hidden"><div id="otaf" style="height:100%;width:0;background:var(--green)"></div></div><div class="sub" id="otat" style="margin-top:6px"></div><a href="#" id="otad" style="display:none;color:#9cc2ff;font-size:13px" onclick="otaDetails();return false">Show details</a> <a href="#" id="otax" style="display:none;color:#ffb3b5;font-size:13px;margin-left:12px" onclick="otaCancel=true;return false">Cancel update</a></div></section>
 </div></div>
-<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11o</div><div style="margin-top:6px"><a href="#" id="vswitch" style="color:#9cc2ff" onclick="setView(VIEW=='mobile'?'desktop':'mobile');return false">Switch view</a></div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
+<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11q</div><div style="margin-top:6px"><a href="#" id="vswitch" style="color:#9cc2ff" onclick="setView(VIEW=='mobile'?'desktop':'mobile');return false">Switch view</a></div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
 <nav id="tabs"><button data-t="live" onclick="setTab('live')">Live</button><button data-t="power" onclick="setTab('power')">Power</button><button data-t="device" onclick="setTab('device')">Device</button></nav>
 <div id="ov"><div><div id="ovt"></div><button class="s" onclick="ovHide()">Dismiss</button></div></div>
 <script>
@@ -462,8 +462,14 @@ async function connect(all){
   let s;
   try{s=await limit((async()=>(await dev.gatt.connect()).getPrimaryService(SVC))(),15000,'the ball did not answer');}
   catch(e){try{if(dev.gatt.connected)dev.gatt.disconnect();}catch(_){}throw e;}
-  chM=await s.getCharacteristic(MOT);chS=await s.getCharacteristic(STA);chC=await s.getCharacteristic(CMD);chL=await s.getCharacteristic(LOGC);chO=await s.getCharacteristic(OTAC);
-  try{chOS=await s.getCharacteristic(OTAST);}catch(e){chOS=null;}   // v38+: update state that chunk writes can't overwrite
+  // 2026-12-11p: list the ball's characteristics in one go instead of asking for each by name. Asking for one the
+  // ball doesn't have (the v38 update state, on older firmware) can hang in some browsers (Bluefy) instead of failing,
+  // which left the page on "Connecting…".
+  const byId={};
+  try{(await limit(s.getCharacteristics(),10000,'the ball did not list its services')).forEach(c=>byId[c.uuid.toLowerCase()]=c);}
+  catch(e){for(const u of [MOT,STA,CMD,LOGC,OTAC])byId[u]=await limit(s.getCharacteristic(u),8000,'the ball did not answer');}
+  const need=u=>{if(!byId[u])throw new Error('this ball is missing part of its Bluetooth service ('+u.slice(-4)+')');return byId[u];};
+  chM=need(MOT);chS=need(STA);chC=need(CMD);chL=need(LOGC);chO=need(OTAC);chOS=byId[OTAST]||null;   // ...0007: v38+ only
   if(chM.removeEventListener)chM.removeEventListener('characteristicvaluechanged',onMotion);chM.addEventListener('characteristicvaluechanged',onMotion);
   chain=Promise.resolve();                                 // a fresh link starts with an empty queue
   await gatt(()=>chM.startNotifications());
@@ -513,9 +519,9 @@ setInterval(chartsTick,100);
 for(const [id] of [['cg'],['cs']]){const c=$(id);
  c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();hover={id,x:e.clientX-r.left};});
  c.addEventListener('pointerleave',()=>{hover=null;});}
-let lastMotionAt=0;
+let lastMotionAt=0,motT=[];
 function onMotion(ev){
- lastMotionAt=performance.now();
+ lastMotionAt=performance.now();motT.push(lastMotionAt);if(motT.length>100)motT.shift();
  const v=ev.target.value,i16=o=>v.getInt16(o,true),u16=o=>v.getUint16(o,true);
  mo={r:i16(2)/16384,i:i16(4)/16384,j:i16(6)/16384,k:i16(8)/16384,g:u16(10)/100,pk:u16(12)/100,sp:u16(14),s:u16(14),mv:u16(16),fl:v.getUint8(18),hz:v.getUint8(19)};
  q=[mo.r,mo.i,mo.j,mo.k];
@@ -617,11 +623,12 @@ async function otaStart(f){
  otaLog('Browser: '+navigator.userAgent);
  try{
   otaUi(0,'Starting…');
-  let beganAt=0;
+  let beganAt=0,aT0=t0,tries=0,motCheck='probe';
   const begin=async()=>{await cmd('ota:begin:'+img.length);
    let s;for(let k=0;k<40;k++){await sleep(250);s=await otaState();if(s&&s.st!=0)break;}
    if(!s||s.st!=1)throw new Error('the ball refused the update (error '+(s?s.err:'?')+')');
-   beganAt=performance.now();};
+   beganAt=aT0=performance.now();tries++;if(motCheck!='off')motCheck='probe';};
+  const motIn=(a,b)=>{let c=0;for(const t of motT)if(t>=a&&t<=b)c++;return c;};
   await begin();
   // 03k. "reliable" = the ball has the read-only update state (v38+): fast unacknowledged chunks, the position is
   // read every 24 chunks and the transfer resyncs / steps the packet size down. Older balls: the state they report
@@ -634,7 +641,12 @@ async function otaStart(f){
   // drop it, so motion data arriving mid-transfer means the ball gave up - restart at once instead of sending the
   // rest of the file into the void (03k only found out at the end, then retried at a crawl). The ladder starts with
   // fast unacknowledged 100-byte chunks and only falls back to acknowledged (slow) ones if the ball keeps giving up.
-  const MODES=[{nr:true,b:100,r:4},{nr:true,b:100,r:2},{nr:true,b:100,r:1},{nr:false,b:100},{nr:false,b:64},{nr:false,b:20}];
+  // 03n: 11p restarted every attempt about 3 s in ("The ball stopped the update at 1 KB"), stepping down to
+  // acknowledged chunks at a crawl. The ball (v34) keeps streaming motion while it receives an update, so motion
+  // proved nothing. Now the viewer first watches for 2.5 s: if motion keeps coming the check is switched off for
+  // this update (a lost chunk then shows as "incomplete" at the end); if motion stops, only a sustained restart of
+  // the stream (20+ packets in 1 s) counts as the ball giving up. Fewer, faster rungs; speed shown per attempt.
+  const MODES=[{nr:true,b:100,r:3},{nr:true,b:100,r:1.5},{nr:false,b:100},{nr:true,b:20,r:0.8},{nr:false,b:20}];
   const SIZES=[240,180,128,100,64,20];
   let si=0,mi=0,good=false,off=0,n=0,drops=0,restarts=0;
   // 03m: pace unacknowledged writes. Chrome on the Mac accepts them as fast as the page can send (768 KB/s was seen)
@@ -660,8 +672,8 @@ async function otaStart(f){
     await sleep(2000);
    }
    return false;};
-  const progress=()=>{const sec=(performance.now()-t0)/1000,kbs=off/1024/sec;
-   otaUi(off/img.length,'Sending '+(off/1024).toFixed(0)+' / '+(img.length/1024).toFixed(0)+' KB · '+kbs.toFixed(1)+' KB/s · about '+Math.max(0,Math.round((img.length-off)/1024/Math.max(kbs,0.01)))+' s left · '+curSize()+' B'+(curNr()?' at ≤'+rate.toFixed(1)+' KB/s':'')+(reliable?'':curNr()?' safe mode':' safe mode, acknowledged')+(drops?' · reconnected '+drops+'×':''));};
+  const progress=()=>{const sec=Math.max(0.5,(performance.now()-aT0)/1000),kbs=off/1024/sec;
+   otaUi(off/img.length,'Sending '+(off/1024).toFixed(0)+' / '+(img.length/1024).toFixed(0)+' KB · '+kbs.toFixed(1)+' KB/s · about '+Math.max(0,Math.round((img.length-off)/1024/Math.max(kbs,0.01)))+' s left · '+curSize()+' B'+(curNr()?' at ≤'+rate.toFixed(1)+' KB/s':'')+(reliable?'':curNr()?' safe mode':' safe mode, acknowledged')+(drops?' · reconnected '+drops+'×':'')+(tries>1?' · try '+tries:''));};
   const send=async()=>{
    while(off<img.length){
     if(otaCancel)throw new Error('cancelled');
@@ -692,9 +704,16 @@ async function otaStart(f){
        sentOffs.clear();
       }
       progress();
-     }else if(!reliable&&n%20==0){
-      if(lastMotionAt>beganAt+3000){const at=off;smaller();await restart('The ball stopped the update at '+(at/1024).toFixed(0)+' KB');continue;}
-      if(n%40==0)progress();
+     }else if(!reliable){
+      const now=performance.now();
+      if(motCheck=='probe'&&now>beganAt+2500){
+       const m=motIn(beganAt+800,beganAt+2500);
+       motCheck=m>=10?'off':'on';
+       otaLog(m>=10?'Motion keeps coming during the update ('+m+' packets) - motion check off, the ball is checked at the end':'Motion paused during the update - motion check on');}
+      if(motCheck=='on'&&now>beganAt+3500&&motIn(now-1000,now)>=20){
+       const at=off;otaLog('Motion stream restarted ('+motIn(now-1000,now)+' packets in 1 s) - the ball gave up');
+       smaller();await restart('The ball stopped the update at '+(at/1024).toFixed(0)+' KB');continue;}
+      if(n%20==0)progress();
      }
     }catch(e){
      if(connected()&&chO)throw e;
@@ -716,8 +735,8 @@ async function otaStart(f){
    for(let k=0;k<20;k++){await sleep(250);let s;try{s=await otaState();}catch(e){ok=true;break;}if(!s)continue;if(s.st==2){ok=true;break;}if(s.st==3){fail=s.err;break;}}
    if(ok)break;
    if(fail==null)throw new Error('no confirmation from the ball');
-   if(!reliable&&(fail==98||fail==97)&&att<3&&!lastStep()){                     // incomplete: again, slower / smaller
-    smaller();await begin();off=0;n=0;otaUi(0,'The ball got an incomplete file - trying again with '+curSize()+'-byte packets');continue;}
+   if(!reliable&&(fail==98||fail==97)&&att<4&&!lastStep()){                     // incomplete: again, slower / smaller
+    smaller();await begin();off=0;n=0;otaUi(0,'The ball got an incomplete file - trying again '+(curNr()?'more slowly ('+curSize()+' B at '+rate+' KB/s)':'with every '+curSize()+' B packet acknowledged'));continue;}
    throw new Error('the ball did not accept the file: '+errTxt(fail));
   }
   otaUi(1,'Installed. The ball is restarting; reconnecting…');expectGone='Restarting';otaRun=false;st={};
