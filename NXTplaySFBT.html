@@ -107,7 +107,7 @@ footer{margin-top:14px;color:var(--mute);font-size:12px;text-align:center}
 <input type="file" id="fwfile" accept=".bin" style="display:none" onchange="otaStart(this.files[0]);this.value=''">
 <div id="otab" style="display:none;margin-top:10px"><div style="height:10px;background:var(--card2);border-radius:6px;overflow:hidden"><div id="otaf" style="height:100%;width:0;background:var(--green)"></div></div><div class="sub" id="otat" style="margin-top:6px"></div></div></section>
 </div></div>
-<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-03m</div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
+<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11c</div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
 <div id="ov"><div><div id="ovt"></div><button class="s" onclick="ovHide()">Dismiss</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -167,6 +167,63 @@ const LA=1.0,SA=0.62;                     // long and short semi-axes
 const L=(()=>{const v=[-0.45,-0.75,0.55],n=Math.hypot(...v);return v.map(x=>x/n)})();
 const H=(()=>{const v=[L[0],L[1]-1,L[2]],n=Math.hypot(...v);return v.map(x=>x/n)})(); // half vector, view = -y
 function hash(x,y,z){const s=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return s-Math.floor(s);}
+// ---- the ball's design, from photos of the NXTplay ball: red leather in four panels; six wide white laces across one
+// seam with the orange valve between laces 3 and 4 and a dashed outline round them; black fins near both ends of the
+// two panels either side of the laces; the nxt play logo and an X on both of them. The other two panels are plain.
+// Surface coordinates: t = along the long axis (-1 tip ... +1 tip), a = angle round it from the lace seam (radians),
+// rp = the ball's radius there, so a*rp is the distance across the surface.
+const RED=[208,30,28],INK=[26,22,24],WHITE=[242,236,222],VALVE=[230,110,40];
+let LOGO=null;
+(function(){const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;
+ const x=c.getContext('2d');x.drawImage(im,0,0);LOGO={w:c.width,h:c.height,d:x.getImageData(0,0,c.width,c.height).data};lastKey='';}catch(e){}};
+ im.src=document.querySelector('header .logo').src;})();
+// Partner mark: paste the official artwork here as a data: URL (a PNG with a transparent background), e.g.
+// const PARTNER_SRC='data:image/png;base64,....'. It's printed in black near the end opposite the nxt play logo on
+// both logo panels, its long side along the ball. Left empty, that spot stays plain.
+const PARTNER_SRC='';
+let PARTNER=null;
+if(PARTNER_SRC){const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;
+ const x=c.getContext('2d');x.drawImage(im,0,0);PARTNER={w:c.width,h:c.height,d:x.getImageData(0,0,c.width,c.height).data};lastKey='';}catch(e){}};im.src=PARTNER_SRC;}
+const LACES=[-0.325,-0.195,-0.065,0.065,0.195,0.325],LACE_H=0.031,LACE_W=0.15;
+function paint(pu,pv,pl,PHIL){
+ const t=pl/LA,rp=Math.hypot(pu,pv)+1e-6;
+ let a=Math.atan2(pv,pu)-PHIL;a=Math.atan2(Math.sin(a),Math.cos(a));     // 0 on the lace seam
+ const Q=Math.PI/2,aa=Math.abs(a),d=a*rp;                                 // d: across the surface from the lace seam
+ // laces: six flat bands across the seam, slightly domed so they look raised
+ if(Math.abs(d)<LACE_W+0.01&&Math.abs(t)<0.37){
+  for(const c of LACES){const u=(t-c)/LACE_H,v=d/LACE_W;
+   if(Math.abs(u)<1&&Math.abs(v)<1){const e=Math.max(Math.abs(u),Math.pow(Math.abs(v),4)),f=1-0.28*e*e-0.12*(u>0?u:0);return WHITE.map(x=>x*f);}}
+  if(Math.abs(t)<0.03&&Math.abs(d)<0.03){const rr=Math.hypot(t,d);if(rr<0.028)return rr>0.011?VALVE:[110,40,20];}   // valve
+ }
+ // seams between the four panels (and the lace slit)
+ const sd=Math.min(aa,Math.abs(aa-Q),Math.PI-aa)*rp;
+ if(sd<0.012){const f=0.5+0.4*(sd/0.012);return RED.map(x=>x*f);}
+ // dashed outline round the laces: a long shield shape, pointed at the middle, rounded at the ends
+ if(Math.abs(t)<0.47){
+  const w=0.19+0.08*(1-Math.min(1,Math.abs(t)/0.40)),side=Math.abs(Math.abs(d)-w);
+  if(Math.abs(t)<=0.40&&side<0.008&&((t*34)%1+1)%1<0.6)return INK;
+  if(Math.abs(t)>0.40&&Math.abs(d)<w&&Math.abs(Math.hypot((Math.abs(t)-0.40)/0.07,Math.abs(d)/w)-1)<0.08&&((Math.atan2(Math.abs(t)-0.40,d)*8)%1+1)%1<0.6)return INK;
+ }
+ if(aa<Q){                                                                 // the two panels either side of the laces
+  const wn=aa/Q,ta=Math.abs(t);
+  // fins near both ends: a curved triangle, its long edge on the outer seam, its point near the lace seam
+  if(ta<0.92&&wn>0.18&&wn<0.95&&ta>0.92-0.40*Math.pow((wn-0.18)/0.77,1.8))return INK;
+  {                                                                        // logo and X on both panels, the second one
+   const t=a>0?pl/LA:-pl/LA;                                               // turned 180 deg round the laces, as on the ball
+   if(LOGO&&t>0.18&&t<0.62&&wn>0.24&&wn<0.92){                            // nxt play
+    const ix=Math.floor((0.62-t)/0.44*LOGO.w),iy=Math.floor((0.92-wn)/0.68*LOGO.h);   // reads along the ball, as printed
+    if(LOGO.d[(iy*LOGO.w+ix)*4+3]>110)return INK;
+   }
+   if(PARTNER&&t>-0.66&&t<-0.22&&wn>0.28&&wn<0.86){                       // partner mark
+    const ix=Math.floor((0.66+t)/0.44*PARTNER.w),iy=Math.floor((0.86-wn)/0.58*PARTNER.h);
+    if(PARTNER.d[(iy*PARTNER.w+ix)*4+3]>110)return INK;
+   }
+   const du=t+0.08,dv=(aa-0.55*Q)*rp;                                            // X in the middle of the panel
+   if(Math.abs(du)<0.075&&Math.abs(dv)<0.075&&(Math.abs(du-dv)<0.024||Math.abs(du+dv)<0.024))return INK;
+  }
+ }
+ return RED.slice();
+}
 let lastDraw=0,lastKey='';
 function draw(){
  // 03i: the ray-traced ball is heavy. Redraw only when the orientation changed, at most ~30 times a second, and not
@@ -193,21 +250,8 @@ function draw(){
    let nb=[p[0]/(ra[0]*ra[0]),p[1]/(ra[1]*ra[1]),p[2]/(ra[2]*ra[2])];
    const nw=[R[0][0]*nb[0]+R[0][1]*nb[1]+R[0][2]*nb[2],R[1][0]*nb[0]+R[1][1]*nb[1]+R[1][2]*nb[2],R[2][0]*nb[0]+R[2][1]*nb[1]+R[2][2]*nb[2]];
    const nl=Math.hypot(...nw);nw[0]/=nl;nw[1]/=nl;nw[2]/=nl;
-   // leather base + grain
-   let r=163,g=26,b=32;const gr=(hash(p[0]*40,p[1]*40,p[2]*40)-.5)*16;r+=gr;g+=gr*.4;b+=gr*.4;
-   // four panel seams around the long axis
-   const pu=p[U],pv=p[V],rp=Math.hypot(pu,pv)+1e-6,phi0=Math.atan2(pv,pu),pl=p[AX];
-   let phi=phi0-PHIL+Math.PI;phi=Math.atan2(Math.sin(phi),Math.cos(phi));   // laces where the sensor saw "up" at zero
-   const dq=Math.abs(((phi%(Math.PI/2))+Math.PI/2)%(Math.PI/2)-Math.PI/4);
-   const seam=(Math.PI/4-dq)*rp;               // arc distance to nearest seam
-   if(seam<0.016){const f=0.45+0.4*(seam/0.016);r*=f;g*=f;b*=f;}
-   // laces along the seam facing the viewer at zero orientation (phi = 180 deg), middle of the ball
-   const dl=Math.abs(Math.abs(phi)-Math.PI)*rp;
-   if(Math.abs(pl)<0.36&&dl<0.07){
-     const st=((pl+0.36)/0.072)%1;
-     if(st>0.18&&st<0.72&&dl<0.058){r=238;g=232;b=218;}
-     else if(dl<0.012){r*=.4;g*=.4;b*=.4;}
-   }
+   let [r,g,b]=paint(p[U],p[V],p[AX],PHIL);
+   const gr=(hash(p[0]*40,p[1]*40,p[2]*40)-.5)*14;r+=gr;g+=gr*.4;b+=gr*.4;   // leather grain
    const dif=Math.max(0,nw[0]*L[0]+nw[1]*L[1]+nw[2]*L[2]);
    const spec=Math.pow(Math.max(0,nw[0]*H[0]+nw[1]*H[1]+nw[2]*H[2]),36)*0.55;
    const rim=Math.pow(1-Math.abs(nw[1]),3)*0.18;
