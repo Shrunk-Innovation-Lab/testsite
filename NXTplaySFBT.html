@@ -11,13 +11,21 @@ header{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align
 header .logo{justify-self:start}
 .title{font-weight:800;font-size:20px;letter-spacing:.2px;text-align:center;white-space:nowrap;line-height:1.15}
 .title small{display:block;font-size:12px;font-weight:600;color:var(--mute);letter-spacing:.3px}
-header .pill{justify-self:end}
+header .cwrap{justify-self:end;position:relative;display:flex;min-width:0;max-width:100%}
+.cwrap .pill{border-radius:999px 0 0 999px;border-right:0;min-width:0}
+.cwrap .caret{border-radius:0 999px 999px 0;border-left:1px solid var(--line);padding:5px 9px 5px 7px;font-size:12px;color:var(--mute);cursor:pointer}
+.cmenu{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:10;min-width:240px;background:var(--card);border:1px solid var(--line);
+ border-radius:12px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.cmenu.on{display:block}
+.cmenu button{display:block;width:100%;text-align:left;background:transparent;font-size:13px;padding:9px 10px;border-radius:8px;white-space:nowrap}
+.cmenu button:hover{background:var(--card2)}
+.cmenu small{display:block;color:var(--mute);font-size:11px;margin-top:2px;white-space:normal}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:.2px}
 .logo{height:42px;width:auto;display:block}.brand span{color:var(--mute);font-weight:600}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--card);
 border:1px solid var(--line);font-size:12px;color:var(--mute);white-space:nowrap;max-width:100%;overflow:hidden}
 .dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:var(--mute)}
-@media(max-width:379px){.title{font-size:18px}header .pill{padding:4px 8px;font-size:11px}}.dot.ok{background:var(--green);box-shadow:0 0 0 3px #2fbf7133}
+@media(max-width:379px){.title{font-size:18px}header .pill{padding:4px 8px;font-size:11px}.cwrap .caret{padding:4px 7px 4px 5px}}.dot.ok{background:var(--green);box-shadow:0 0 0 3px #2fbf7133}
 .dot.warn{background:var(--amber)}.dot.bad{background:var(--red)}
 .grid{display:grid;gap:12px;grid-template-columns:1fr}
 @media(min-width:820px){.grid{grid-template-columns:1.25fr 1fr}.span2{grid-column:1/3}}
@@ -61,8 +69,6 @@ footer{margin-top:14px;color:var(--mute);font-size:12px;text-align:center}
 #ov div{max-width:420px;text-align:center;font-size:17px;line-height:1.5}
 #ov button{margin-top:16px}
 #side{display:grid;gap:12px}
-.connbar{background:#2b1a1d;border:1px solid #6b2328;color:#ffd0d2;border-radius:12px;padding:9px 12px;margin:0 0 12px;font-size:13px;line-height:1.6}
-.connbar a{color:#9cc2ff;font-weight:600;white-space:nowrap}.connbar .sep{margin:0 6px;color:var(--mute)}.connbar #cbt{margin-right:8px}
 #tabs{display:none}
 /* desktop: the ball large on the left, the cards in two columns beside it */
 body.desktop .wrap{max-width:1320px;padding:16px 24px 32px}
@@ -100,9 +106,8 @@ body.mobile #tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;posit
 body.mobile footer{margin-top:10px}
 </style></head><body><div class="wrap">
 <header><img class="logo" alt="NXTplay" src="data:image/png;base64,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"><div class="title">SmartFooty<small id="dn"></small></div>
-<button class="pill" onclick="connect()"><span class="dot" id="ldot"></span><span id="link">Connect</span></button></header>
-<div class="connbar" id="connbar" style="display:none"><span id="cbt">Not connected.</span>
-<a href="#" onclick="connect();return false">Connect</a><span class="sep">·</span><a href="#" onclick="pickAll();return false">Not in the list? Show all Bluetooth devices</a></div>
+<span class="cwrap"><button class="pill" onclick="cmenuHide();connect()"><span class="dot" id="ldot"></span><span id="link">Connect</span></button><button class="pill caret" id="cmore" aria-label="More connection options" onclick="cmenuToggle(event)">▾</button>
+<div class="cmenu" id="cmenu"><button onclick="cmenuHide();pickAll()">Show all Bluetooth devices<small>If the ball isn't in the list, or you picked the wrong one</small></button></div></span></header>
 <div class="kpis" id="kpis">
 <div class="kpi"><small>Battery</small><b id="kBat">–</b><i id="kBat2"></i></div>
 <div class="kpi"><small>Signal</small><b id="kSig">–</b><i id="kSig2"></i></div>
@@ -156,7 +161,7 @@ body.mobile footer{margin-top:10px}
 <input type="file" id="fwfile" accept=".bin" style="display:none" onchange="otaStart(this.files[0]);this.value=''">
 <div id="otab" style="display:none;margin-top:10px"><div style="height:10px;background:var(--card2);border-radius:6px;overflow:hidden"><div id="otaf" style="height:100%;width:0;background:var(--green)"></div></div><div class="sub" id="otat" style="margin-top:6px"></div><a href="#" id="otad" style="display:none;color:#9cc2ff;font-size:13px" onclick="otaDetails();return false">Show details</a> <a href="#" id="otax" style="display:none;color:#ffb3b5;font-size:13px;margin-left:12px" onclick="otaCancel=true;return false">Cancel update</a></div></section>
 </div></div>
-<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11s</div><div style="margin-top:6px"><a href="#" id="vswitch" style="color:#9cc2ff" onclick="setView(VIEW=='mobile'?'desktop':'mobile');return false">Switch view</a></div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
+<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11t</div><div style="margin-top:6px"><a href="#" id="vswitch" style="color:#9cc2ff" onclick="setView(VIEW=='mobile'?'desktop':'mobile');return false">Switch view</a></div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
 <nav id="tabs"><button data-t="live" onclick="setTab('live')">Live</button><button data-t="power" onclick="setTab('power')">Power</button><button data-t="device" onclick="setTab('device')">Device</button></nav>
 <div id="ov"><div><div id="ovt"></div><button class="s" onclick="ovHide()">Dismiss</button></div></div>
 <script>
@@ -268,6 +273,15 @@ let PRINT=null;
  x.textAlign='center';x.font='bold 24px Arial,Helvetica,sans-serif';x.fillText('INFLATE TO 69 KPA',120,26);x.fillText('MADE IN INDIA',120,56);
  PRINT={w:240,h:64,d:x.getImageData(0,0,240,64).data};}catch(e){}})();
 const tex=(T,u,v)=>{if(!T||u<0||u>=1||v<0||v>=1)return false;return T.d[(Math.floor(v*T.h)*T.w+Math.floor(u*T.w))*4+3]>110;};
+// raised laces (2026-12-11t): the laces stand LACE_Z above the leather. Each pixel's ray is first tested against a
+// shell that much larger than the ball; where that hit lies over a lace it is the lace top (with a domed normal, so
+// the edges catch the light and the laces stick out past the outline). Leather beside a lace gets its shadow.
+const LACE_Z=0.02;let lfU=0,lfV=0;
+function laceF(t,d){                                  // < 1 inside a lace (footprint), with u/v of the nearest one
+ if(Math.abs(d)>LACE_W*1.35||Math.abs(t)>0.34)return 9;
+ let m=9;const vv=d/LACE_W,v6=Math.pow(Math.abs(vv),6);
+ for(const c of LACES){const u=(t-c)/LACE_H,F=u*u+v6;if(F<m){m=F;lfU=u;lfV=vv;}}
+ return m;}
 function paint(pu,pv,pl,PHIL){
  const t=pl/LA,rp=Math.hypot(pu,pv)+1e-6;
  let a=Math.atan2(pv,pu)-PHIL;a=Math.atan2(Math.sin(a),Math.cos(a));     // 0 on the lace seam
@@ -325,23 +339,52 @@ function draw(){
  // body-frame image of the world ray direction (0,1,0) and of the screen axes
  const dB=[R[1][0],R[1][1],R[1][2]],ex=[R[0][0],R[0][1],R[0][2]],ez=[R[2][0],R[2][1],R[2][2]];
  const Dn=[dB[0]/ra[0],dB[1]/ra[1],dB[2]/ra[2]],A=Dn[0]*Dn[0]+Dn[1]*Dn[1]+Dn[2]*Dn[2];
+ const SC=1+LACE_Z,KS=1/SC,raS=ra.map(x=>x*SC);                   // the lace-top shell
+ const Lb=[0,1,2].map(i=>R[0][i]*L[0]+R[1][i]*L[1]+R[2][i]*L[2]);  // the light, in the ball's own axes
  let k=0;
  for(let j=0;j<N;j++){const sz=EXT*(1-2*(j+.5)/N);
   for(let i=0;i<N;i++,k+=4){const sx=EXT*(2*(i+.5)/N-1);
    const o=[sx*ex[0]-3*dB[0]+sz*ez[0],sx*ex[1]-3*dB[1]+sz*ez[1],sx*ex[2]-3*dB[2]+sz*ez[2]];
    const On=[o[0]/ra[0],o[1]/ra[1],o[2]/ra[2]];
-   const B=2*(On[0]*Dn[0]+On[1]*Dn[1]+On[2]*Dn[2]),C=On[0]*On[0]+On[1]*On[1]+On[2]*On[2]-1,disc=B*B-4*A*C;
-   if(disc<=0){D[k+3]=0;continue;}
-   const t=(-B-Math.sqrt(disc))/(2*A),p=[o[0]+t*dB[0],o[1]+t*dB[1],o[2]+t*dB[2]];
-   let nb=[p[0]/(ra[0]*ra[0]),p[1]/(ra[1]*ra[1]),p[2]/(ra[2]*ra[2])];
+   let p=null,nb=null,lace=false,shade=1,col=null;
+   {// the lace tops, on a shell LACE_Z above the leather
+    const Bs=2*(On[0]*Dn[0]+On[1]*Dn[1]+On[2]*Dn[2])*KS*KS,Cs=(On[0]*On[0]+On[1]*On[1]+On[2]*On[2])*KS*KS-1,ds=Bs*Bs-4*A*KS*KS*Cs;
+    if(ds>0){const ts=(-Bs-Math.sqrt(ds))/(2*A*KS*KS),q1=[o[0]+ts*dB[0],o[1]+ts*dB[1],o[2]+ts*dB[2]];
+     const pu=q1[U]/SC,pv=q1[V]/SC,tt=q1[AX]/SC/LA,rp=Math.hypot(pu,pv)+1e-6;
+     let a=Math.atan2(pv,pu)-PHIL;a=Math.atan2(Math.sin(a),Math.cos(a));
+     const F=laceF(tt,a*rp);
+     if(F<1){lace=true;p=q1;
+      const nn=[q1[0]/(raS[0]*raS[0]),q1[1]/(raS[1]*raS[1]),q1[2]/(raS[2]*raS[2])],nL=Math.hypot(...nn);nb=nn.map(x=>x/nL);
+      // domed top: tilt the normal by the slope of the lace's height profile
+      const g=0.5/Math.sqrt(Math.max(0.04,1-F)),dFs=2*lfU/(LACE_H*LA),dFd=6*Math.pow(Math.abs(lfV),5)*Math.sign(lfV)/LACE_W;
+      const ph=Math.atan2(pv,pu),et=[0,0,0];et[AX]=1;const ea=[0,0,0];ea[U]=-Math.sin(ph);ea[V]=Math.cos(ph);
+      const eW=Math.min(1,Math.max(0,(F-0.45)/0.55)),kz=LACE_Z*4*eW*eW;   // flat top, rounded edges
+      for(let c=0;c<3;c++)nb[c]+=kz*g*(dFs*et[c]+dFd*ea[c]);
+      col=WHITE.map(x=>Math.min(255,x*1.04));}}
+   }
+   if(!lace){
+    const B=2*(On[0]*Dn[0]+On[1]*Dn[1]+On[2]*Dn[2]),C=On[0]*On[0]+On[1]*On[1]+On[2]*On[2]-1,disc=B*B-4*A*C;
+    if(disc<=0){D[k+3]=0;continue;}
+    const t=(-B-Math.sqrt(disc))/(2*A);p=[o[0]+t*dB[0],o[1]+t*dB[1],o[2]+t*dB[2]];
+    nb=[p[0]/(ra[0]*ra[0]),p[1]/(ra[1]*ra[1]),p[2]/(ra[2]*ra[2])];
+    // beside a lace: a little contact darkening, and the lace's shadow on the side away from the light
+    const pu=p[U],pv=p[V],tt=p[AX]/LA,rp=Math.hypot(pu,pv)+1e-6;
+    let a=Math.atan2(pv,pu)-PHIL;a=Math.atan2(Math.sin(a),Math.cos(a));const dd=a*rp;
+    if(Math.abs(dd)<LACE_W*1.6&&Math.abs(tt)<0.36){
+     const F=laceF(tt,dd);if(F<1.7)shade*=0.78+0.22*Math.min(1,Math.max(0,(F-1)/0.7));
+     const nL=Math.hypot(...nb),n0=nb.map(x=>x/nL),Ln=Lb[0]*n0[0]+Lb[1]*n0[1]+Lb[2]*n0[2];
+     if(Ln>0.08){const ph=Math.atan2(pv,pu),Lt=Lb[AX],La=-Math.sin(ph)*Lb[U]+Math.cos(ph)*Lb[V];
+      let ot=LACE_Z*Lt/Ln,oa=LACE_Z*La/Ln;const om=Math.hypot(ot,oa);if(om>0.06){ot*=0.06/om;oa*=0.06/om;}
+      if(laceF(tt+ot/LA,dd+oa)<1)shade*=0.45;}}
+   }
    const nw=[R[0][0]*nb[0]+R[0][1]*nb[1]+R[0][2]*nb[2],R[1][0]*nb[0]+R[1][1]*nb[1]+R[1][2]*nb[2],R[2][0]*nb[0]+R[2][1]*nb[1]+R[2][2]*nb[2]];
    const nl=Math.hypot(...nw);nw[0]/=nl;nw[1]/=nl;nw[2]/=nl;
-   let [r,g,b]=paint(p[U],p[V],p[AX],PHIL);
-   const gr=(hash(p[0]*40,p[1]*40,p[2]*40)-.5)*14;r+=gr;g+=gr*.4;b+=gr*.4;   // leather grain
-   const dif=Math.max(0,nw[0]*L[0]+nw[1]*L[1]+nw[2]*L[2]);
-   const spec=Math.pow(Math.max(0,nw[0]*H[0]+nw[1]*H[1]+nw[2]*H[2]),36)*0.55;
+   let [r,g,b]=col||paint(p[U],p[V],p[AX],PHIL);
+   const gr=(hash(p[0]*40,p[1]*40,p[2]*40)-.5)*(lace?6:14);r+=gr;g+=gr*.4;b+=gr*.4;   // leather grain
+   const dif=Math.max(0,nw[0]*L[0]+nw[1]*L[1]+nw[2]*L[2])*shade;
+   const spec=Math.pow(Math.max(0,nw[0]*H[0]+nw[1]*H[1]+nw[2]*H[2]),lace?20:36)*(lace?0.35:0.55)*(shade<0.6?0.2:1);
    const rim=Math.pow(1-Math.abs(nw[1]),3)*0.18;
-   const sh=0.28+0.82*dif;
+   const sh=(0.28+0.82*dif)*(lace?1:0.9+0.1*shade);
    D[k]=Math.min(255,r*sh+255*spec+40*rim);D[k+1]=Math.min(255,g*sh+235*spec+45*rim);D[k+2]=Math.min(255,b*sh+220*spec+70*rim);D[k+3]=255;
   }}
  cx.putImageData(img,0,0);
@@ -444,6 +487,10 @@ function gatt(f,ms){
 function connected(){return !!(dev&&dev.gatt.connected);}
 let connBusy=false,userDisc=false,autoRun=false;
 // pick from every Bluetooth device, forgetting the ball chosen before (for when it isn't listed, or the wrong one was)
+function cmenuToggle(e){e.stopPropagation();$('cmenu').classList.toggle('on');}
+function cmenuHide(){$('cmenu').classList.remove('on');}
+document.addEventListener('click',e=>{if(!e.target.closest('.cwrap'))cmenuHide();});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')cmenuHide();});
 function pickAll(){if(connected()){userDisc=true;dev.gatt.disconnect();}dev=null;connect(true);}
 async function connect(all){
  if(connBusy)return;                                       // one connection attempt at a time (auto-reconnect, update, a tap)
@@ -474,7 +521,7 @@ async function connect(all){
   chain=Promise.resolve();                                 // a fresh link starts with an empty queue
   await gatt(()=>chM.startNotifications());
   if(dev.name&&dev.name!=DN){DN=dev.name;$('dn').textContent=DN;}
-  expectGone='';needAuto=true;prevHz=0;$('connbar').style.display='none';statusLoop();
+  expectGone='';needAuto=true;prevHz=0;statusLoop();
  }catch(e){
   if(e.name!='NotFoundError'&&!quiet)ov('Could not connect: '+e.message+'. Make sure the ball is switched on (if it was off, plug in USB or put it on the charger), then try again. If you picked a device that isn\'t a SmartFooty, reload the page.');
   if(e.name!='NotFoundError'&&all===true)dev=null;
@@ -552,8 +599,7 @@ function idle(){
  $('pm').textContent=expectGone||'Not connected';$('pdot').className='dot '+(expectGone?'warn':'bad');
  $('psub').innerHTML='';
  $('psub').append(expectGone=='Switched off'?'Plug in USB or put it on the charger to switch it on, then tap Reconnect. ':expectGone?'Tap Reconnect. ':'Tap Connect at the top and pick your ball ('+(DN||'NXTplay_SF_…')+'). ');
- $('connbar').style.display='';$('cbt').textContent=expectGone?expectGone+'.':'Not connected.';
- if(!dev){const a=document.createElement('a');a.href='#';a.textContent='Not in the list? Show all Bluetooth devices';a.style.color='#9cc2ff';a.onclick=e=>{e.preventDefault();connect(true);};$('psub').append(a);}
+ if(!dev)$('psub').append('Not in the list? Use ▾ next to Connect.');
 }
 function onGone(){chM=chS=chC=chL=chO=chOS=null;chain=Promise.resolve();rsF=null;calEnd=0;rssiShow();idle();
  if(userDisc){userDisc=false;return;}
