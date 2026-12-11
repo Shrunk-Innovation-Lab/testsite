@@ -156,7 +156,7 @@ body.mobile footer{margin-top:10px}
 <input type="file" id="fwfile" accept=".bin" style="display:none" onchange="otaStart(this.files[0]);this.value=''">
 <div id="otab" style="display:none;margin-top:10px"><div style="height:10px;background:var(--card2);border-radius:6px;overflow:hidden"><div id="otaf" style="height:100%;width:0;background:var(--green)"></div></div><div class="sub" id="otat" style="margin-top:6px"></div><a href="#" id="otad" style="display:none;color:#9cc2ff;font-size:13px" onclick="otaDetails();return false">Show details</a> <a href="#" id="otax" style="display:none;color:#ffb3b5;font-size:13px;margin-left:12px" onclick="otaCancel=true;return false">Cancel update</a></div></section>
 </div></div>
-<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11r</div><div style="margin-top:6px"><a href="#" id="vswitch" style="color:#9cc2ff" onclick="setView(VIEW=='mobile'?'desktop':'mobile');return false">Switch view</a></div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
+<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11s</div><div style="margin-top:6px"><a href="#" id="vswitch" style="color:#9cc2ff" onclick="setView(VIEW=='mobile'?'desktop':'mobile');return false">Switch view</a></div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
 <nav id="tabs"><button data-t="live" onclick="setTab('live')">Live</button><button data-t="power" onclick="setTab('power')">Power</button><button data-t="device" onclick="setTab('device')">Device</button></nav>
 <div id="ov"><div><div id="ovt"></div><button class="s" onclick="ovHide()">Dismiss</button></div></div>
 <script>
@@ -606,7 +606,17 @@ function otaDetails(){$('ovt').innerHTML='';const pre=document.createElement('pr
  $('ovt').appendChild(pre);$('ov').style.display='flex';}
 // the state is exactly 8 bytes. Firmware before v36 could hand back the last chunk written instead (longer):
 // that is not a state, so it is ignored (null) rather than read as an error - it caused a false "error 87".
+// 03p: v34 can't be read mid-transfer the normal way (a read returns the last chunk written). Two other ways are
+// tried on the real ball: 'pause' = read again after a short pause (if the ball republishes its state by itself),
+// 'poke' = write one byte (too short to be a chunk, ignored) and read straight after.
+let posM=null;
+const st8=v=>({rx:v.getUint32(0,true),st:v.getUint8(4),err:v.getUint8(5)});
 async function otaState(){if(!chO||!connected())throw new Error('Bluetooth disconnected');
+ if(!chOS&&posM){
+  for(let k=0;k<3;k++){
+   if(posM=='poke')await gatt(()=>chO.writeValue(new Uint8Array([0])));else await sleep(k?200:250);
+   const v=await gatt(()=>chO.readValue());if(v.byteLength==8)return st8(v);}
+  return null;}
  if(chOS){const v=await gatt(()=>chOS.readValue());if(v.byteLength<8)return null;return {rx:v.getUint32(0,true),st:v.getUint8(4),err:v.getUint8(5)};}
  const v=await gatt(()=>chO.readValue());if(v.byteLength!=8)return null;return {rx:v.getUint32(0,true),st:v.getUint8(4),err:v.getUint8(5)};}
 const UPDERR=['','flash write failed','flash erase failed','flash read failed','not enough space','wrong size','stream error','checksum mismatch','not a firmware file','could not activate it','no update partition','bad argument','aborted'];
@@ -636,7 +646,7 @@ async function otaStart(f){
   // can be replaced by the chunk just written, so it can't be trusted mid-transfer. They get "safe mode": every chunk
   // acknowledged and at most 100 bytes (fits one packet on Apple devices, so nothing is cut or split and nothing can
   // go missing), no position reads until the end, and a retry with smaller packets if the ball says it's incomplete.
-  const reliable=!!chOS;
+  let reliable=!!chOS;posM=null;
   otaLog(reliable?'Ball has the v38 update state: fast mode with resync':'Ball is older than v38: safe mode');
   // 03l, older balls: they stop streaming motion while an update is being received and start again the moment they
   // drop it, so motion data arriving mid-transfer means the ball gave up - restart at once instead of sending the
@@ -659,7 +669,7 @@ async function otaStart(f){
   // 03m: pace unacknowledged writes. Chrome on the Mac accepts them as fast as the page can send (768 KB/s was seen)
   // and quietly drops what the radio can't carry, so the ball got an incomplete file. Start at a rate a weak link can
   // manage and slow down whenever the ball's position shows whole chunks went missing.
-  let rate=reliable?8:MODES[0].r,nextAt=0,sentOffs=new Set();
+  let rate=reliable?8:MODES[0].r,nextAt=0,sentOffs=new Set(),RMAX=12;
   const canNr=!!chO.writeValueWithoutResponse;
   const curSize=()=>reliable?SIZES[si]:MODES[mi].b;
   const curNr=()=>canNr&&(reliable||MODES[mi].nr);
@@ -697,14 +707,14 @@ async function otaStart(f){
       throw e;
      }
      sentOffs.add(off);off+=len;n++;
-     if(reliable&&(n%24==0||off>=img.length)){                                 // stay in step with the ball
+     if(reliable&&(n%(posM?12:24)==0||off>=img.length)){                                 // stay in step with the ball
       const s=await otaState();
       if(s&&s.st==3)throw new Error('the ball reported '+errTxt(s.err));
       if(s&&s.st==1&&s.rx<=img.length){
-       if(s.rx==off)good=true;                                                  // this packet size works
+       if(s.rx==off){good=true;if(posM)rate=Math.min(RMAX,rate*1.1);}            // this packet size works
        else{
         if(s.rx<off){
-         if(sentOffs.has(s.rx))rate=Math.max(1,rate*0.6);                       // whole chunks lost: send slower
+         if(sentOffs.has(s.rx))rate=posM?Math.max(2,rate*0.85):Math.max(1,rate*0.6);                       // whole chunks lost: send slower
          else if(!good)smaller();                                               // chunk cut short: smaller packets
         }
         off=s.rx;
@@ -740,6 +750,27 @@ async function otaStart(f){
   const askBall=async()=>{await sleep(500);await cmd('ota:end');let s=null;
    for(let k=0;k<16;k++){await sleep(250);try{s=await otaState();}catch(e){break;}if(s&&s.st>=2)break;}
    otaLog('Ball says: '+(s?'took '+s.rx+' B, '+(s.st==3?errTxt(s.err):'state '+s.st):'no answer'));return s;};
+  // 03p: the real v34 ball drops a chunk now and then even when every write is acknowledged, then ignores the rest
+  // (wrong position) and gives up 30 s later; it can't resume. So first find out whether its position can be read
+  // mid-transfer: send ~2 KB, then try a pause-read and a poke-read. If either gives the 8-byte state with the right
+  // count, the update runs like v38: the position is checked every 24 chunks and lost chunks are sent again.
+  if(!reliable){
+   testing=true;stopAt=1920;await send();const sent=off;testing=false;
+   const raw=async()=>{const v=await gatt(()=>chO.readValue());return v;};
+   const desc=v=>v.byteLength==8?('8 B state: took '+v.getUint32(0,true)+' B, state '+v.getUint8(4)+', error '+v.getUint8(5)):(v.byteLength+' B (not a state)');
+   const okState=v=>v.byteLength==8&&v.getUint8(4)==1&&v.getUint32(0,true)<=sent&&v.getUint32(0,true)%4==0;
+   await sleep(300);let v=await raw();otaLog('Position check, plain read: '+desc(v));
+   if(!okState(v)){await sleep(600);v=await raw();otaLog('Position check, read after a pause: '+desc(v));if(okState(v))posM='pause';}
+   else posM='pause';
+   if(!posM){await gatt(()=>chO.writeValue(new Uint8Array([0])));v=await raw();otaLog('Position check, read after a 1-byte poke: '+desc(v));if(okState(v))posM='poke';}
+   if(posM){
+    reliable=true;RMAX=6;rate=3;si=SIZES.indexOf(100);off=v.getUint32(0,true);sentOffs.clear();nextAt=0;stopAt=img.length;
+    otaLog('The ball\'s position can be read ('+posM+') - lost chunks will be sent again from where the ball is');
+   }else{
+    otaLog('The ball\'s position cannot be read mid-transfer - testing packet sizes and speeds instead');
+    await askBall();await begin();off=0;n=0;nextAt=0;stopAt=img.length;
+   }
+  }
   if(!reliable){
    testing=true;
    for(;;){
