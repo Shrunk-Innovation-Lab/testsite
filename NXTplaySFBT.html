@@ -70,6 +70,15 @@ footer{margin-top:14px;color:var(--mute);font-size:12px;text-align:center}
 #ov button{margin-top:16px}
 #side{display:grid;gap:12px}
 #tabs{display:none}
+/* fixed card sizes: text that changes gets a fixed number of lines, so cards don't grow and shrink as values update */
+.l1,.l2,.l3{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;line-height:1.35}
+.l1{height:1.35em;-webkit-line-clamp:1}.l2{height:2.7em;-webkit-line-clamp:2}.l3{height:4.05em;-webkit-line-clamp:3}
+.dfix{height:calc(2.7em + 16px);overflow:hidden;line-height:1.35}
+span.l2{display:-webkit-box}
+.caltip{margin:2px 0 0 106px;font-size:12px;height:1.35em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.chart canvas.band{height:26px;cursor:default}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--mute);margin-top:5px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .mst{display:flex;align-items:center;gap:14px}.mst .big{font-size:30px}
 .msdot{width:22px;height:22px;flex:0 0 22px;border-radius:50%;background:var(--mute);transition:background .3s}
 .msdot.air{animation:mspulse .6s ease-in-out infinite alternate}@keyframes mspulse{to{transform:scale(1.35);opacity:.6}}
@@ -167,7 +176,7 @@ body.mobile footer{margin-top:10px}
 <label class="sub">Long axis <select id="ax" onchange="setAxis(this.value)"><option>X</option><option>Y</option><option>Z</option></select></label>
 <label class="sub">View <select id="vmode" onchange="setVmode(this.value)"><option value="zero">Zeroed</option><option value="north">North up</option><option value="phone">Line up with phone</option></select></label></div>
 
-<div class="sub" id="zhint" style="margin-top:6px">Lay the ball flat, laces up, pointing away from you, then tap Zero orientation.</div>
+<div class="sub l3" id="zhint" style="margin-top:6px">Lay the ball flat, laces up, pointing away from you, then tap Zero orientation.</div>
 <div class="stats" style="margin-top:10px">
 <div class="stat"><small>Yaw</small><b id="yaw">–</b><i>°</i></div>
 <div class="stat"><small>Pitch</small><b id="pit">–</b><i>°</i></div>
@@ -181,41 +190,47 @@ body.mobile footer{margin-top:10px}
 <div class="stat"><small>Spin</small><b id="sp">–</b><i>°/s</i></div></div>
 <div class="sub" style="margin-top:8px">Peak spin <b id="spm">–</b> °/s</div></section>
 <section class="card" id="cState" data-tab="live"><h2>Motion state <span id="msfor" style="text-transform:none"></span></h2>
-<div class="mst"><span class="msdot" id="msdot"></span><div><div class="big" id="msw">–</div><div class="sub" id="msd">Needs ball firmware v39</div></div></div>
-<div class="sub" id="msair" style="margin-top:10px"></div></section>
+<div class="mst"><span class="msdot" id="msdot"></span><div><div class="big" id="msw">–</div><div class="sub l2" id="msd">Needs ball firmware v39</div></div></div>
+<div class="sub l1" id="msair" style="margin-top:10px"></div></section>
 <section class="card" id="cComp" data-tab="live"><h2>Compass <span id="cmpacc" style="text-transform:none"></span></h2>
 <div class="cmpw"><svg id="cmp" viewBox="-112 -112 224 224" aria-label="Compass"><g id="cmpdial"></g>
 <g id="cmpn" style="display:none"><polygon points="0,-80 -10,0 10,0" fill="#e5484d"/><polygon points="0,80 -10,0 10,0" fill="#c9d2e6"/>
 <circle r="9" fill="#0d1424" stroke="#eef2fb" stroke-width="3"/></g></svg></div>
-<div class="read"><b id="cmph">–</b><div class="sub" id="cmps">Needs ball firmware v39</div></div></section>
+<div class="read"><b id="cmph">–</b><div class="sub l2" id="cmps">Needs ball firmware v39</div></div></section>
 <section class="card" id="cChart" data-tab="live"><h2>Live · last 20 s</h2>
 <div class="chart"><div class="ct"><span>Acceleration</span><span><b id="cgv">–</b> g</span></div><canvas id="cg"></canvas></div>
-<div class="chart"><div class="ct"><span>Spin</span><span><b id="csv">–</b> °/s</span></div><canvas id="cs"></canvas></div></section>
+<div class="chart"><div class="ct"><span>Movement <small style="opacity:.7">(gravity removed)</small></span><span><b id="clv">–</b> g</span></div><canvas id="cl"></canvas></div>
+<div class="chart"><div class="ct"><span>Spin</span><span><b id="csv">–</b> °/s</span></div><canvas id="cs"></canvas></div>
+<div class="chart"><div class="ct"><span>Motion state</span><span id="cmsv">–</span></div><canvas id="cmsb" class="band"></canvas>
+<div class="legend"><span><i style="background:#8b98b8"></i>Still</span><span><i style="background:#9cc2ff"></i>Held</span><span><i style="background:#f0a92e"></i>Moving</span><span><i style="background:#2fbf71"></i>In the air</span></div></div></section>
 <section class="card" id="cBat" data-tab="live"><h2>Battery</h2>
 <div class="bat"><div class="cell"><div class="fill" id="bfill"></div></div>
 <div><div class="big" id="bpct">–</div><div class="sub" id="bv">–</div></div></div>
 <div class="chips"><span class="chip" id="src">–</span><span class="chip" id="chg">–</span></div>
-<div class="bleft"><div class="bl1"><span id="blt">–</span><small id="blm"></small></div><div class="sub" id="bls">Time left: connect to work it out</div></div></section>
+<div class="chart" style="margin-top:12px"><div class="ct"><span>Battery · from the ball's power log</span><span id="cbhv"></span></div><canvas id="cbh"></canvas>
+<div class="legend"><span><i style="background:#f0a92e"></i>Awake</span><span><i style="background:#3b82f6"></i>Asleep</span><span><i style="background:#8b98b8"></i>Off</span><span><i style="background:#2fbf71"></i>Charging</span></div></div>
+<div class="bleft"><div class="bl1"><span id="blt">–</span><small id="blm"></small></div><div class="sub l3" id="bls">Time left: connect to work it out</div></div></section>
 <section class="card" id="cDist" data-tab="live"><h2>Distance <span id="rsv" style="text-transform:none"></span></h2>
 <div class="bat"><div class="bars" id="bars"><i></i><i></i><i></i><i></i><i></i></div>
-<div><div class="big" id="dist">–</div><div class="sub" id="dsub">Connect to see the signal</div></div></div>
+<div><div class="big" id="dist">–</div><div class="sub l2" id="dsub">Connect to see the signal</div></div></div>
 <div class="row"><span class="sub">Surroundings</span><select id="env" onchange="setEnv(this.value)"><option value="2">Open field</option><option value="2.7">Indoors</option></select></div>
-<div class="row"><span class="sub" id="calt">Hold the phone 1 m from the ball, then</span><button class="lbtn" style="white-space:nowrap" onclick="calib()">Calibrate at 1 m</button></div>
+<div class="row"><span class="sub l2" id="calt">Hold the phone 1 m from the ball, then</span><button class="lbtn" style="white-space:nowrap" onclick="calib()">Calibrate at 1 m</button></div>
+<div class="chart" style="margin-top:12px"><div class="ct"><span>Signal · last 2 min</span><span><b id="crv">–</b> dBm</span></div><canvas id="cr"></canvas></div>
 <button class="p" style="width:100%;margin-top:12px" onclick="findStart()">Find my ball</button></section>
 <section class="card" id="cCal" data-tab="device"><h2>Sensor calibration <span id="calsum" style="text-transform:none"></span></h2>
 <div id="calrows"></div>
-<div class="sub" id="caldcd" style="margin-top:8px">–</div>
+<div class="sub l3" id="caldcd" style="margin-top:8px">–</div>
 <div class="row"><button class="lbtn" onclick="calSave()">Save calibration now</button><button class="lbtn" onclick="calHelp()">How to calibrate</button></div></section>
 <section class="card" id="cPow" data-tab="power"><h2>Power</h2>
 <div class="mode"><span class="dot" id="pdot"></span><span id="pm">–</span></div>
-<div class="sub" id="psub" style="margin-top:4px">–</div>
+<div class="sub l3" id="psub" style="margin-top:4px">–</div>
 <div class="btns"><button class="p" id="slp" onclick="sleepWake()">Sleep</button>
 <button class="d" id="poff" onclick="pwr('off')">Power off</button></div>
 <button class="d" id="cancel" style="display:none;width:100%;margin-top:8px;background:#2b2210;color:#ffd38a;border-color:#6b5420" onclick="pwr('on')">Cancel power-off</button>
 <div class="row"><span class="sub">Sleep when no viewer is connected for</span>
 <select id="idle" onchange="cmd('idle='+this.value)"><option value="0">Never</option><option value="60">1 min</option>
 <option value="300">5 min</option><option value="900">15 min</option></select></div>
-<div class="diag" id="diag">Last sleep: –</div>
+<div class="diag dfix" id="diag">Last sleep: –</div>
 <div class="row"><span class="sub">What it did while nobody was watching</span><button class="lbtn" onclick="showLog()">Power log</button></div></section>
 <section class="card" id="cFw" data-tab="device"><h2>Firmware <span id="fwv"></span></h2>
 <div class="sub" id="hp">–</div>
@@ -223,7 +238,7 @@ body.mobile footer{margin-top:10px}
 <input type="file" id="fwfile" accept=".bin" style="display:none" onchange="otaStart(this.files[0]);this.value=''">
 <div id="otab" style="display:none;margin-top:10px"><div style="height:10px;background:var(--card2);border-radius:6px;overflow:hidden"><div id="otaf" style="height:100%;width:0;background:var(--green)"></div></div><div class="sub" id="otat" style="margin-top:6px"></div><div class="btnrow"><button class="s" id="otad" style="display:none" onclick="otaDetails()">Show details</button><button class="s" id="otax" style="display:none;color:#ffb3b5;border-color:#6b2328" onclick="otaCancel=true">Cancel update</button></div></div></section>
 </div></div>
-<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11z4</div><div style="margin-top:6px"><button class="s" id="vswitch" onclick="setView(VIEW=='mobile'?'desktop':'mobile')">Switch view</button></div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
+<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11z5</div><div style="margin-top:6px"><button class="s" id="vswitch" onclick="setView(VIEW=='mobile'?'desktop':'mobile')">Switch view</button></div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
 <nav id="tabs"><button data-t="live" onclick="setTab('live')">Live</button><button data-t="power" onclick="setTab('power')">Power</button><button data-t="device" onclick="setTab('device')">Device</button></nav>
 <div id="find" class="find" hidden>
 <div class="ftop"><small>FINDING</small><b id="fname">Your ball</b></div>
@@ -497,6 +512,7 @@ function calib(){if(!connected()){ov('Connect to the ball first.');return;}calEn
 function rssiUpdate(rs){
  if(rs==null||rs==127||rs>=20){rsF=null;rssiShow(rs==null?'Needs ball firmware v35 or later':'No signal reading yet');findShow();return;}
  rsF=rsF==null?rs:rsF*0.7+rs*0.3;                       // smooth out the jumps
+ RSH.push({t:performance.now(),r:rs,f:rsF});$('crv').textContent=rsF.toFixed(0);
  findSample(rs);
  if(calEnd){calS+=rs;calN++;
   if(performance.now()>calEnd&&calN>=3){REF=Math.round(calS/calN);calEnd=0;try{localStorage.setItem('rsref',REF)}catch(e){}
@@ -526,7 +542,7 @@ function battLog(txt){
    if(run.pts.length<2||b.mv>a.mv+20)continue;                             // too short, or charging
    dp+=pct(a.mv)-pct(b.mv);dt+=(b.t-a.t)/3600;if(dt>=4)break;}
   if(dt>=0.5&&dp>0)rate[md]={r:dp/dt,h:dt};}
- BLOG=rate;BLOGAT=performance.now();battShow();}
+ BLOG=rate;BLOGAT=performance.now();BROWS=rows;battShow();battHistDraw();}
 async function battFetch(){
  if(blogBusy||otaRun||!connected()||!chL)return;blogBusy=true;
  try{battLog(await readLog());}catch(e){}blogBusy=false;}
@@ -555,6 +571,7 @@ function battShow(){
  $('blt').textContent='≈ '+fmtH(h);$('blm').textContent='left '+md;
  $('bls').textContent='From the last '+fmtH(r.h)+' '+md+' ('+r.r.toFixed(1)+' %/h)'+(others?' · '+others:'')+'. Estimate: it changes with use.';
  $('kBat2').textContent='≈ '+fmtH(h)+' left '+md;}
+const RSH=[];
 const rsDist=r=>Math.pow(10,(REF-r)/(10*PLN));
 const fmtDist=d=>'≈ '+(d<1?Math.max(10,Math.round(d*100/10)*10)+' cm':d<10?d.toFixed(1)+' m':Math.round(d)+' m');
 // ---- v39 sensor extras (2026-12-11y): calibration, motion state, compass heading, room-aligned view
@@ -616,7 +633,7 @@ function calShow(){
   $('calsum').textContent='';$('caldcd').textContent='';$('kImu2').textContent=$('kImu2').textContent;return;}
  $('calrows').innerHTML=rows.map(([n,k,tip])=>{const a=ca[k]||0,col=a>=3?'var(--green)':a==2?'#7ee2a8':a==1?'var(--amber)':'var(--red)';
   return '<div class="calr"><span>'+n+'</span><span class="calb">'+[1,2,3].map(j=>'<i style="background:'+(j<=a?col:'')+'"></i>').join('')+'</span><b>'+ACCW[a]+'</b></div>'+
-   (a<2?'<div class="sub" style="margin:2px 0 0 106px;font-size:12px">'+tip+'</div>':'');}).join('');
+   '<div class="sub caltip">'+(a<2?tip:'')+'</div>';}).join('');
  const good=ca[0]>=2&&ca[1]>=2;$('calsum').textContent=good&&ca[2]>=2?'Calibrated':good?'Compass calibrating':'Calibrating';
  $('caldcd').textContent=st.dcd>=0?'Saved in the sensor '+fmtAgo(st.dcd)+' ago ('+(st.dcdn||1)+' saves since switch-on). It is kept when the ball switches off.':
   'Not saved yet this switch-on: it saves by itself once accel and gyro reach Medium.';
@@ -844,39 +861,97 @@ async function connect(all){
 }
 // ---- live charts: the last 20 s of acceleration and spin, one measure per chart (one scale each), hover for values
 const HIST=[],SPAN=20000;let hover=null;
-function chartDraw(id,key,unit,minMax){
+function chartDraw(id,key,unit,minMax,o){
+ o=o||{};const src=o.src||HIST,span=o.span||SPAN,lo=o.lo||0,col=o.col||'#3b82f6';
  const c=$(id);if(!c||!c.offsetWidth)return;
  const dpr=window.devicePixelRatio||1,W=c.offsetWidth,H=c.offsetHeight;
  if(c.width!=Math.round(W*dpr)||c.height!=Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);}
  const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
  const now=performance.now(),pad={l:34,r:8,t:8,b:16},pw=W-pad.l-pad.r,ph=H-pad.t-pad.b;
- let mx=minMax;for(const p of HIST)if(p[key]>mx)mx=p[key];mx=niceMax(mx);
+ let mx=minMax;if(o.hi!=null)mx=o.hi;else{for(const p of src)if(p[key]>mx)mx=p[key];mx=niceMax(mx);}
  x.font='10px system-ui,sans-serif';x.fillStyle='#8b98b8';x.strokeStyle='#22304f';x.lineWidth=1;
  for(const f of [0,0.5,1]){const yy=pad.t+ph*(1-f);x.beginPath();x.moveTo(pad.l,yy);x.lineTo(W-pad.r,yy);x.stroke();
-  x.textAlign='right';x.fillText(fmt(mx*f),pad.l-5,yy+3);}
- x.textAlign='center';x.fillText('-20 s',pad.l+6,H-3);x.fillText('now',W-pad.r-10,H-3);
- const X=t=>pad.l+pw*(1-(now-t)/SPAN),Y=v=>pad.t+ph*(1-Math.min(v,mx)/mx);
- x.strokeStyle='#3b82f6';x.lineWidth=2;x.lineJoin='round';x.beginPath();let first=true;
- for(const p of HIST){const xx=X(p.t);if(xx<pad.l)continue;if(first){x.moveTo(xx,Y(p[key]));first=false;}else x.lineTo(xx,Y(p[key]));}
+  x.textAlign='right';const lv=lo+(mx-lo)*f;x.fillText(lo<0?lv.toFixed(0):fmt(lv),pad.l-5,yy+3);}
+ x.textAlign='center';x.fillText('-'+Math.round(span/1000)+' s',pad.l+8,H-3);x.fillText('now',W-pad.r-10,H-3);
+ const X=t=>pad.l+pw*(1-(now-t)/span),Y=v=>pad.t+ph*(1-(Math.max(lo,Math.min(v,mx))-lo)/(mx-lo));
+ x.strokeStyle=col;x.lineWidth=2;x.lineJoin='round';x.beginPath();let first=true;
+ for(const p of src){const xx=X(p.t);if(xx<pad.l)continue;if(p[key]==null){first=true;continue;}if(first){x.moveTo(xx,Y(p[key]));first=false;}else x.lineTo(xx,Y(p[key]));}
  x.stroke();
- if(hover&&hover.id==id&&HIST.length){                                     // crosshair + value
-  const tx=now-SPAN*(1-(hover.x-pad.l)/pw);let best=null;for(const p of HIST)if(!best||Math.abs(p.t-tx)<Math.abs(best.t-tx))best=p;
-  if(best&&Math.abs(best.t-tx)<500){const xx=X(best.t),yy=Y(best[key]);
+ if(o.empty&&!src.some(p=>p[key]!=null)){x.fillStyle='#8b98b8';x.font='12px system-ui,sans-serif';x.textAlign='center';x.fillText(o.empty,pad.l+pw/2,pad.t+ph/2+4);}
+ if(hover&&hover.id==id&&src.length){                                      // crosshair + value
+  const tx=now-span*(1-(hover.x-pad.l)/pw);let best=null;for(const p of src)if(p[key]!=null&&(!best||Math.abs(p.t-tx)<Math.abs(best.t-tx)))best=p;
+  if(best&&Math.abs(best.t-tx)<(o.span?3000:500)){const xx=X(best.t),yy=Y(best[key]);
    x.strokeStyle='#8b98b8';x.lineWidth=1;x.beginPath();x.moveTo(xx,pad.t);x.lineTo(xx,pad.t+ph);x.stroke();
-   x.fillStyle='#3b82f6';x.beginPath();x.arc(xx,yy,4,0,7);x.fill();x.strokeStyle='#0d1424';x.lineWidth=2;x.stroke();
-   const lab=fmt(best[key])+' '+unit+' · '+((now-best.t)/1000).toFixed(1)+' s ago';x.font='11px system-ui,sans-serif';
+   x.fillStyle=col;x.beginPath();x.arc(xx,yy,4,0,7);x.fill();x.strokeStyle='#0d1424';x.lineWidth=2;x.stroke();
+   const lab=(lo<0?best[key].toFixed(0):fmt(best[key]))+' '+unit+' · '+((now-best.t)/1000).toFixed(1)+' s ago';x.font='11px system-ui,sans-serif';
    const tw=x.measureText(lab).width+12,bx=Math.min(Math.max(xx-tw/2,pad.l),W-pad.r-tw);
    x.fillStyle='#182340';x.fillRect(bx,pad.t,tw,18);x.fillStyle='#eef2fb';x.textAlign='left';x.fillText(lab,bx+6,pad.t+13);}}
 }
 function niceMax(v){const steps=[1,2,2.5,5,10];const e=Math.pow(10,Math.floor(Math.log10(Math.max(v,1e-6))));for(const k of steps)if(k*e>=v)return k*e;return 10*e;}
 function fmt(v){return v>=100?v.toFixed(0):v>=10?v.toFixed(1):v.toFixed(2);}
+// motion state over the last 20 s as a coloured band (v39)
+function bandDraw(){
+ const c=$('cmsb');if(!c||!c.offsetWidth)return;
+ const dpr=window.devicePixelRatio||1,W=c.offsetWidth,H=c.offsetHeight;
+ if(c.width!=Math.round(W*dpr)||c.height!=Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);}
+ const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+ const now=performance.now(),l=34,pw=W-l-8,X=t=>l+pw*(1-(now-t)/SPAN);
+ x.fillStyle='#0d1424';x.fillRect(l,0,pw,H);
+ let any=false;
+ for(let i=0;i<HIST.length;i++){const p=HIST[i];if(p.ms==null)continue;any=true;
+  const x0=Math.max(l,X(p.t)),x1=i+1<HIST.length?X(HIST[i+1].t):X(now);if(x1<=l)continue;
+  x.fillStyle=MSCOL[p.ms]||'#22304f';x.fillRect(x0,3,Math.max(1,x1-x0+0.5),H-6);}
+ if(!any){x.fillStyle='#8b98b8';x.font='11px system-ui,sans-serif';x.textAlign='center';x.fillText(XS?'':'Needs ball firmware v39',l+pw/2,H/2+4);}}
+// battery over the last ~10 h, from the power log: a reading every 10 minutes, coloured by what the ball was doing.
+// Times are counted back from now with this switch-on's uptime; earlier switch-ons are placed straight before it
+// (the log has no clock, so gaps between switch-ons are not known; marked with a dashed line).
+let BROWS=[];
+function battHistDraw(){
+ const c=$('cbh');if(!c||!c.offsetWidth)return;
+ const dpr=window.devicePixelRatio||1,W=c.offsetWidth,H=c.offsetHeight;
+ if(c.width!=Math.round(W*dpr)||c.height!=Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);}
+ const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+ const rows=BROWS;
+ x.font='11px system-ui,sans-serif';x.fillStyle='#8b98b8';x.textAlign='center';
+ if(!rows.length){x.fillText(connected()?'Reading the power log…':'Connect to see the battery history',W/2,H/2+4);return;}
+ // hours before now for every row
+ const lastT=rows[rows.length-1].t;
+ const pts=[];let off=Math.max(st.up||0,lastT)/3600,lastBoot=rows[rows.length-1].boot,base=null,bootEnd=[];
+ for(let i=rows.length-1;i>=0;i--){const r=rows[i];
+  if(r.boot!=lastBoot){if(base!=null)off+=base/3600;bootEnd.push(off);lastBoot=r.boot;base=r.t;}   // earlier switch-on ends where the next began
+  if(base==null)pts.unshift({h:off-r.t/3600,mv:r.mv,ev:r.ev});
+  else pts.unshift({h:off+(base-r.t)/3600,mv:r.mv,ev:r.ev,prevBoot:true});}
+ // previous switch-ons: shift so they end where the next one starts
+ const span=Math.max(1,Math.ceil(Math.max(...pts.map(p=>p.h))));
+ if(st.v&&connected())pts.push({h:0,mv:st.v,ev:st.pm=='standby'?'asleep':st.pm=='off'?'soft off (still)':'awake'});
+ const vs=pts.map(p=>p.mv),lo=Math.floor((Math.min(...vs)-60)/100)*100,hi=Math.ceil((Math.max(...vs)+60)/100)*100;
+ const pad={l:34,r:8,t:8,b:16},pw=W-pad.l-pad.r,ph=H-pad.t-pad.b;
+ const X=h=>pad.l+pw*(1-h/span),Y=mv=>pad.t+ph*(1-(mv-lo)/(hi-lo));
+ x.strokeStyle='#22304f';x.lineWidth=1;x.textAlign='right';
+ for(const f of [0,0.5,1]){const v=lo+(hi-lo)*f,yy=Y(v);x.beginPath();x.moveTo(pad.l,yy);x.lineTo(W-pad.r,yy);x.stroke();x.fillText((v/1000).toFixed(2),pad.l-5,yy+3);}
+ x.textAlign='center';const step=span>8?2:1;for(let h=0;h<=span;h+=step)x.fillText(h?'-'+h+' h':'now',Math.min(W-pad.r-12,Math.max(pad.l+10,X(h))),H-3);
+ for(const b of bootEnd){x.strokeStyle='rgba(139,152,184,.5)';x.setLineDash([3,3]);x.beginPath();x.moveTo(X(b),pad.t);x.lineTo(X(b),pad.t+ph);x.stroke();x.setLineDash([]);}
+ const colOf=ev=>ev=='awake'?'#f0a92e':ev=='asleep'?'#3b82f6':/soft off|switched off/.test(ev)?'#8b98b8':/charg/.test(ev)?'#2fbf71':null;
+ x.lineWidth=2.5;x.lineCap='round';
+ for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if(a.h-b.h>1.5)continue;
+  x.strokeStyle=colOf(b.ev)||colOf(a.ev)||'#c9d2e6';x.beginPath();x.moveTo(X(a.h),Y(a.mv));x.lineTo(X(b.h),Y(b.mv));x.stroke();}
+ for(const p of pts)if(!colOf(p.ev)){x.fillStyle='#eef2fb';x.beginPath();x.arc(X(p.h),Y(p.mv),2.5,0,7);x.fill();}   // events
+ if(hover&&hover.id=='cbh'){const hx=span*(1-(hover.x-pad.l)/pw);let best=null;for(const p of pts)if(!best||Math.abs(p.h-hx)<Math.abs(best.h-hx))best=p;
+  if(best){const xx=X(best.h),yy=Y(best.mv);x.strokeStyle='#8b98b8';x.lineWidth=1;x.beginPath();x.moveTo(xx,pad.t);x.lineTo(xx,pad.t+ph);x.stroke();
+   const lab=(best.mv/1000).toFixed(2)+' V · '+best.ev+' · '+(best.h<0.05?'now':(best.prevBoot?'≈ ':'')+fmtH(best.h)+' ago');
+   x.font='11px system-ui,sans-serif';const tw=x.measureText(lab).width+12,bx=Math.min(Math.max(xx-tw/2,pad.l),W-pad.r-tw);
+   x.fillStyle='#182340';x.fillRect(bx,pad.t,tw,18);x.fillStyle='#eef2fb';x.textAlign='left';x.fillText(lab,bx+6,pad.t+13);}}
+ $('cbhv').textContent=bootEnd.length?'dashed: a restart':'';}
+let tickN=0;
 function chartsTick(){
  if(otaRun||document.hidden)return;
  const now=performance.now();while(HIST.length&&now-HIST[0].t>SPAN)HIST.shift();
- chartDraw('cg','g','g',2);chartDraw('cs','s','°/s',200);
+ chartDraw('cg','g','g',2);chartDraw('cl','lin','g',1,{col:'#2fbf71',empty:'Needs ball firmware v39'});chartDraw('cs','s','°/s',200);bandDraw();
+ if(tickN++%10==0){while(RSH.length&&now-RSH[0].t>120000)RSH.shift();
+  chartDraw('cr','f','dBm',0,{src:RSH,span:120000,lo:-100,hi:-30,col:'#9cc2ff',empty:connected()?'Needs ball firmware v35':'Not connected'});battHistDraw();}
 }
 setInterval(chartsTick,100);
-for(const [id] of [['cg'],['cs']]){const c=$(id);
+for(const [id] of [['cg'],['cs'],['cl'],['cr'],['cbh']]){const c=$(id);
  c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();hover={id,x:e.clientX-r.left};});
  c.addEventListener('pointerleave',()=>{hover=null;});}
 let lastMotionAt=0,motT=[];
@@ -890,7 +965,9 @@ function onMotion(ev){
   XS={ca:[c&3,(c>>2)&3,(c>>4)&3,(c>>6)&3],ms:v.getUint8(22),girv:!!(v.getUint8(23)&1),dcd:!!(v.getUint8(23)&2),
    hd:hd==0xFFFF?null:hd/10,yo:yo==-32768?null:yo/10,lin:u16(28)/100,err:er==0xFFFF?null:er/10,t:performance.now()};
   msTrack(XS.ms);if(XS.t-extAt>250){extAt=XS.t;extShow();}}
- HIST.push({t:lastMotionAt,g:mo.g,s:mo.s});$('cgv').textContent=mo.g.toFixed(2);$('csv').textContent=mo.s.toFixed(0);
+ const v2=v.byteLength>=32&&v.getUint8(20)>=2;
+ HIST.push({t:lastMotionAt,g:mo.g,s:mo.s,lin:v2?XS.lin:null,ms:v2?XS.ms:null});
+ if(v2){$('clv').textContent=XS.lin.toFixed(2);$('cmsv').textContent=MSW[XS.ms]||'–';}$('cgv').textContent=mo.g.toFixed(2);$('csv').textContent=mo.s.toFixed(0);
  if(mo.hz>0&&prevHz==0)needAuto=true;                    // IMU (re)started: its heading starts afresh
  prevHz=mo.hz;
  if(needAuto&&mo.hz>0&&Math.abs(Math.hypot(...q)-1)<0.05){needAuto=false;autoZero();}   // ends top to bottom straight away
