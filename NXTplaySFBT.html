@@ -60,11 +60,33 @@ footer{margin-top:14px;color:var(--mute);font-size:12px;text-align:center}
 #ov{display:none;position:fixed;inset:0;background:rgba(6,10,20,.94);z-index:9;align-items:center;justify-content:center;padding:24px}
 #ov div{max-width:420px;text-align:center;font-size:17px;line-height:1.5}
 #ov button{margin-top:16px}
+#side{display:grid;gap:12px}
+#tabs{display:none}
+/* desktop: the ball large on the left, the cards in two columns beside it */
+body.desktop .wrap{max-width:1320px;padding:16px 24px 32px}
+body.desktop .grid{grid-template-columns:minmax(420px,1.1fr) 2fr;align-items:start;gap:14px}
+body.desktop #orient{position:sticky;top:12px}
+body.desktop #side{display:block;column-count:2;column-gap:14px}
+body.desktop #side>section{break-inside:avoid;margin-bottom:14px}
+body.desktop .stage{max-height:600px}
+/* mobile: one column, the ball first, the rest behind tabs at the bottom where a thumb reaches */
+body.mobile .grid{grid-template-columns:1fr!important}
+body.mobile .wrap{padding:8px 12px calc(84px + env(safe-area-inset-bottom))}
+body.mobile header{margin:2px 0 8px}body.mobile .logo{height:34px}
+body.mobile .stage{max-height:none;width:min(100%,42vh)}
+body.mobile .stat b{font-size:19px}body.mobile #zhint{font-size:12px}
+body.mobile #side>section{display:none}
+body.mobile[data-tab=live] #side>[data-tab=live],body.mobile[data-tab=power] #side>[data-tab=power],body.mobile[data-tab=device] #side>[data-tab=device]{display:block}
+body.mobile #tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;position:fixed;left:0;right:0;bottom:0;z-index:5;
+ padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:rgba(10,15,28,.96);border-top:1px solid var(--line);backdrop-filter:blur(8px)}
+#tabs button{padding:10px 6px;font-weight:700;font-size:14px;background:transparent;color:var(--mute);border-radius:10px}
+#tabs button.on{background:var(--card2);color:var(--ink)}
+body.mobile footer{margin-top:10px}
 </style></head><body><div class="wrap">
 <header><img class="logo" alt="NXTplay" src="data:image/png;base64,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"><div class="title">SmartFooty<small id="dn"></small></div>
 <button class="pill" onclick="connect()"><span class="dot" id="ldot"></span><span id="link">Connect</span></button></header>
 <div class="grid">
-<section class="card"><h2>Orientation <span id="hz"></span></h2>
+<section class="card" id="orient"><h2>Orientation <span id="hz"></span></h2>
 <div class="stage"><div class="shadow"></div><canvas id="cv" width="260" height="260"></canvas></div>
 <div class="tools"><button class="p" onclick="zero()">Zero orientation</button>
 <label class="sub">Long axis <select id="ax" onchange="setAxis(this.value)"><option>X</option><option>Y</option><option>Z</option></select></label></div>
@@ -74,23 +96,23 @@ footer{margin-top:14px;color:var(--mute);font-size:12px;text-align:center}
 <div class="stat"><small>Pitch</small><b id="pit">–</b><i>°</i></div>
 <div class="stat"><small>Roll</small><b id="rol">–</b><i>°</i></div></div>
 <div class="diag" id="imud" style="display:none"></div></section>
-<div style="display:grid;gap:12px">
-<section class="card"><h2>Motion <button class="s" onclick="pkMax=0;spMax=0">Reset peaks</button></h2>
+<div id="side">
+<section class="card" data-tab="live"><h2>Motion <button class="s" onclick="pkMax=0;spMax=0">Reset peaks</button></h2>
 <div class="stats">
 <div class="stat"><small>Accel</small><b id="g">–</b><i>g</i></div>
 <div class="stat"><small>Peak</small><b id="pk">–</b><i>g</i></div>
 <div class="stat"><small>Spin</small><b id="sp">–</b><i>°/s</i></div></div>
 <div class="sub" style="margin-top:8px">Peak spin <b id="spm">–</b> °/s</div></section>
-<section class="card"><h2>Battery</h2>
+<section class="card" data-tab="live"><h2>Battery</h2>
 <div class="bat"><div class="cell"><div class="fill" id="bfill"></div></div>
 <div><div class="big" id="bpct">–</div><div class="sub" id="bv">–</div></div></div>
 <div class="chips"><span class="chip" id="src">–</span><span class="chip" id="chg">–</span></div></section>
-<section class="card"><h2>Distance <span id="rsv" style="text-transform:none"></span></h2>
+<section class="card" data-tab="live"><h2>Distance <span id="rsv" style="text-transform:none"></span></h2>
 <div class="bat"><div class="bars" id="bars"><i></i><i></i><i></i><i></i><i></i></div>
 <div><div class="big" id="dist">–</div><div class="sub" id="dsub">Connect to see the signal</div></div></div>
 <div class="row"><span class="sub">Surroundings</span><select id="env" onchange="setEnv(this.value)"><option value="2">Open field</option><option value="2.7">Indoors</option></select></div>
 <div class="row"><span class="sub" id="calt">Hold the phone 1 m from the ball, then</span><button class="lbtn" style="white-space:nowrap" onclick="calib()">Calibrate at 1 m</button></div></section>
-<section class="card"><h2>Power</h2>
+<section class="card" data-tab="power"><h2>Power</h2>
 <div class="mode"><span class="dot" id="pdot"></span><span id="pm">–</span></div>
 <div class="sub" id="psub" style="margin-top:4px">–</div>
 <div class="btns"><button class="p" id="slp" onclick="sleepWake()">Sleep</button>
@@ -101,20 +123,34 @@ footer{margin-top:14px;color:var(--mute);font-size:12px;text-align:center}
 <option value="300">5 min</option><option value="900">15 min</option></select></div>
 <div class="diag" id="diag">Last sleep: –</div>
 <div class="row"><span class="sub">What it did while nobody was watching</span><button class="lbtn" onclick="showLog()">Power log</button></div></section>
-<section class="card"><h2>Firmware <span id="fwv"></span></h2>
+<section class="card" data-tab="device"><h2>Firmware <span id="fwv"></span></h2>
 <div class="sub" id="hp">–</div>
 <div class="row"><span class="sub">Install a <b>.ino.bin</b> over Bluetooth (about 1–8 min)</span><button class="lbtn" onclick="$('fwfile').click()">Update firmware</button></div>
 <input type="file" id="fwfile" accept=".bin" style="display:none" onchange="otaStart(this.files[0]);this.value=''">
 <div id="otab" style="display:none;margin-top:10px"><div style="height:10px;background:var(--card2);border-radius:6px;overflow:hidden"><div id="otaf" style="height:100%;width:0;background:var(--green)"></div></div><div class="sub" id="otat" style="margin-top:6px"></div></div></section>
 </div></div>
-<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11c</div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
+<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11k</div><div style="margin-top:6px"><a href="#" id="vswitch" style="color:#9cc2ff" onclick="setView(VIEW=='mobile'?'desktop':'mobile');return false">Switch view</a></div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
+<nav id="tabs"><button data-t="live" onclick="setTab('live')">Live</button><button data-t="power" onclick="setTab('power')">Power</button><button data-t="device" onclick="setTab('device')">Device</button></nav>
 <div id="ov"><div><div id="ovt"></div><button class="s" onclick="ovHide()">Dismiss</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
+// ---- desktop or mobile view (2026-12-11k): picked from the device - a phone or tablet (touch, small screen, or
+// Bluefy) gets the mobile view - and can be switched by hand in the footer; the choice is remembered.
+const detectView=()=>/iPhone|iPod|Android|Mobile|Bluefy|webble/i.test(navigator.userAgent)||
+ (matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<900)?'mobile':'desktop';
+let VIEW=detectView(),TAB='live';
+try{const v=localStorage.getItem('view');if(v=='mobile'||v=='desktop')VIEW=v;const t=localStorage.getItem('tab');if(t)TAB=t;}catch(e){}
+function setTab(t){TAB=t;document.body.dataset.tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.className=b.dataset.t==t?'on':'');
+ try{localStorage.setItem('tab',t)}catch(e){}window.scrollTo(0,0);}
+function setView(v){VIEW=v;document.body.classList.remove('mobile','desktop');document.body.classList.add(v);
+ $('vswitch').textContent=v=='mobile'?'Switch to desktop view':'Switch to mobile view';
+ try{if(v==detectView())localStorage.removeItem('view');else localStorage.setItem('view',v);}catch(e){}}
+setView(VIEW);setTab(TAB);
+$('cv').width=$('cv').height=VIEW=='desktop'?380:260;   // sharper ball on a big screen
 let DN='',q=[1,0,0,0],ref=[1,0,0,0],pkMax=0,spMax=0,AX=0,idleSet=false;
-try{AX='XYZ'.indexOf(localStorage.getItem('ax')||'X');if(AX<0)AX=0;}catch(e){}
+AX=1;try{const v=localStorage.getItem('ax2');if(v&&'XYZ'.indexOf(v)>=0)AX='XYZ'.indexOf(v);}catch(e){}   // default Y: the ball's long axis on this board
 $('ax').value='XYZ'[AX];
-function setAxis(v){AX='XYZ'.indexOf(v);try{localStorage.setItem('ax',v)}catch(e){}applyZero(false);}
+function setAxis(v){AX='XYZ'.indexOf(v);try{localStorage.setItem('ax2',v)}catch(e){}applyZero(false);}
 const mul=(a,b)=>[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],
  a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];
 const conj=a=>[a[0],-a[1],-a[2],-a[3]];
@@ -172,55 +208,65 @@ function hash(x,y,z){const s=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return 
 // two panels either side of the laces; the nxt play logo and an X on both of them. The other two panels are plain.
 // Surface coordinates: t = along the long axis (-1 tip ... +1 tip), a = angle round it from the lace seam (radians),
 // rp = the ball's radius there, so a*rp is the distance across the surface.
-const RED=[208,30,28],INK=[26,22,24],WHITE=[242,236,222],VALVE=[230,110,40];
+const RED=[208,30,28],INK=[26,22,24],WHITE=[238,228,206],VALVE=[230,110,40];
 let LOGO=null;
 (function(){const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;
  const x=c.getContext('2d');x.drawImage(im,0,0);LOGO={w:c.width,h:c.height,d:x.getImageData(0,0,c.width,c.height).data};lastKey='';}catch(e){}};
  im.src=document.querySelector('header .logo').src;})();
 // Partner mark: paste the official artwork here as a data: URL (a PNG with a transparent background), e.g.
 // const PARTNER_SRC='data:image/png;base64,....'. It's printed in black near the end opposite the nxt play logo on
-// both logo panels, its long side along the ball. Left empty, that spot stays plain.
+// both logo panels, its long side along the ball, upright when that end points away from you. Left empty, it stays plain.
 const PARTNER_SRC='';
 let PARTNER=null;
 if(PARTNER_SRC){const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;
  const x=c.getContext('2d');x.drawImage(im,0,0);PARTNER={w:c.width,h:c.height,d:x.getImageData(0,0,c.width,c.height).data};lastKey='';}catch(e){}};im.src=PARTNER_SRC;}
-const LACES=[-0.325,-0.195,-0.065,0.065,0.195,0.325],LACE_H=0.031,LACE_W=0.15;
+// Laces: six long, narrow laces across the seam, a wider gap in the middle for the valve (photos of the ball).
+const LACES=[-0.28,-0.175,-0.075,0.075,0.175,0.28],LACE_H=0.03,LACE_W=0.135;   // measured off a top-down photo
+// "INFLATE TO 69 KPA / MADE IN INDIA", printed inside the outline on each side of the laces
+let PRINT=null;
+(function(){try{const c=document.createElement('canvas');c.width=240;c.height=64;const x=c.getContext('2d');x.fillStyle='#000';
+ x.textAlign='center';x.font='bold 24px Arial,Helvetica,sans-serif';x.fillText('INFLATE TO 69 KPA',120,26);x.fillText('MADE IN INDIA',120,56);
+ PRINT={w:240,h:64,d:x.getImageData(0,0,240,64).data};}catch(e){}})();
+const tex=(T,u,v)=>{if(!T||u<0||u>=1||v<0||v>=1)return false;return T.d[(Math.floor(v*T.h)*T.w+Math.floor(u*T.w))*4+3]>110;};
 function paint(pu,pv,pl,PHIL){
  const t=pl/LA,rp=Math.hypot(pu,pv)+1e-6;
  let a=Math.atan2(pv,pu)-PHIL;a=Math.atan2(Math.sin(a),Math.cos(a));     // 0 on the lace seam
- const Q=Math.PI/2,aa=Math.abs(a),d=a*rp;                                 // d: across the surface from the lace seam
- // laces: six flat bands across the seam, slightly domed so they look raised
- if(Math.abs(d)<LACE_W+0.01&&Math.abs(t)<0.37){
+ const Q=Math.PI/2,aa=Math.abs(a),d=a*rp,ad=Math.abs(d);                  // d: across the surface from the lace seam
+ // laces: rounded, slightly domed so they look raised
+ if(ad<LACE_W+0.01&&Math.abs(t)<0.32){
   for(const c of LACES){const u=(t-c)/LACE_H,v=d/LACE_W;
-   if(Math.abs(u)<1&&Math.abs(v)<1){const e=Math.max(Math.abs(u),Math.pow(Math.abs(v),4)),f=1-0.28*e*e-0.12*(u>0?u:0);return WHITE.map(x=>x*f);}}
-  if(Math.abs(t)<0.03&&Math.abs(d)<0.03){const rr=Math.hypot(t,d);if(rr<0.028)return rr>0.011?VALVE:[110,40,20];}   // valve
+   if(u*u+Math.pow(Math.abs(v),6)<1){const f=1-0.32*u*u-0.1*Math.pow(Math.abs(v),4);return WHITE.map(x=>x*f);}}
+  const rr=Math.hypot(t,d);if(rr<0.028)return rr>0.011?VALVE:[110,40,20];                                // valve
  }
  // seams between the four panels (and the lace slit)
  const sd=Math.min(aa,Math.abs(aa-Q),Math.PI-aa)*rp;
  if(sd<0.012){const f=0.5+0.4*(sd/0.012);return RED.map(x=>x*f);}
- // dashed outline round the laces: a long shield shape, pointed at the middle, rounded at the ends
- if(Math.abs(t)<0.47){
-  const w=0.19+0.08*(1-Math.min(1,Math.abs(t)/0.40)),side=Math.abs(Math.abs(d)-w);
-  if(Math.abs(t)<=0.40&&side<0.008&&((t*34)%1+1)%1<0.6)return INK;
-  if(Math.abs(t)>0.40&&Math.abs(d)<w&&Math.abs(Math.hypot((Math.abs(t)-0.40)/0.07,Math.abs(d)/w)-1)<0.08&&((Math.atan2(Math.abs(t)-0.40,d)*8)%1+1)%1<0.6)return INK;
- }
+ const sgnT=a>=0?t:-t;                                                     // the panel on the other side is turned 180 deg
+ // dashed outline round the laces: pointed in the middle (furthest from the seam), blunt rounded ends
+ {const at=Math.abs(t);let w=-1,s=0;
+  // onion-dome shape as printed: a sharp point at the middle, concave either side, near-straight, then a round end
+  const WE=0.19,TS=0.22,TC=0.17,PA=0.12,PD=0.07,wf=x=>WE+PA*Math.exp(-x/PD);
+  if(at<=TS){w=wf(at);s=at+PA*(1-Math.exp(-at/PD));}
+  else if(at<TS+TC){const k=(at-TS)/TC;w=WE*Math.sqrt(Math.max(0,1-k*k));s=0.34+Math.asin(Math.min(1,k))*0.2-(1-ad/WE)*0.12;}
+  if(w>0){
+   const slope=at<=TS?PA/PD*Math.exp(-at/PD):0;
+   const edge=at<=TS?Math.abs(ad-w)/Math.sqrt(1+slope*slope):Math.abs(Math.hypot((at-TS)/TC,ad/WE)-1)*TC;
+   if(edge<0.0065&&((s/0.042)%1+1)%1<0.6)return INK;
+   // the small print on each side, letters standing on the seam side
+   if(ad>0.165&&ad<0.245&&at<0.15&&tex(PRINT,(sgnT+0.15)/0.30,(ad-0.165)/0.08))return INK;
+  }}
  if(aa<Q){                                                                 // the two panels either side of the laces
-  const wn=aa/Q,ta=Math.abs(t);
-  // fins near both ends: a curved triangle, its long edge on the outer seam, its point near the lace seam
-  if(ta<0.92&&wn>0.18&&wn<0.95&&ta>0.92-0.40*Math.pow((wn-0.18)/0.77,1.8))return INK;
-  {                                                                        // logo and X on both panels, the second one
-   const t=a>0?pl/LA:-pl/LA;                                               // turned 180 deg round the laces, as on the ball
-   if(LOGO&&t>0.18&&t<0.62&&wn>0.24&&wn<0.92){                            // nxt play
-    const ix=Math.floor((0.62-t)/0.44*LOGO.w),iy=Math.floor((0.92-wn)/0.68*LOGO.h);   // reads along the ball, as printed
-    if(LOGO.d[(iy*LOGO.w+ix)*4+3]>110)return INK;
-   }
-   if(PARTNER&&t>-0.66&&t<-0.22&&wn>0.28&&wn<0.86){                       // partner mark
-    const ix=Math.floor((0.66+t)/0.44*PARTNER.w),iy=Math.floor((0.86-wn)/0.58*PARTNER.h);
-    if(PARTNER.d[(iy*PARTNER.w+ix)*4+3]>110)return INK;
-   }
-   const du=t+0.08,dv=(aa-0.55*Q)*rp;                                            // X in the middle of the panel
-   if(Math.abs(du)<0.075&&Math.abs(dv)<0.075&&(Math.abs(du-dv)<0.024||Math.abs(du+dv)<0.024))return INK;
-  }
+  const wn=aa/Q,ta=Math.abs(t),dc=(wn-0.5)*Q*rp;                          // dc: across from the panel's centre line
+  // fins near both ends: a triangle across the whole panel, top edge sagging towards the point near the tip
+  // (measured off the photos: the fin starts about 3/4 of the way to the tip and its point nearly reaches the tip)
+  const HW0=0.37;
+  if(ta<0.985&&Math.abs(dc)<HW0*(0.985-ta)/0.285&&ta>0.70+0.10*(1-Math.min(1,(dc/HW0)*(dc/HW0))))return INK;
+  const tt=sgnT;
+  // nxt play near one end, as on the ball: reading towards that end, "nxt" on the lace side (towards the middle)
+  if(tex(LOGO,(tt-0.24)/0.48,(wn-0.32)/0.50))return INK;
+  if(PARTNER&&tex(PARTNER,(-tt-0.35)/0.43,(wn-0.50)/0.22))return INK;    // partner mark near the other end
+  const du=t,dv=(wn-0.62)*Q*rp;                                            // X level with the valve, the two directly across
+  if(Math.abs(du)<0.08&&Math.abs(dv)<0.08&&(Math.abs(du-dv)<0.026||Math.abs(du+dv)<0.026))return INK;
  }
  return RED.slice();
 }
@@ -352,9 +398,12 @@ function gatt(f,ms){
  const run=()=>{let t;return Promise.race([Promise.resolve().then(f),new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error('Bluetooth did not answer')),ms||6000);})]).finally(()=>clearTimeout(t));};
  const p=chain.then(run,run);chain=p.catch(()=>{});return p;}
 function connected(){return !!(dev&&dev.gatt.connected);}
+let connBusy=false,userDisc=false,autoRun=false;
 async function connect(all){
+ if(connBusy)return;                                       // one connection attempt at a time (auto-reconnect, update, a tap)
  if(!navigator.bluetooth){ov('This browser has no Web Bluetooth. Use Chrome on a computer or Android, or the Bluefy browser on iPhone.');return;}
- if(connected()){if(confirm('Disconnect from '+(DN||'the ball')+'?'))dev.gatt.disconnect();return;}
+ if(connected()){if(confirm('Disconnect from '+(DN||'the ball')+'?')){userDisc=true;dev.gatt.disconnect();}return;}
+ connBusy=true;
  try{
   if(!dev){
    dev=await navigator.bluetooth.requestDevice(all===true?{acceptAllDevices:true,optionalServices:[SVC]}
@@ -362,7 +411,11 @@ async function connect(all){
    dev.addEventListener('gattserverdisconnected',onGone);
   }
   link(false,'Connecting…');
-  const s=await (await dev.gatt.connect()).getPrimaryService(SVC);
+  // a connection attempt that never answers would block reconnecting for good: give up after 15 s and try again
+  const limit=(p,ms,what)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(what)),ms))]);
+  let s;
+  try{s=await limit((async()=>(await dev.gatt.connect()).getPrimaryService(SVC))(),15000,'the ball did not answer');}
+  catch(e){try{if(dev.gatt.connected)dev.gatt.disconnect();}catch(_){}throw e;}
   chM=await s.getCharacteristic(MOT);chS=await s.getCharacteristic(STA);chC=await s.getCharacteristic(CMD);chL=await s.getCharacteristic(LOGC);chO=await s.getCharacteristic(OTAC);
   try{chOS=await s.getCharacteristic(OTAST);}catch(e){chOS=null;}   // v38+: update state that chunk writes can't overwrite
   if(chM.removeEventListener)chM.removeEventListener('characteristicvaluechanged',onMotion);chM.addEventListener('characteristicvaluechanged',onMotion);
@@ -375,6 +428,7 @@ async function connect(all){
   if(e.name!='NotFoundError'&&all===true)dev=null;
   idle();
  }
+ connBusy=false;
 }
 let lastMotionAt=0;
 function onMotion(ev){
@@ -410,7 +464,26 @@ function idle(){
  $('psub').append(expectGone=='Switched off'?'Plug in USB or put it on the charger to switch it on, then tap Reconnect. ':expectGone?'Tap Reconnect. ':'Tap Connect at the top and pick your ball ('+(DN||'NXTplay_SF_…')+'). ');
  if(!dev){const a=document.createElement('a');a.href='#';a.textContent='Not in the list? Show all Bluetooth devices';a.style.color='#9cc2ff';a.onclick=e=>{e.preventDefault();connect(true);};$('psub').append(a);}
 }
-function onGone(){chM=chS=chC=chL=chO=chOS=null;chain=Promise.resolve();rsF=null;calEnd=0;rssiShow();idle();}
+function onGone(){chM=chS=chC=chL=chO=chOS=null;chain=Promise.resolve();rsF=null;calEnd=0;rssiShow();idle();
+ if(userDisc){userDisc=false;return;}
+ if(!otaRun)autoReconnect();                               // a firmware update reconnects by itself
+}
+// 2026-12-11j: reconnect by itself whenever the link drops (not when you tap Disconnect): straight away, then every
+// few seconds, for as long as the page is open and in front. A tap on the pill still reconnects at once.
+async function autoReconnect(){
+ if(autoRun||!dev)return;autoRun=true;
+ try{
+  for(let n=1;dev&&!connected()&&!userDisc;n++){
+   if(document.hidden){await sleep(1000);n--;continue;}    // paused while the page is in the background
+   link(false,'Reconnecting… ('+n+')');
+   quiet=true;try{await connect();}catch(e){}quiet=false;
+   if(connected())break;
+   link(false,'Reconnecting… ('+n+')');
+   await sleep(n<4?1500:n<10?3000:6000);
+  }
+ }finally{autoRun=false;quiet=false;}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dev&&!connected()&&!otaRun)autoReconnect();});
 async function cmd(c){if(!connected())return;try{await gatt(()=>chC.writeValue(new TextEncoder().encode(c)));}catch(e){}}
 async function pwr(a){
  if(a=='off'&&!confirm('Switch off now? Bluetooth stays on (slowly), so you can switch it on from here; a charger or USB also switches it on.'))return;
