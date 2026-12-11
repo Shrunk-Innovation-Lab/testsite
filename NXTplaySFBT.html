@@ -156,7 +156,7 @@ body.mobile footer{margin-top:10px}
 <input type="file" id="fwfile" accept=".bin" style="display:none" onchange="otaStart(this.files[0]);this.value=''">
 <div id="otab" style="display:none;margin-top:10px"><div style="height:10px;background:var(--card2);border-radius:6px;overflow:hidden"><div id="otaf" style="height:100%;width:0;background:var(--green)"></div></div><div class="sub" id="otat" style="margin-top:6px"></div><a href="#" id="otad" style="display:none;color:#9cc2ff;font-size:13px" onclick="otaDetails();return false">Show details</a> <a href="#" id="otax" style="display:none;color:#ffb3b5;font-size:13px;margin-left:12px" onclick="otaCancel=true;return false">Cancel update</a></div></section>
 </div></div>
-<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11q</div><div style="margin-top:6px"><a href="#" id="vswitch" style="color:#9cc2ff" onclick="setView(VIEW=='mobile'?'desktop':'mobile');return false">Switch view</a></div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
+<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11r</div><div style="margin-top:6px"><a href="#" id="vswitch" style="color:#9cc2ff" onclick="setView(VIEW=='mobile'?'desktop':'mobile');return false">Switch view</a></div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
 <nav id="tabs"><button data-t="live" onclick="setTab('live')">Live</button><button data-t="power" onclick="setTab('power')">Power</button><button data-t="device" onclick="setTab('device')">Device</button></nav>
 <div id="ov"><div><div id="ovt"></div><button class="s" onclick="ovHide()">Dismiss</button></div></div>
 <script>
@@ -597,10 +597,10 @@ async function showLog(){
 // ---- firmware update over Bluetooth (v27+)
 // 2026-12-11m: every update keeps a short log of what happened (packet sizes, restarts, drops, the ball's answers),
 // shown with "Show details" so a failed update can be diagnosed from a screenshot
-let OTALOG=[],otaT0=0,lastSend=0,otaCancel=false;
+let OTALOG=[],otaT0=0,lastSend=0,otaCancel=false,lastUi='';
 function otaLog(m){OTALOG.push(((performance.now()-otaT0)/1000).toFixed(1).padStart(6)+' s  '+m);if(OTALOG.length>200)OTALOG.splice(1,1);}
 function otaUi(p,txt){$('otab').style.display='block';$('otaf').style.width=(p*100).toFixed(1)+'%';$('otat').textContent=txt;
- if(!/^Sending/.test(txt))otaLog(txt);else if(performance.now()-lastSend>10000){lastSend=performance.now();otaLog(txt);}}
+ if(!/^Sending/.test(txt)){if(txt!=lastUi)otaLog(txt);lastUi=txt;}else if(performance.now()-lastSend>10000){lastSend=performance.now();otaLog(txt);}}
 function otaDetails(){$('ovt').innerHTML='';const pre=document.createElement('pre');pre.textContent=OTALOG.join('\n')||'(no update yet)';
  pre.style.cssText='text-align:left;font-size:11px;max-height:65vh;overflow:auto;white-space:pre-wrap;background:#0d1424;padding:10px;border-radius:10px';
  $('ovt').appendChild(pre);$('ov').style.display='flex';}
@@ -609,7 +609,8 @@ function otaDetails(){$('ovt').innerHTML='';const pre=document.createElement('pr
 async function otaState(){if(!chO||!connected())throw new Error('Bluetooth disconnected');
  if(chOS){const v=await gatt(()=>chOS.readValue());if(v.byteLength<8)return null;return {rx:v.getUint32(0,true),st:v.getUint8(4),err:v.getUint8(5)};}
  const v=await gatt(()=>chO.readValue());if(v.byteLength!=8)return null;return {rx:v.getUint32(0,true),st:v.getUint8(4),err:v.getUint8(5)};}
-const errTxt=e=>e==97?'no data reached it for 30 s, or the link dropped (error 97)':e==98?'the file did not arrive completely (error 98)':e==99?'the file is too small (error 99)':'error '+e;
+const UPDERR=['','flash write failed','flash erase failed','flash read failed','not enough space','wrong size','stream error','checksum mismatch','not a firmware file','could not activate it','no update partition','bad argument','aborted'];
+const errTxt=e=>e>=1&&e<=12?'could not store the new firmware: '+UPDERR[e]+' (error '+e+')':e==97?'stopped receiving: no usable data for 30 s, or the link dropped (error 97)':e==98?'the file did not arrive completely (error 98)':e==99?'the file is too small (error 99)':'error '+e;
 async function otaStart(f){
  if(!f)return;
  if(!connected()||!chO){ov('Connect to the ball first. Bluetooth updates need firmware v27 or later on the ball; older balls need one USB upload.');return;}
@@ -646,9 +647,15 @@ async function otaStart(f){
   // proved nothing. Now the viewer first watches for 2.5 s: if motion keeps coming the check is switched off for
   // this update (a lost chunk then shows as "incomplete" at the end); if motion stops, only a sustained restart of
   // the stream (20+ packets in 1 s) counts as the ball giving up. Fewer, faster rungs; speed shown per attempt.
-  const MODES=[{nr:true,b:100,r:3},{nr:true,b:100,r:1.5},{nr:false,b:100},{nr:true,b:20,r:0.8},{nr:false,b:20}];
+  // 03o: the real ball (v34, Chrome on a Mac) stopped motion while receiving, then gave up 30 s after the start:
+  // it had stopped accepting chunks in the first second. The link only carried 20-byte packets, so each 100-byte
+  // chunk was cut short, the ball took that first piece and ignored every chunk after it (wrong position), and
+  // abandoned the update 30 s after the last chunk it accepted. Older balls are now TESTED first: ~10 KB is sent
+  // with a setting, then "ota:end" makes the ball publish how many bytes it really took (it can't be read mid-
+  // transfer). The first setting where the ball took everything is used for the whole file.
+  const MODES=[{nr:true,b:100,r:3},{nr:true,b:20,r:4},{nr:true,b:20,r:2.5},{nr:true,b:20,r:1.5},{nr:true,b:20,r:0.8},{nr:false,b:20}];
   const SIZES=[240,180,128,100,64,20];
-  let si=0,mi=0,good=false,off=0,n=0,drops=0,restarts=0;
+  let si=0,mi=0,good=false,off=0,n=0,drops=0,restarts=0,stopAt=img.length,testing=false;
   // 03m: pace unacknowledged writes. Chrome on the Mac accepts them as fast as the page can send (768 KB/s was seen)
   // and quietly drops what the radio can't carry, so the ball got an incomplete file. Start at a rate a weak link can
   // manage and slow down whenever the ball's position shows whole chunks went missing.
@@ -673,9 +680,10 @@ async function otaStart(f){
    }
    return false;};
   const progress=()=>{const sec=Math.max(0.5,(performance.now()-aT0)/1000),kbs=off/1024/sec;
+   if(testing){otaUi(0,'Testing the link: '+curSize()+' B packets at '+rate.toFixed(1)+' KB/s…');return;}
    otaUi(off/img.length,'Sending '+(off/1024).toFixed(0)+' / '+(img.length/1024).toFixed(0)+' KB · '+kbs.toFixed(1)+' KB/s · about '+Math.max(0,Math.round((img.length-off)/1024/Math.max(kbs,0.01)))+' s left · '+curSize()+' B'+(curNr()?' at ≤'+rate.toFixed(1)+' KB/s':'')+(reliable?'':curNr()?' safe mode':' safe mode, acknowledged')+(drops?' · reconnected '+drops+'×':'')+(tries>1?' · try '+tries:''));};
   const send=async()=>{
-   while(off<img.length){
+   while(off<Math.min(stopAt,img.length)){
     if(otaCancel)throw new Error('cancelled');
     try{
      const size=curSize(),nr=curNr(),len=Math.min(size-4,img.length-off),pkt=new Uint8Array(4+len);
@@ -704,6 +712,7 @@ async function otaStart(f){
        sentOffs.clear();
       }
       progress();
+     }else if(!reliable&&testing){if(n%20==0)progress();
      }else if(!reliable){
       const now=performance.now();
       if(motCheck=='probe'&&now>beganAt+2500){
@@ -712,7 +721,8 @@ async function otaStart(f){
        otaLog(m>=10?'Motion keeps coming during the update ('+m+' packets) - motion check off, the ball is checked at the end':'Motion paused during the update - motion check on');}
       if(motCheck=='on'&&now>beganAt+3500&&motIn(now-1000,now)>=20){
        const at=off;otaLog('Motion stream restarted ('+motIn(now-1000,now)+' packets in 1 s) - the ball gave up');
-       smaller();await restart('The ball stopped the update at '+(at/1024).toFixed(0)+' KB');continue;}
+       const s=await askBall();if(s&&s.err&&s.err<20)throw new Error('the ball '+errTxt(s.err));
+       smaller();await restart('The ball stopped the update at '+((s?s.rx:at)/1024).toFixed(0)+' KB');continue;}
       if(n%20==0)progress();
      }
     }catch(e){
@@ -726,6 +736,25 @@ async function otaStart(f){
      else{await begin();off=0;n=0;otaUi(0,'Reconnected - starting the transfer again');}
     }
    }};
+  // older balls: end the update so the ball publishes its real count and error (only readable once it stops)
+  const askBall=async()=>{await sleep(500);await cmd('ota:end');let s=null;
+   for(let k=0;k<16;k++){await sleep(250);try{s=await otaState();}catch(e){break;}if(s&&s.st>=2)break;}
+   otaLog('Ball says: '+(s?'took '+s.rx+' B, '+(s.st==3?errTxt(s.err):'state '+s.st):'no answer'));return s;};
+  if(!reliable){
+   testing=true;
+   for(;;){
+    stopAt=10240;await send();const sent=off,s=await askBall();
+    const okSet=s&&s.rx==sent;
+    otaLog('Test '+curSize()+' B '+(curNr()?'at '+rate.toFixed(1)+' KB/s':'acknowledged')+': ball took '+(s?s.rx:'?')+' of '+sent+' B - '+
+     (okSet?'works':s&&s.rx<=curSize()?'packets cut short on this link':'chunks went missing'));
+    if(okSet)break;
+    if(s&&s.err&&s.err<20)throw new Error('the ball '+errTxt(s.err));
+    if(lastStep())throw new Error('the ball did not take the test data with any packet size or speed - move the device next to the ball and try again');
+    smaller();await begin();off=0;n=0;nextAt=0;
+   }
+   testing=false;stopAt=img.length;await begin();off=0;n=0;nextAt=0;
+   otaUi(0,'Link tested: sending with '+curSize()+' B packets'+(curNr()?' at '+rate.toFixed(1)+' KB/s':', acknowledged'));
+  }
   for(let att=0;;att++){
    await send();
    for(let k=0;k<20;k++){const s=await otaState();if(s&&s.rx>=img.length)break;if(s&&s.st==3)break;await sleep(250);}
