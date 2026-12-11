@@ -70,6 +70,13 @@ footer{margin-top:14px;color:var(--mute);font-size:12px;text-align:center}
 #ov button{margin-top:16px}
 #side{display:grid;gap:12px}
 #tabs{display:none}
+.mst{display:flex;align-items:center;gap:14px}.mst .big{font-size:30px}
+.msdot{width:22px;height:22px;flex:0 0 22px;border-radius:50%;background:var(--mute);transition:background .3s}
+.msdot.air{animation:mspulse .6s ease-in-out infinite alternate}@keyframes mspulse{to{transform:scale(1.35);opacity:.6}}
+.cmpw{width:min(100%,230px);margin:4px auto 0}#cmp{display:block;width:100%;height:auto}
+#cmpn{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.read{text-align:center;margin-top:6px}.read b{font-size:24px;font-variant-numeric:tabular-nums}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .calr{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:10px;margin-top:8px;font-size:14px}
 .calb{display:flex;gap:4px}.calb i{flex:1;height:8px;border-radius:4px;background:var(--card2)}
 .calr b{font-size:12px;color:var(--mute);font-weight:600;min-width:74px;text-align:right}
@@ -86,6 +93,7 @@ footer{margin-top:14px;color:var(--mute);font-size:12px;text-align:center}
 .fmid{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;position:relative}
 #farrow{width:min(70vw,300px);height:min(70vw,300px);display:none}
 #farr{transition:transform .5s cubic-bezier(.2,.8,.2,1);transform-origin:0 0}
+#fdot{transition:opacity .4s}
 #fphone{width:34%;display:none;animation:fturn 2.4s ease-in-out infinite}
 @keyframes fturn{0%,100%{transform:rotate(-24deg)}50%{transform:rotate(24deg)}}
 .fcomp{display:none;margin-top:10px;background:#fff;color:#101826;font-weight:700;border-radius:999px;padding:10px 18px}
@@ -158,7 +166,7 @@ body.mobile footer{margin-top:10px}
 <div class="tools"><button class="p" onclick="zero()">Zero orientation</button>
 <label class="sub">Long axis <select id="ax" onchange="setAxis(this.value)"><option>X</option><option>Y</option><option>Z</option></select></label>
 <label class="sub">View <select id="vmode" onchange="setVmode(this.value)"><option value="zero">Zeroed</option><option value="north">North up</option><option value="phone">Line up with phone</option></select></label></div>
-<div class="chips" id="ochips" style="margin-top:8px;display:none"><span class="chip" id="cms">–</span><span class="chip" id="chd">–</span></div>
+
 <div class="sub" id="zhint" style="margin-top:6px">Lay the ball flat, laces up, pointing away from you, then tap Zero orientation.</div>
 <div class="stats" style="margin-top:10px">
 <div class="stat"><small>Yaw</small><b id="yaw">–</b><i>°</i></div>
@@ -172,6 +180,14 @@ body.mobile footer{margin-top:10px}
 <div class="stat"><small>Peak</small><b id="pk">–</b><i>g</i></div>
 <div class="stat"><small>Spin</small><b id="sp">–</b><i>°/s</i></div></div>
 <div class="sub" style="margin-top:8px">Peak spin <b id="spm">–</b> °/s</div></section>
+<section class="card" id="cState" data-tab="live"><h2>Motion state <span id="msfor" style="text-transform:none"></span></h2>
+<div class="mst"><span class="msdot" id="msdot"></span><div><div class="big" id="msw">–</div><div class="sub" id="msd">Needs ball firmware v39</div></div></div>
+<div class="sub" id="msair" style="margin-top:10px"></div></section>
+<section class="card" id="cComp" data-tab="live"><h2>Compass <span id="cmpacc" style="text-transform:none"></span></h2>
+<div class="cmpw"><svg id="cmp" viewBox="-112 -112 224 224" aria-label="Compass"><g id="cmpdial"></g>
+<g id="cmpn" style="display:none"><polygon points="0,-80 -10,0 10,0" fill="#e5484d"/><polygon points="0,80 -10,0 10,0" fill="#c9d2e6"/>
+<circle r="9" fill="#0d1424" stroke="#eef2fb" stroke-width="3"/></g></svg></div>
+<div class="read"><b id="cmph">–</b><div class="sub" id="cmps">Needs ball firmware v39</div></div></section>
 <section class="card" id="cChart" data-tab="live"><h2>Live · last 20 s</h2>
 <div class="chart"><div class="ct"><span>Acceleration</span><span><b id="cgv">–</b> g</span></div><canvas id="cg"></canvas></div>
 <div class="chart"><div class="ct"><span>Spin</span><span><b id="csv">–</b> °/s</span></div><canvas id="cs"></canvas></div></section>
@@ -189,7 +205,7 @@ body.mobile footer{margin-top:10px}
 <section class="card" id="cCal" data-tab="device"><h2>Sensor calibration <span id="calsum" style="text-transform:none"></span></h2>
 <div id="calrows"></div>
 <div class="sub" id="caldcd" style="margin-top:8px">–</div>
-<div class="row"><button class="lbtn" onclick="calSave()">Save calibration now</button><a href="#" style="color:#9cc2ff;font-size:13px" onclick="calHelp();return false">How to calibrate</a></div></section>
+<div class="row"><button class="lbtn" onclick="calSave()">Save calibration now</button><button class="lbtn" onclick="calHelp()">How to calibrate</button></div></section>
 <section class="card" id="cPow" data-tab="power"><h2>Power</h2>
 <div class="mode"><span class="dot" id="pdot"></span><span id="pm">–</span></div>
 <div class="sub" id="psub" style="margin-top:4px">–</div>
@@ -203,25 +219,21 @@ body.mobile footer{margin-top:10px}
 <div class="row"><span class="sub">What it did while nobody was watching</span><button class="lbtn" onclick="showLog()">Power log</button></div></section>
 <section class="card" id="cFw" data-tab="device"><h2>Firmware <span id="fwv"></span></h2>
 <div class="sub" id="hp">–</div>
-<div class="row"><span class="sub">Install a <b>.ino.bin</b> over Bluetooth (about 1–8 min)</span><button class="lbtn" onclick="$('fwfile').click()">Update firmware</button></div>
+<div class="row"><button class="lbtn" onclick="$('fwfile').click()">Update firmware</button></div>
 <input type="file" id="fwfile" accept=".bin" style="display:none" onchange="otaStart(this.files[0]);this.value=''">
-<div id="otab" style="display:none;margin-top:10px"><div style="height:10px;background:var(--card2);border-radius:6px;overflow:hidden"><div id="otaf" style="height:100%;width:0;background:var(--green)"></div></div><div class="sub" id="otat" style="margin-top:6px"></div><a href="#" id="otad" style="display:none;color:#9cc2ff;font-size:13px" onclick="otaDetails();return false">Show details</a> <a href="#" id="otax" style="display:none;color:#ffb3b5;font-size:13px;margin-left:12px" onclick="otaCancel=true;return false">Cancel update</a></div></section>
+<div id="otab" style="display:none;margin-top:10px"><div style="height:10px;background:var(--card2);border-radius:6px;overflow:hidden"><div id="otaf" style="height:100%;width:0;background:var(--green)"></div></div><div class="sub" id="otat" style="margin-top:6px"></div><div class="btnrow"><button class="s" id="otad" style="display:none" onclick="otaDetails()">Show details</button><button class="s" id="otax" style="display:none;color:#ffb3b5;border-color:#6b2328" onclick="otaCancel=true">Cancel update</button></div></div></section>
 </div></div>
-<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11z</div><div style="margin-top:6px"><a href="#" id="vswitch" style="color:#9cc2ff" onclick="setView(VIEW=='mobile'?'desktop':'mobile');return false">Switch view</a></div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
+<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11z4</div><div style="margin-top:6px"><button class="s" id="vswitch" onclick="setView(VIEW=='mobile'?'desktop':'mobile')">Switch view</button></div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
 <nav id="tabs"><button data-t="live" onclick="setTab('live')">Live</button><button data-t="power" onclick="setTab('power')">Power</button><button data-t="device" onclick="setTab('device')">Device</button></nav>
 <div id="find" class="find" hidden>
 <div class="ftop"><small>FINDING</small><b id="fname">Your ball</b></div>
 <div class="fmid">
-<svg id="farrow" viewBox="-100 -108 200 208" aria-hidden="true">
-<g id="farr"><path d="M0,62 L0,-40 M-40,0 L0,-40 L40,0" stroke="#fff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<g id="fball" transform="translate(0,-82)"><!-- AFL football, nose along the arrow -->
-<path d="M0,-23 C15,-15 15,15 0,23 C-15,15 -15,-15 0,-23 Z" fill="#d81f1d" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
-<path d="M0,-23 V23" stroke="rgba(0,0,0,.3)" stroke-width="1.3"/>
-<path d="M-5,-7 H5 M-5.5,-2.3 H5.5 M-5.5,2.3 H5.5 M-5,7 H5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g></g></svg>
+<svg id="farrow" viewBox="-100 -100 200 200" aria-hidden="true"><circle id="fdot" cx="0" cy="-90" r="10" fill="#fff"/>
+<g id="farr"><path d="M0,62 L0,-52 M-40,-12 L0,-52 L40,-12" stroke="#fff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg>
 <div class="fring off" id="fring"><svg id="fsweep" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="3"/>
 <circle id="fswp" cx="50" cy="50" r="47" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 296"/></svg>
 <div class="fword" id="fword">…</div>
-<svg id="fball2" viewBox="-20 -28 40 56" aria-hidden="true" style="width:26%;display:none"><path d="M0,-25 C17,-16 17,16 0,25 C-17,16 -17,-16 0,-25 Z" fill="#d81f1d" stroke="#fff" stroke-width="3"/><path d="M0,-25 V25" stroke="rgba(0,0,0,.3)" stroke-width="1.3"/><path d="M-6,-8 H6 M-6.5,-2.7 H6.5 M-6.5,2.7 H6.5 M-6,8 H6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
+<svg id="fball2" viewBox="-20 -20 40 40" aria-hidden="true" style="width:14%;display:none"><circle r="16" fill="#fff"/></svg>
 <svg id="fphone" viewBox="-30 -40 60 80" aria-hidden="true"><rect x="-17" y="-30" width="34" height="60" rx="8" fill="none" stroke="#fff" stroke-width="5"/></svg></div>
 </div>
 <div class="fbot"><div class="fdist2"><span id="fdn">–</span><small id="fdu"></small></div><div class="fdir" id="fdir"></div>
@@ -246,11 +258,11 @@ let setView;setView=function(v){VIEW=v;document.body.classList.remove('mobile','
  try{if(v==detectView())localStorage.removeItem('view');else localStorage.setItem('view',v);}catch(e){}};
 function layout(){
  const grid=document.querySelector('.grid'),side=$('side'),o=$('orient');
- const order=['cMot','cChart','cBat','cDist','cPow','cFw','cCal'];
+ const order=['cMot','cState','cComp','cChart','cBat','cDist','cPow','cFw','cCal'];
  if(VIEW=='desktop'){
   const mk=id=>{let c=$(id);if(!c){c=document.createElement('div');c.id=id;c.className='col';}return c;};
   const L=mk('colL'),C=mk('colC'),R=mk('colR');
-  grid.append(L,C,R);L.append($('cMot'),$('cDist'),$('cCal'));C.append(o,$('cChart'));R.append($('cPow'),$('cBat'),$('cFw'));side.style.display='none';
+  grid.append(L,C,R);L.append($('cMot'),$('cState'),$('cComp'));C.append(o,$('cChart'));R.append($('cPow'),$('cBat'),$('cDist'),$('cCal'),$('cFw'));side.style.display='none';
  }else{
   grid.prepend(o);grid.append(side);side.style.display='';order.forEach(id=>side.append($(id)));
   ['colL','colC','colR'].forEach(id=>{const c=$(id);if(c)c.remove();});
@@ -562,13 +574,36 @@ function roomDm(){
  const H=(VMODE=='phone'&&hasCompass()?fHead:0)*Math.PI/180,o=-XS.yo*Math.PI/180,co=Math.cos(o),so=Math.sin(o);
  const Dh=[[Math.cos(H),-Math.sin(H),0],[0,0,-1],[Math.sin(H),Math.cos(H),0]],Rz=[[co,-so,0],[so,co,0],[0,0,1]];
  return mm(Dh,Rz);}
+// compass dial: ticks every 10 deg, longer every 30, letters at N / E / S / W (drawn once)
+(function(){const g=$('cmpdial');let h='<circle r="104" fill="#0d1424" stroke="#22304f" stroke-width="3"/>';
+ for(let a=0;a<360;a+=10){const r=a%90==0?0:a%30==0?82:88,R2=98,t=a*Math.PI/180,sn=Math.sin(t),cs=-Math.cos(t);
+  if(r)h+='<line x1="'+(sn*r).toFixed(1)+'" y1="'+(cs*r).toFixed(1)+'" x2="'+(sn*R2).toFixed(1)+'" y2="'+(cs*R2).toFixed(1)+'" stroke="'+(a%30==0?'#8b98b8':'#3a4868')+'" stroke-width="'+(a%30==0?2.5:1.5)+'"/>';}
+ for(const [l,a] of [['N',0],['E',90],['S',180],['W',270]]){const t=a*Math.PI/180;
+  h+='<text x="'+(Math.sin(t)*86).toFixed(1)+'" y="'+(-Math.cos(t)*86+7).toFixed(1)+'" text-anchor="middle" font-size="20" font-weight="800" fill="'+(l=='N'?'#ff6b70':'#c9d2e6')+'" font-family="system-ui,sans-serif">'+l+'</text>';}
+ g.innerHTML=h;})();
+let cmpAng=null,msPrev=null,msSince=0,airStart=0,airLast=null,airN=0;
+const MSD=['Resting, not moving','Moving gently, like being held or carried','Moving fast: thrown, bounced or kicked','Falling freely: it\'s in the air'];
+const MSCOL=['#8b98b8','#9cc2ff','#f0a92e','#2fbf71'];
+function msTrack(ms){                                       // called for every motion packet (50 a second)
+ const now=performance.now();
+ if(ms!==msPrev){if(ms==3)airStart=now;else if(msPrev==3&&airStart){airLast=(now-airStart)/1000;airN++;}msPrev=ms;msSince=now;}}
 function extShow(){
  const e=XS,live=e&&performance.now()-e.t<3000;
- $('ochips').style.display=live?'':'none';
  if(live){
-  $('cms').textContent=MSW[e.ms]||'–';$('cms').className='chip '+(MSC[e.ms]||'');
-  $('chd').textContent=e.hd!=null?'Pointing '+Math.round(e.hd)+'° '+compassWord(e.hd):e.ca[2]==0?'Compass: calibrating':'Compass: no heading';
-  $('chd').className='chip'+(e.hd!=null?' b':'');}
+  $('msw').textContent=MSW[e.ms]||'–';$('msd').textContent=MSD[e.ms]||'';
+  $('msdot').style.background=MSCOL[e.ms]||'';$('msdot').className='msdot'+(e.ms==3?' air':'');
+  const fs=(performance.now()-msSince)/1000;$('msfor').textContent=fs>=1?'for '+(fs<60?Math.floor(fs)+' s':Math.floor(fs/60)+' min'):'';
+  $('msair').textContent=airLast!=null?'Last time in the air ≈ '+airLast.toFixed(2)+' s · '+airN+' this session':'';
+  const ca=e.ca[2];$('cmpacc').textContent=['Calibrating','Low accuracy','Medium accuracy','High accuracy'][ca];
+  if(e.hd!=null){
+   if(cmpAng==null)cmpAng=e.hd;else{let d=e.hd-((cmpAng%360)+360)%360;if(d>180)d-=360;if(d<-180)d+=360;cmpAng+=d;}   // turn the short way
+   $('cmpn').style.display='';$('cmpn').style.transform='rotate('+cmpAng.toFixed(1)+'deg)';
+   $('cmph').textContent=Math.round(e.hd)+'° '+compassWord(e.hd);
+   $('cmps').textContent='The red end shows where the ball\'s nose points'+(e.err!=null?' · ±'+Math.round(e.err)+'°':'');}
+  else{$('cmpn').style.display='none';$('cmph').textContent='–';
+   $('cmps').textContent=ca==0?'Turn the ball slowly through all directions to calibrate the compass.':'Ball standing on its end: no heading.';}
+ }else if(!e){$('msw').textContent='–';$('msd').textContent=st.fw?'Needs ball firmware v39 (this ball has '+st.fw+')':'Connect to see the motion state';
+  $('cmph').textContent='–';$('cmps').textContent=st.fw?'Needs ball firmware v39 (this ball has '+st.fw+')':'Connect to see where the ball points';$('cmpacc').textContent='';}
  const vm=$('vmode');vm.value=VMODE;
  const room=VMODE!='zero';
  $('zhint').textContent=!room?$('zhint').textContent:!e?'Lining up with the room needs ball firmware v39.':e.yo==null?'Waiting for the ball\'s compass: turn it slowly through all directions to calibrate.':
@@ -653,7 +688,7 @@ function findArrow(){                                                        // 
  $('farr').style.transform='rotate('+d.toFixed(0)+'deg)';
  const ad=Math.abs(d),side=d>0?'right':'left';
  $('fdir').textContent=ad<25?'ahead':ad<70?'ahead, '+side:ad<135?'to your '+side:'behind you';
- $('find').classList.toggle('go',ad<25);
+ $('find').classList.toggle('go',ad<25);$('fdot').style.opacity=ad<25?1:0;
  return true;}
 function findShow(){
  if(!findOn)return;
@@ -744,7 +779,7 @@ function show(d){
  $('kImu').textContent=d.hz?d.hz+' Hz':(d.pm!='awake'?'Off':'No data');$('kImu2').textContent=d.hz?'streaming':(d.imu||'');
  $('kFw').textContent=d.fw||'–';$('kFw2').textContent=d.dn||'';
  $('foot').textContent=(d.fw?'Firmware '+d.fw+' · ':'')+'Up '+mmss(d.up)+' · last reset: '+d.rr+' · brown-outs: '+d.bo+' · power source is estimated (no 5 V sense pin on rev22c)';
- battLive(d);battShow();calShow();}
+ battLive(d);battShow();calShow();if(!XS)extShow();}
 // ---- power actions
 function ov(t){$('ovt').textContent=t;$('ov').style.display='flex';}
 function ovHide(){$('ov').style.display='none';}
@@ -854,7 +889,7 @@ function onMotion(ev){
   const c=v.getUint8(21),hd=u16(24),yo=i16(26),er=u16(30);
   XS={ca:[c&3,(c>>2)&3,(c>>4)&3,(c>>6)&3],ms:v.getUint8(22),girv:!!(v.getUint8(23)&1),dcd:!!(v.getUint8(23)&2),
    hd:hd==0xFFFF?null:hd/10,yo:yo==-32768?null:yo/10,lin:u16(28)/100,err:er==0xFFFF?null:er/10,t:performance.now()};
-  if(XS.t-extAt>250){extAt=XS.t;extShow();}}
+  msTrack(XS.ms);if(XS.t-extAt>250){extAt=XS.t;extShow();}}
  HIST.push({t:lastMotionAt,g:mo.g,s:mo.s});$('cgv').textContent=mo.g.toFixed(2);$('csv').textContent=mo.s.toFixed(0);
  if(mo.hz>0&&prevHz==0)needAuto=true;                    // IMU (re)started: its heading starts afresh
  prevHz=mo.hz;
@@ -875,7 +910,7 @@ function render(){
  const m=mo||{r:q[0],i:q[1],j:q[2],k:q[3],g:0,pk:0,sp:0,s:0,hz:st.hz};
  show(Object.assign({},st,m,{hz:m.hz||st.hz,vw:1,v:st.v}));
  link(true,st.pm=='off'?'Connected · off':st.pm=='standby'?'Connected · asleep':(m.hz||st.hz)?'Live · '+(m.hz||st.hz)+' Hz':'Connected · no IMU data');
- $('hp').textContent=(st.dn?st.dn+' · ':'')+(st.hp?'free memory '+st.hp+' KB':'');
+ $('hp').textContent=st.dn||'';
 }
 function idle(){
  link(false,dev?'Reconnect':'Connect');
@@ -998,7 +1033,14 @@ async function otaStart(f){
   // transfer). The first setting where the ball took everything is used for the whole file.
   const MODES=[{nr:true,b:100,r:3},{nr:true,b:20,r:4},{nr:true,b:20,r:2.5},{nr:true,b:20,r:1.5},{nr:true,b:20,r:0.8},{nr:false,b:20}];
   const SIZES=[240,180,128,100,64,20];
-  let si=0,mi=0,good=false,off=0,n=0,drops=0,restarts=0,stopAt=img.length,testing=false;
+  let si=0,mi=0,good=false,off=0,n=0,drops=0,restarts=0,stopAt=img.length,testing=false,fresh=0;
+  // 11z3: v38 can drop an update by itself mid-transfer (error 97 although data is still arriving: its 60 s check can
+  // misfire when a chunk lands at the wrong moment; fixed in v39). It throws the received data away, so start again.
+  const ballDropped=async(s)=>{
+   if(!(s&&s.st==3&&(s.err==97||s.err==98)&&fresh<3))return false;
+   fresh++;otaLog('The ball dropped the update at '+(s.rx/1024).toFixed(0)+' KB ('+errTxt(s.err)+') - starting again, try '+(fresh+1)+' of 4');
+   await begin();off=0;n=0;sentOffs.clear();nextAt=0;
+   otaUi(0,'The ball dropped the update - starting again (try '+(fresh+1)+' of 4)');return true;};
   // 03m: pace unacknowledged writes. Chrome on the Mac accepts them as fast as the page can send (768 KB/s was seen)
   // and quietly drops what the radio can't carry, so the ball got an incomplete file. Start at a rate a weak link can
   // manage and slow down whenever the ball's position shows whole chunks went missing.
@@ -1042,6 +1084,7 @@ async function otaStart(f){
      sentOffs.add(off);off+=len;n++;
      if(reliable&&(n%(posM?12:24)==0||off>=img.length)){                                 // stay in step with the ball
       const s=await otaState();
+      if(await ballDropped(s))continue;
       if(s&&s.st==3)throw new Error('the ball reported '+errTxt(s.err));
       if(s&&s.st==1&&s.rx<=img.length){
        if(s.rx==off){good=true;if(posM)rate=Math.min(RMAX,rate*1.1);}            // this packet size works
@@ -1077,6 +1120,7 @@ async function otaStart(f){
       otaLog('No answer from the ball at '+(off/1024).toFixed(0)+' KB - checking the link');
       let s=null;
       for(let k=0;k<2&&connected()&&chO&&!s;k++){await sleep(1500);try{s=await otaState();}catch(_){}}
+      if(await ballDropped(s))continue;
       if(s&&s.st==3)throw new Error('the ball reported '+errTxt(s.err));
       if(s&&s.st==1&&s.rx<=img.length){off=s.rx;n=0;sentOffs.clear();nextAt=0;rate=Math.max(2,rate*0.7);
        otaUi(off/img.length,'The ball answered again - carrying on from '+(off/1024).toFixed(0)+' KB');continue;}
