@@ -70,6 +70,23 @@ footer{margin-top:14px;color:var(--mute);font-size:12px;text-align:center}
 #ov button{margin-top:16px}
 #side{display:grid;gap:12px}
 #tabs{display:none}
+/* step-by-step calibration */
+.wiz{position:fixed;inset:0;z-index:7;background:rgba(6,10,20,.9);display:flex;align-items:center;justify-content:center;padding:16px}
+.wiz[hidden]{display:none}
+.wizc{width:min(100%,440px);height:min(640px,calc(100vh - 32px));display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.wizh{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:13px;font-weight:600}
+.wizdots{display:flex;gap:6px;margin:10px 0 12px}.wizdots i{flex:1;height:5px;border-radius:3px;background:var(--card2)}.wizdots i.on{background:var(--blue)}.wizdots i.done{background:var(--green)}
+.wizc h3{margin:0 0 6px;font-size:22px}
+.wizv{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.wizs{min-height:3.2em;font-size:13px;color:var(--mute);text-align:center;line-height:1.5}
+.wizb{display:flex;gap:8px;margin-top:10px}.wizb .p{flex:1}
+.wring{position:relative;width:170px;height:170px}.wring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.wring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;font-variant-numeric:tabular-nums}
+.wpos{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.wpos div{background:var(--card2);border-radius:12px;padding:12px 10px;text-align:center;font-weight:600;border:2px solid transparent;transition:all .2s}
+.wpos div.now{border-color:var(--blue)}.wpos div.ok{background:#173d2a;color:#7ee2a8}
+.wpos small{display:block;color:var(--mute);font-weight:500;font-size:11px;margin-top:2px}
+.wchk{display:flex;align-items:center;gap:8px;font-size:14px;margin:6px 0}
 /* fixed card sizes: text that changes gets a fixed number of lines, so cards don't grow and shrink as values update */
 .l1,.l2,.l3{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;line-height:1.35}
 .l1{height:1.35em;-webkit-line-clamp:1}.l2{height:2.7em;-webkit-line-clamp:2}.l3{height:4.05em;-webkit-line-clamp:3}
@@ -220,7 +237,9 @@ body.mobile footer{margin-top:10px}
 <section class="card" id="cCal" data-tab="device"><h2>Sensor calibration <span id="calsum" style="text-transform:none"></span></h2>
 <div id="calrows"></div>
 <div class="sub l3" id="caldcd" style="margin-top:8px">–</div>
-<div class="row"><button class="lbtn" onclick="calSave()">Save calibration now</button><button class="lbtn" onclick="calHelp()">How to calibrate</button></div></section>
+<div class="sub l3" id="calmag" style="margin-top:6px"></div>
+<button class="p" style="width:100%;margin-top:10px" onclick="wizOpen()">Calibrate step by step</button>
+<div class="btnrow"><button class="lbtn" onclick="calSave()">Save calibration</button><button class="lbtn" onclick="calClear()">Reset calibration</button></div></section>
 <section class="card" id="cPow" data-tab="power"><h2>Power</h2>
 <div class="mode"><span class="dot" id="pdot"></span><span id="pm">–</span></div>
 <div class="sub l3" id="psub" style="margin-top:4px">–</div>
@@ -238,7 +257,7 @@ body.mobile footer{margin-top:10px}
 <input type="file" id="fwfile" accept=".bin" style="display:none" onchange="otaStart(this.files[0]);this.value=''">
 <div id="otab" style="display:none;margin-top:10px"><div style="height:10px;background:var(--card2);border-radius:6px;overflow:hidden"><div id="otaf" style="height:100%;width:0;background:var(--green)"></div></div><div class="sub" id="otat" style="margin-top:6px"></div><div class="btnrow"><button class="s" id="otad" style="display:none" onclick="otaDetails()">Show details</button><button class="s" id="otax" style="display:none;color:#ffb3b5;border-color:#6b2328" onclick="otaCancel=true">Cancel update</button></div></div></section>
 </div></div>
-<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11z5</div><div style="margin-top:6px"><button class="s" id="vswitch" onclick="setView(VIEW=='mobile'?'desktop':'mobile')">Switch view</button></div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
+<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11z7</div><div style="margin-top:6px"><button class="s" id="vswitch" onclick="setView(VIEW=='mobile'?'desktop':'mobile')">Switch view</button></div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
 <nav id="tabs"><button data-t="live" onclick="setTab('live')">Live</button><button data-t="power" onclick="setTab('power')">Power</button><button data-t="device" onclick="setTab('device')">Device</button></nav>
 <div id="find" class="find" hidden>
 <div class="ftop"><small>FINDING</small><b id="fname">Your ball</b></div>
@@ -257,6 +276,14 @@ body.mobile footer{margin-top:10px}
 <div class="fbtns"><button class="fcirc" aria-label="Close" onclick="findStop()"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></button>
 <button class="fcirc" id="fsnd" aria-label="Sound" onclick="findSound()"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path id="fsw" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path id="fsx" d="M16 9l5 6M21 9l-5 6" stroke="#fff" stroke-width="2" stroke-linecap="round" style="display:none"/></svg></button></div>
 </div>
+<div id="wiz" class="wiz" hidden><div class="wizc">
+<div class="wizh"><span id="wizn">Step 1 of 5</span><button class="s" onclick="wizClose()">Close</button></div>
+<div class="wizdots" id="wizdots"></div>
+<h3 id="wizt">–</h3><div class="sub l3" id="wizi"></div>
+<div class="wizv" id="wizv"></div>
+<div class="wizs" id="wizs"></div>
+<div class="wizb"><button class="lbtn" id="wizback" onclick="wizGo(-1)">Back</button><button class="lbtn" id="wizskip" onclick="wizGo(1,true)">Skip</button><button class="p" id="wiznext" onclick="wizGo(1)">Next</button></div>
+</div></div>
 <div id="ov"><div><div id="ovt"></div><button class="s" onclick="ovHide()">Dismiss</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -635,13 +662,85 @@ function calShow(){
   return '<div class="calr"><span>'+n+'</span><span class="calb">'+[1,2,3].map(j=>'<i style="background:'+(j<=a?col:'')+'"></i>').join('')+'</span><b>'+ACCW[a]+'</b></div>'+
    '<div class="sub caltip">'+(a<2?tip:'')+'</div>';}).join('');
  const good=ca[0]>=2&&ca[1]>=2;$('calsum').textContent=good&&ca[2]>=2?'Calibrated':good?'Compass calibrating':'Calibrating';
- $('caldcd').textContent=st.dcd>=0?'Saved in the sensor '+fmtAgo(st.dcd)+' ago ('+(st.dcdn||1)+' saves since switch-on). It is kept when the ball switches off.':
-  'Not saved yet this switch-on: it saves by itself once accel and gyro reach Medium.';
+ $('caldcd').textContent=st.dcd>=0?'Saved in the sensor '+fmtAgo(st.dcd)+' ago. It is kept when the ball switches off.':
+  'Not saved this switch-on. The sensor keeps its own calibration; Save calibration stores the current one once all three read Medium or High.';
+ // compass: how strong a field the magnetometer sees (Earth's is about 25-65 uT); far off = disturbed by parts in the ball
+ const mf=st.mf,mec=String(st.mec||'');
+ $('calmag').textContent=mf==null?'':(mec.length==3&&mec[2]=='0'?'Compass self-calibration is off in the sensor. ':'')+
+  (mf>120?'Magnetic field '+mf+' µT, far above Earth\'s 25–65 µT: parts inside the ball (battery, charging coil) disturb the compass, so it may never calibrate.':
+   mf<12?'Magnetic field '+mf+' µT, far below Earth\'s 25–65 µT: the compass reading looks wrong (shielded or not reporting).':
+   'Magnetic field '+mf+' µT (Earth\'s is about 25–65 µT): normal, so it should calibrate as you turn the ball.');
  if(st.fw)$('kImu2').textContent=good&&ca[2]>=2?'calibrated':good?'compass calibrating':'calibrating';}
 const fmtAgo=s=>s<60?s+' s':s<3600?Math.round(s/60)+' min':Math.round(s/3600)+' h';
 async function calSave(){if(!connected()){ov('Connect to the ball first.');return;}await cmd('imu:save');
  $('caldcd').textContent='Saving… (it shows here within a second or two)';}
-function calHelp(){ov('Accel: hold the ball still in about six different positions (laces up, down, each end up, each side), a second or two each. Gyro: leave it completely still for a few seconds. Compass: away from metal and phones, turn the ball slowly through every direction, like a figure of eight. The battery and charging coil sit next to the sensor, so the compass may stay at Low or Medium inside the ball. Calibration is saved in the sensor by itself; Save calibration now does it straight away.');}
+async function calClear(){if(!connected()){ov('Connect to the ball first.');return;}
+ if(!confirm('Reset the sensor calibration? The sensor forgets what it has learnt and restarts (the 3D ball pauses for a second). Then hold the ball still in a few positions and turn it through all directions.'))return;
+ await cmd('imu:clear');$('caldcd').textContent='Calibration reset. Hold the ball still in a few positions, then turn it slowly through all directions.';}
+function calHelp(){ov('Accel: hold the ball still in about six different positions (laces up, down, each end up, each side), a second or two each. Gyro: leave it completely still for a few seconds. Compass: away from metal and phones, turn the ball slowly through every direction, like a figure of eight. The battery and charging coil sit next to the sensor, so the compass may stay at Low or Medium inside the ball. The sensor keeps its own calibration; Save calibration stores the current one, and Reset calibration clears it if the 3D ball\'s tilt looks wrong.');}
+// ---- step-by-step calibration (2026-12-11z7). Each step watches the ball and ticks itself off.
+const WIZ=['Start','Gyro','Accelerometer','Compass','Save'];
+let wizStep=0,wizT=null,wizReset=true,wizStill=0,wizPos=[],wizHold=0,wizBins=new Set(),wizSaved=null,wizStartAt=0;
+const WPOS=[['Laces up','laces facing the sky'],['Laces down','laces on the ground'],['Nose up','standing on one end'],['Nose down','standing on the other end'],['Left side up','lying on its side'],['Right side up','lying on the other side']];
+function wizOpen(){
+ if(!connected()){ov('Connect to the ball first.');return;}
+ wizStep=0;wizPos=[false,false,false,false,false,false];wizBins=new Set();wizStill=0;wizHold=0;wizSaved=null;
+ $('wiz').hidden=false;wizShow();clearInterval(wizT);wizT=setInterval(wizTick,200);}
+function wizClose(){$('wiz').hidden=true;clearInterval(wizT);}
+const wizCa=()=>XS&&performance.now()-XS.t<3000?XS.ca:null;
+function wizGo(d,skip){
+ if(wizStep==0&&d>0&&wizReset&&!skip){cmd('imu:clear');wizStartAt=performance.now();}
+ if(wizStep==4&&d>0){wizClose();return;}
+ wizStep=Math.max(0,Math.min(4,wizStep+d));wizStill=0;wizHold=0;
+ if(wizStep==4)wizDoSave();
+ wizShow();}
+async function wizDoSave(){const ca=wizCa();
+ if(ca&&ca[0]>=2&&ca[1]>=2){await cmd('imu:save');wizSaved=true;}else wizSaved=false;wizShow();}
+// which way up the ball is: world up in the ball's own axes, matched to the six positions
+function wizUp(){const R0=qm(q);return [R0[2][0],R0[2][1],R0[2][2]];}
+function wizAxes(){const lg=[0,0,0];lg[AX]=1;const la=(LACE||laceDefault()).slice(),k=la[0]*lg[0]+la[1]*lg[1]+la[2]*lg[2];
+ let l=[la[0]-k*lg[0],la[1]-k*lg[1],la[2]-k*lg[2]];const n=Math.hypot(...l)||1;l=l.map(v=>v/n);const sd=cross(lg,l);
+ return [l,l.map(v=>-v),lg,lg.map(v=>-v),sd,sd.map(v=>-v)];}
+const ballStill=()=>XS&&performance.now()-XS.t<1000?XS.ms==0:(mo&&mo.s<4&&Math.abs(mo.g-1)<0.06);
+function wizTick(){
+ if(!connected()){$('wizs').textContent='Not connected: reconnect to carry on.';return;}
+ const still=ballStill(),dt=0.2;
+ if(wizStep==1){wizStill=still?wizStill+dt:0;}
+ if(wizStep==2){const up=wizUp(),ax=wizAxes();let best=-1,bd=0;ax.forEach((v,i)=>{const d=v[0]*up[0]+v[1]*up[1]+v[2]*up[2];if(d>bd){bd=d;best=i;}});
+  wizCur=bd>0.85?best:-1;if(still&&wizCur>=0){wizHold+=dt;if(wizHold>=1.5)wizPos[wizCur]=true;}else wizHold=0;}
+ if(wizStep==3){const up=wizUp(),k=up.map(v=>Math.round(v*1.4)).join(',');if(k!='0,0,0')wizBins.add(k);}
+ wizShow();}
+let wizCur=-1,wizLastV='';
+const ACCWORD=['Unreliable','Low','Medium','High'];
+function wizRing(f,label){const C=2*Math.PI*70;
+ return '<div class="wring"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="70" fill="none" stroke="#182340" stroke-width="12"/><circle cx="80" cy="80" r="70" fill="none" stroke="'+(f>=1?'#2fbf71':'#3b82f6')+'" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+(C*Math.min(1,f)).toFixed(1)+' '+C.toFixed(1)+'"/></svg><b>'+label+'</b></div>';}
+function wizShow(){
+ $('wizn').textContent='Step '+(wizStep+1)+' of 5 · '+WIZ[wizStep];
+ $('wizdots').innerHTML=WIZ.map((_,i)=>'<i class="'+(i<wizStep?'done':i==wizStep?'on':'')+'"></i>').join('');
+ const ca=wizCa(),lvl=i=>ca?ACCWORD[ca[i]]:'–';
+ let t='',ins='',v='',stt='',ok=false;
+ if(wizStep==0){t='Calibrate the sensor';ins='About a minute: keep it still, hold it in six positions, then turn it slowly in every direction. Each step ticks itself off.';
+  v='<div style="width:100%"><label class="wchk"><input type="checkbox" id="wizrs" '+(wizReset?'checked':'')+' onchange="wizReset=this.checked"> Start from scratch (forget the saved calibration)</label>'+
+   '<div class="sub" style="margin-top:6px">Use this if the 3D ball\'s tilt looks wrong. Needs ball firmware v40.</div></div>';
+  stt=XS?'Accel '+lvl(0)+' · Gyro '+lvl(1)+' · Compass '+lvl(2):'Needs ball firmware v39 or later for the levels.';ok=true;}
+ if(wizStep==1){t='Keep it still';ins='Put the ball down on something steady and don\'t touch it. The gyro measures its own drift while nothing moves.';
+  const f=Math.min(1,wizStill/4);v=wizRing(f,f>=1?'✓':Math.ceil(4-wizStill)+' s');
+  stt=(f>=1?'Done. ':ballStill()?'Still… ':'Moving: let go and wait. ')+'Gyro: '+lvl(1);ok=f>=1;}
+ if(wizStep==2){t='Hold it still in six positions';ins='Turn the ball to each position and hold it still for two seconds. The tile ticks when it is done.';
+  v='<div class="wpos">'+WPOS.map((p,i)=>'<div class="'+(wizPos[i]?'ok':i==wizCur?'now':'')+'">'+(wizPos[i]?'✓ ':'')+p[0]+'<small>'+p[1]+'</small></div>').join('')+'</div>';
+  const n=wizPos.filter(Boolean).length;stt=n+' of 6 done'+(wizCur>=0&&!wizPos[wizCur]?' · holding '+WPOS[wizCur][0].toLowerCase()+'…':'')+' · Accel: '+lvl(0);ok=n>=6;}
+ if(wizStep==3){t='Turn it slowly in every direction';ins='Away from metal and phones, roll and turn the ball slowly through every direction, like a figure of eight, for about 20 seconds.';
+  const f=Math.min(1,wizBins.size/14),mf=st.mf;v=wizRing(f,Math.round(f*100)+'%');
+  stt='Compass: '+lvl(2)+(mf!=null?' · field '+mf+' µT'+(mf>120?' (disturbed by parts inside the ball: it may not calibrate)':mf<12?' (no usable reading)':' (normal)'):'');
+  ok=f>=1||(ca&&ca[2]>=2);}
+ if(wizStep==4){t=wizSaved?'Calibration saved':'Not saved';
+  ins=wizSaved?'Stored in the sensor, so it is kept when the ball switches off.':wizSaved===false?'Accel and gyro need to read Medium or better before it is worth saving. Go back and repeat those steps.':'Saving…';
+  v='<div style="width:100%">'+['Accel','Gyro','Compass'].map((n,i)=>'<div class="calr"><span>'+n+'</span><span class="calb">'+[1,2,3].map(j=>'<i style="background:'+(ca&&j<=ca[i]?(ca[i]>=2?'var(--green)':'var(--amber)'):'')+'"></i>').join('')+'</span><b>'+lvl(i)+'</b></div>').join('')+'</div>';
+  stt=ca&&ca[2]<2?'The compass is still calibrating; it carries on by itself as the ball is moved.':'';ok=true;}
+ $('wizt').textContent=t;$('wizi').textContent=ins;if(v!=wizLastV){wizLastV=v;$('wizv').innerHTML=v;}$('wizs').textContent=stt;
+ $('wizback').style.visibility=wizStep>0&&wizStep<4?'visible':'hidden';
+ $('wizskip').style.visibility=wizStep>=1&&wizStep<=3&&!ok?'visible':'hidden';
+ $('wiznext').textContent=wizStep==0?'Start':wizStep==4?'Done':'Next';$('wiznext').disabled=!ok;$('wiznext').style.opacity=ok?1:.45;}
 // ---- find my ball (2026-12-11v), like the iPhone's "Finding" screen: an arrow and the distance.
 // Bluetooth can't tell direction by itself (iPhones use ultra-wideband for that). But your body blocks the signal, so
 // it is strongest when you face the ball. Turning slowly in a circle, the phone's compass heading is paired with the
