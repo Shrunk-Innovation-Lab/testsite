@@ -61,6 +61,8 @@ footer{margin-top:14px;color:var(--mute);font-size:12px;text-align:center}
 #ov div{max-width:420px;text-align:center;font-size:17px;line-height:1.5}
 #ov button{margin-top:16px}
 #side{display:grid;gap:12px}
+.connbar{background:#2b1a1d;border:1px solid #6b2328;color:#ffd0d2;border-radius:12px;padding:9px 12px;margin:0 0 12px;font-size:13px;line-height:1.6}
+.connbar a{color:#9cc2ff;font-weight:600;white-space:nowrap}.connbar .sep{margin:0 6px;color:var(--mute)}.connbar #cbt{margin-right:8px}
 #tabs{display:none}
 /* desktop: the ball large on the left, the cards in two columns beside it */
 body.desktop .wrap{max-width:1320px;padding:16px 24px 32px}
@@ -99,6 +101,8 @@ body.mobile footer{margin-top:10px}
 </style></head><body><div class="wrap">
 <header><img class="logo" alt="NXTplay" src="data:image/png;base64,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"><div class="title">SmartFooty<small id="dn"></small></div>
 <button class="pill" onclick="connect()"><span class="dot" id="ldot"></span><span id="link">Connect</span></button></header>
+<div class="connbar" id="connbar" style="display:none"><span id="cbt">Not connected.</span>
+<a href="#" onclick="connect();return false">Connect</a><span class="sep">·</span><a href="#" onclick="pickAll();return false">Not in the list? Show all Bluetooth devices</a></div>
 <div class="kpis" id="kpis">
 <div class="kpi"><small>Battery</small><b id="kBat">–</b><i id="kBat2"></i></div>
 <div class="kpi"><small>Signal</small><b id="kSig">–</b><i id="kSig2"></i></div>
@@ -150,9 +154,9 @@ body.mobile footer{margin-top:10px}
 <div class="sub" id="hp">–</div>
 <div class="row"><span class="sub">Install a <b>.ino.bin</b> over Bluetooth (about 1–8 min)</span><button class="lbtn" onclick="$('fwfile').click()">Update firmware</button></div>
 <input type="file" id="fwfile" accept=".bin" style="display:none" onchange="otaStart(this.files[0]);this.value=''">
-<div id="otab" style="display:none;margin-top:10px"><div style="height:10px;background:var(--card2);border-radius:6px;overflow:hidden"><div id="otaf" style="height:100%;width:0;background:var(--green)"></div></div><div class="sub" id="otat" style="margin-top:6px"></div><a href="#" id="otad" style="display:none;color:#9cc2ff;font-size:13px" onclick="otaDetails();return false">Show details</a></div></section>
+<div id="otab" style="display:none;margin-top:10px"><div style="height:10px;background:var(--card2);border-radius:6px;overflow:hidden"><div id="otaf" style="height:100%;width:0;background:var(--green)"></div></div><div class="sub" id="otat" style="margin-top:6px"></div><a href="#" id="otad" style="display:none;color:#9cc2ff;font-size:13px" onclick="otaDetails();return false">Show details</a> <a href="#" id="otax" style="display:none;color:#ffb3b5;font-size:13px;margin-left:12px" onclick="otaCancel=true;return false">Cancel update</a></div></section>
 </div></div>
-<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11m</div><div style="margin-top:6px"><a href="#" id="vswitch" style="color:#9cc2ff" onclick="setView(VIEW=='mobile'?'desktop':'mobile');return false">Switch view</a></div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
+<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11o</div><div style="margin-top:6px"><a href="#" id="vswitch" style="color:#9cc2ff" onclick="setView(VIEW=='mobile'?'desktop':'mobile');return false">Switch view</a></div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
 <nav id="tabs"><button data-t="live" onclick="setTab('live')">Live</button><button data-t="power" onclick="setTab('power')">Power</button><button data-t="device" onclick="setTab('device')">Device</button></nav>
 <div id="ov"><div><div id="ovt"></div><button class="s" onclick="ovHide()">Dismiss</button></div></div>
 <script>
@@ -439,6 +443,8 @@ function gatt(f,ms){
  const p=chain.then(run,run);chain=p.catch(()=>{});return p;}
 function connected(){return !!(dev&&dev.gatt.connected);}
 let connBusy=false,userDisc=false,autoRun=false;
+// pick from every Bluetooth device, forgetting the ball chosen before (for when it isn't listed, or the wrong one was)
+function pickAll(){if(connected()){userDisc=true;dev.gatt.disconnect();}dev=null;connect(true);}
 async function connect(all){
  if(connBusy)return;                                       // one connection attempt at a time (auto-reconnect, update, a tap)
  if(!navigator.bluetooth){ov('This browser has no Web Bluetooth. Use Chrome on a computer or Android, or the Bluefy browser on iPhone.');return;}
@@ -462,7 +468,7 @@ async function connect(all){
   chain=Promise.resolve();                                 // a fresh link starts with an empty queue
   await gatt(()=>chM.startNotifications());
   if(dev.name&&dev.name!=DN){DN=dev.name;$('dn').textContent=DN;}
-  expectGone='';needAuto=true;prevHz=0;statusLoop();
+  expectGone='';needAuto=true;prevHz=0;$('connbar').style.display='none';statusLoop();
  }catch(e){
   if(e.name!='NotFoundError'&&!quiet)ov('Could not connect: '+e.message+'. Make sure the ball is switched on (if it was off, plug in USB or put it on the charger), then try again. If you picked a device that isn\'t a SmartFooty, reload the page.');
   if(e.name!='NotFoundError'&&all===true)dev=null;
@@ -540,6 +546,7 @@ function idle(){
  $('pm').textContent=expectGone||'Not connected';$('pdot').className='dot '+(expectGone?'warn':'bad');
  $('psub').innerHTML='';
  $('psub').append(expectGone=='Switched off'?'Plug in USB or put it on the charger to switch it on, then tap Reconnect. ':expectGone?'Tap Reconnect. ':'Tap Connect at the top and pick your ball ('+(DN||'NXTplay_SF_…')+'). ');
+ $('connbar').style.display='';$('cbt').textContent=expectGone?expectGone+'.':'Not connected.';
  if(!dev){const a=document.createElement('a');a.href='#';a.textContent='Not in the list? Show all Bluetooth devices';a.style.color='#9cc2ff';a.onclick=e=>{e.preventDefault();connect(true);};$('psub').append(a);}
 }
 function onGone(){chM=chS=chC=chL=chO=chOS=null;chain=Promise.resolve();rsF=null;calEnd=0;rssiShow();idle();
@@ -584,7 +591,7 @@ async function showLog(){
 // ---- firmware update over Bluetooth (v27+)
 // 2026-12-11m: every update keeps a short log of what happened (packet sizes, restarts, drops, the ball's answers),
 // shown with "Show details" so a failed update can be diagnosed from a screenshot
-let OTALOG=[],otaT0=0,lastSend=0;
+let OTALOG=[],otaT0=0,lastSend=0,otaCancel=false;
 function otaLog(m){OTALOG.push(((performance.now()-otaT0)/1000).toFixed(1).padStart(6)+' s  '+m);if(OTALOG.length>200)OTALOG.splice(1,1);}
 function otaUi(p,txt){$('otab').style.display='block';$('otaf').style.width=(p*100).toFixed(1)+'%';$('otat').textContent=txt;
  if(!/^Sending/.test(txt))otaLog(txt);else if(performance.now()-lastSend>10000){lastSend=performance.now();otaLog(txt);}}
@@ -605,7 +612,7 @@ async function otaStart(f){
  if(img.length<100000||img[0]!=0xE9){ov('That does not look like SmartFooty firmware (.ino.bin).');return;}
  if(!confirm('Install '+f.name+' ('+(img.length/1024).toFixed(0)+' KB) on '+(DN||'the ball')+' over Bluetooth? Keep this page open and the device close. It takes a few minutes.'))return;
  otaRun=true;let ok=false;const t0=performance.now();
- OTALOG=[];otaT0=t0;lastSend=0;$('otad').style.display='none';
+ OTALOG=[];otaT0=t0;lastSend=0;otaCancel=false;$('otad').style.display='';$('otax').style.display='';
  otaLog('Viewer '+$('vv').textContent+' · '+VIEW+' view · ball '+(st.fw||'?')+' · file '+f.name+' '+img.length+' B');
  otaLog('Browser: '+navigator.userAgent);
  try{
@@ -627,7 +634,7 @@ async function otaStart(f){
   // drop it, so motion data arriving mid-transfer means the ball gave up - restart at once instead of sending the
   // rest of the file into the void (03k only found out at the end, then retried at a crawl). The ladder starts with
   // fast unacknowledged 100-byte chunks and only falls back to acknowledged (slow) ones if the ball keeps giving up.
-  const MODES=[{nr:true,b:100,r:4},{nr:true,b:100,r:2},{nr:false,b:100},{nr:false,b:64},{nr:false,b:20}];
+  const MODES=[{nr:true,b:100,r:4},{nr:true,b:100,r:2},{nr:true,b:100,r:1},{nr:false,b:100},{nr:false,b:64},{nr:false,b:20}];
   const SIZES=[240,180,128,100,64,20];
   let si=0,mi=0,good=false,off=0,n=0,drops=0,restarts=0;
   // 03m: pace unacknowledged writes. Chrome on the Mac accepts them as fast as the page can send (768 KB/s was seen)
@@ -657,6 +664,7 @@ async function otaStart(f){
    otaUi(off/img.length,'Sending '+(off/1024).toFixed(0)+' / '+(img.length/1024).toFixed(0)+' KB · '+kbs.toFixed(1)+' KB/s · about '+Math.max(0,Math.round((img.length-off)/1024/Math.max(kbs,0.01)))+' s left · '+curSize()+' B'+(curNr()?' at ≤'+rate.toFixed(1)+' KB/s':'')+(reliable?'':curNr()?' safe mode':' safe mode, acknowledged')+(drops?' · reconnected '+drops+'×':''));};
   const send=async()=>{
    while(off<img.length){
+    if(otaCancel)throw new Error('cancelled');
     try{
      const size=curSize(),nr=curNr(),len=Math.min(size-4,img.length-off),pkt=new Uint8Array(4+len);
      new DataView(pkt.buffer).setUint32(0,off,true);pkt.set(img.subarray(off,off+len),4);
@@ -720,7 +728,7 @@ async function otaStart(f){
   try{await cmd('ota:abort');}catch(_){}
   otaLog('ERROR: '+(e&&e.stack?e.stack.split('\n').slice(0,3).join(' | '):e));
   otaUi(0,'Update failed: '+e.message+'. The ball is still running its previous firmware; you can try again.');
- }finally{otaRun=false;$('otad').style.display='';}
+ }finally{otaRun=false;$('otad').style.display='';$('otax').style.display='none';}
 }
 if(!navigator.bluetooth)link(false,'No Bluetooth here');else link(false,'Connect');
 idle();
