@@ -70,6 +70,27 @@ footer{margin-top:14px;color:var(--mute);font-size:12px;text-align:center}
 #ov button{margin-top:16px}
 #side{display:grid;gap:12px}
 #tabs{display:none}
+/* kicks & handballs card + replay */
+.klast{height:128px}.kt{display:flex;align-items:baseline;gap:10px}.kt b{font-size:26px}.kt span{color:var(--mute);font-size:13px}
+.kstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.kstats div{background:var(--card2);border-radius:12px;padding:8px 10px;min-width:0}.kstats small{display:block;color:var(--mute);font-size:11px}
+.kstats b{font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}.kstats b.sm{font-size:13px;white-space:normal;line-height:1.2;display:block}
+@media(max-width:520px){.kstats{grid-template-columns:1fr 1fr}.klast{height:180px}}
+.kempty{padding-top:8px;line-height:1.5}
+.klist{height:168px;overflow:auto;margin-top:10px;display:grid;gap:6px;align-content:start}
+.kitem{display:grid;grid-template-columns:90px 1fr auto;gap:8px;text-align:left;padding:8px 10px;font-size:13px;background:var(--card2)}
+.kitem span:last-child{color:var(--mute)}
+.rp{position:fixed;inset:0;z-index:7;background:rgba(6,10,20,.92);display:flex;align-items:center;justify-content:center;padding:12px}
+.rp[hidden]{display:none}
+.rpc{width:min(100%,1000px);max-height:calc(100vh - 24px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.rph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.rph b{font-size:22px;margin-right:10px}
+.rpg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}@media(max-width:760px){.rpg{grid-template-columns:1fr}}
+#rpf{display:block;width:100%;height:240px;border-radius:12px}
+canvas.rpt{display:block;width:100%;height:80px;border-radius:8px;background:#0d1424}
+#rpb{display:block;width:220px;height:220px;margin:0 auto}
+.rps{grid-template-columns:1fr 1fr!important;margin-top:8px}.rps .stat b{font-size:16px}.rps .stat i{display:block;margin:0}
+#rptag .lbtn.on{background:var(--blue);color:#fff}
+
 /* step-by-step calibration */
 .wiz{position:fixed;inset:0;z-index:7;background:rgba(6,10,20,.9);display:flex;align-items:center;justify-content:center;padding:16px}
 .wiz[hidden]{display:none}
@@ -214,6 +235,10 @@ body.mobile footer{margin-top:10px}
 <g id="cmpn" style="display:none"><polygon points="0,-80 -10,0 10,0" fill="#e5484d"/><polygon points="0,80 -10,0 10,0" fill="#c9d2e6"/>
 <circle r="9" fill="#0d1424" stroke="#eef2fb" stroke-width="3"/></g></svg></div>
 <div class="read"><b id="cmph">–</b><div class="sub l2" id="cmps">Needs ball firmware v39</div></div></section>
+<section class="card" id="cKick" data-tab="live"><h2>Kicks &amp; handballs <span id="kcount" style="text-transform:none"></span></h2>
+<div id="klast" class="klast"></div>
+<div class="btnrow"><button class="p" id="kreplay" onclick="rpOpen(0)" style="flex:1">Replay</button><button class="lbtn" onclick="kClear()">Clear all</button></div>
+<div class="klist" id="klist"></div></section>
 <section class="card" id="cChart" data-tab="live"><h2>Live · last 20 s</h2>
 <div class="chart"><div class="ct"><span>Acceleration</span><span><b id="cgv">–</b> g</span></div><canvas id="cg"></canvas></div>
 <div class="chart"><div class="ct"><span>Movement <small style="opacity:.7">(gravity removed)</small></span><span><b id="clv">–</b> g</span></div><canvas id="cl"></canvas></div>
@@ -257,7 +282,7 @@ body.mobile footer{margin-top:10px}
 <input type="file" id="fwfile" accept=".bin" style="display:none" onchange="otaStart(this.files[0]);this.value=''">
 <div id="otab" style="display:none;margin-top:10px"><div style="height:10px;background:var(--card2);border-radius:6px;overflow:hidden"><div id="otaf" style="height:100%;width:0;background:var(--green)"></div></div><div class="sub" id="otat" style="margin-top:6px"></div><div class="btnrow"><button class="s" id="otad" style="display:none" onclick="otaDetails()">Show details</button><button class="s" id="otax" style="display:none;color:#ffb3b5;border-color:#6b2328" onclick="otaCancel=true">Cancel update</button></div></div></section>
 </div></div>
-<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11z7</div><div style="margin-top:6px"><button class="s" id="vswitch" onclick="setView(VIEW=='mobile'?'desktop':'mobile')">Switch view</button></div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
+<footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11z8</div><div style="margin-top:6px"><button class="s" id="vswitch" onclick="setView(VIEW=='mobile'?'desktop':'mobile')">Switch view</button></div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
 <nav id="tabs"><button data-t="live" onclick="setTab('live')">Live</button><button data-t="power" onclick="setTab('power')">Power</button><button data-t="device" onclick="setTab('device')">Device</button></nav>
 <div id="find" class="find" hidden>
 <div class="ftop"><small>FINDING</small><b id="fname">Your ball</b></div>
@@ -284,6 +309,20 @@ body.mobile footer{margin-top:10px}
 <div class="wizs" id="wizs"></div>
 <div class="wizb"><button class="lbtn" id="wizback" onclick="wizGo(-1)">Back</button><button class="lbtn" id="wizskip" onclick="wizGo(1,true)">Skip</button><button class="p" id="wiznext" onclick="wizGo(1)">Next</button></div>
 </div></div>
+<div id="rp" class="rp" hidden><div class="rpc">
+<div class="rph"><div><b id="rpt">–</b><span class="sub" id="rpw"></span></div><button class="s" onclick="rpClose()">Close</button></div>
+<div class="rpg">
+<div class="rpl"><canvas id="rpf"></canvas>
+<div class="ct"><span>Impact / acceleration</span><span id="rpph"></span></div><canvas id="rpa" class="rpt"></canvas>
+<div class="ct"><span>Spin (rev/s)</span><span></span></div><canvas id="rpsp" class="rpt"></canvas>
+<div class="btnrow" style="align-items:center"><button class="p" id="rpplay" onclick="rpToggle()">Pause</button>
+<select onchange="rpSpd=+this.value"><option value="0.25">¼ speed</option><option value="0.5" selected>½ speed</option><option value="1">Real time</option></select>
+<input type="range" id="rpscrub" oninput="rpScrub(+this.value)" style="flex:1;min-width:120px"><span class="sub" id="rptime" style="min-width:56px;text-align:right">0.00 s</span></div></div>
+<div class="rpr"><canvas id="rpb" width="220" height="220"></canvas>
+<div class="stats rps" id="rps"></div>
+<div class="btnrow" id="rptag"><button class="lbtn" onclick="rpTag('Kick')">Kick</button><button class="lbtn" onclick="rpTag('Handball')">Handball</button><button class="lbtn" onclick="rpTag('Toss')">Toss</button><button class="lbtn" style="color:#ffb3b5" onclick="rpDel()">Delete</button></div>
+<div class="sub" style="font-size:12px;margin-top:6px">Height comes from the hang time; the ball can't measure distance. Tap the right type if it guessed wrong.</div></div>
+</div></div></div>
 <div id="ov"><div><div id="ovt"></div><button class="s" onclick="ovHide()">Dismiss</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -300,11 +339,11 @@ let setView;setView=function(v){VIEW=v;document.body.classList.remove('mobile','
  try{if(v==detectView())localStorage.removeItem('view');else localStorage.setItem('view',v);}catch(e){}};
 function layout(){
  const grid=document.querySelector('.grid'),side=$('side'),o=$('orient');
- const order=['cMot','cState','cComp','cChart','cBat','cDist','cPow','cFw','cCal'];
+ const order=['cMot','cState','cComp','cKick','cChart','cBat','cDist','cPow','cFw','cCal'];
  if(VIEW=='desktop'){
   const mk=id=>{let c=$(id);if(!c){c=document.createElement('div');c.id=id;c.className='col';}return c;};
   const L=mk('colL'),C=mk('colC'),R=mk('colR');
-  grid.append(L,C,R);L.append($('cMot'),$('cState'),$('cComp'));C.append(o,$('cChart'));R.append($('cPow'),$('cBat'),$('cDist'),$('cCal'),$('cFw'));side.style.display='none';
+  grid.append(L,C,R);L.append($('cMot'),$('cState'),$('cComp'));C.append(o,$('cKick'),$('cChart'));R.append($('cPow'),$('cBat'),$('cDist'),$('cCal'),$('cFw'));side.style.display='none';
  }else{
   grid.prepend(o);grid.append(side);side.style.display='';order.forEach(id=>side.append($(id)));
   ['colL','colC','colR'].forEach(id=>{const c=$(id);if(c)c.remove();});
@@ -446,16 +485,10 @@ function paint(pu,pv,pl,PHIL){
  return RED.slice();
 }
 let lastDraw=0,lastKey='';
-function draw(){
- // 03i: the ray-traced ball is heavy. Redraw only when the orientation changed, at most ~30 times a second, and not
- // at all during a firmware update, so the phone keeps time for Bluetooth.
- const room=roomDm();
- const key=q.join()+'|'+ref.join()+'|'+AX+'|'+(Dm?Dm[0].join():'')+'|'+(LB?LB.join():'')+'|'+(room?room[0].join():''),now=performance.now();
- if(otaRun||findOn||document.hidden||now-lastDraw<33||key==lastKey){requestAnimationFrame(draw);return;}
- lastDraw=now;lastKey=key;
- const Q=room?q:mul(ref,q),[w,x,y,z]=Q;
- const Rq=qm(Q),R=mm(room||Dm||defaultView(),Rq);                       // zeroed: through the "laces up, away from you" view
- const lb=LB||(()=>{const v=[0,0,0];v[(AX+1)%3]=-1;return v})();
+// the ball ray-traced into any canvas (the live view, and the replay); R = ball axes -> screen view
+function renderTo(cnv,R,lbIn){
+ const N=cnv.width,cc=cnv.getContext('2d');if(!cnv._img||cnv._img.width!=N)cnv._img=cc.createImageData(N,N);const D=cnv._img.data;
+ const lb=lbIn||LB||(()=>{const v=[0,0,0];v[(AX+1)%3]=-1;return v})();
  const ra=[SA,SA,SA];ra[AX]=LA;const U=(AX+1)%3,V=(AX+2)%3;
  const PHIL=Math.atan2(lb[V],lb[U]);
  // body-frame image of the world ray direction (0,1,0) and of the screen axes
@@ -509,7 +542,18 @@ function draw(){
    const sh=(0.28+0.82*dif)*(lace?1:0.9+0.1*shade);
    D[k]=Math.min(255,r*sh+255*spec+40*rim);D[k+1]=Math.min(255,g*sh+235*spec+45*rim);D[k+2]=Math.min(255,b*sh+220*spec+70*rim);D[k+3]=255;
   }}
- cx.putImageData(img,0,0);
+ cc.putImageData(cnv._img,0,0);}
+function draw(){
+ // 03i: the ray-traced ball is heavy. Redraw only when the orientation changed, at most ~30 times a second, and not
+ // at all during a firmware update, so the phone keeps time for Bluetooth.
+ const room=roomDm();
+ const key=q.join()+'|'+ref.join()+'|'+AX+'|'+(Dm?Dm[0].join():'')+'|'+(LB?LB.join():'')+'|'+(room?room[0].join():''),now=performance.now();
+ if(otaRun||findOn||document.hidden||now-lastDraw<33||key==lastKey){requestAnimationFrame(draw);return;}
+ lastDraw=now;lastKey=key;
+ const Q=room?q:mul(ref,q),[w,x,y,z]=Q;
+ const Rq=qm(Q),R=mm(room||Dm||defaultView(),Rq);                       // zeroed: through the "laces up, away from you" view
+ const lb=LB||(()=>{const v=[0,0,0];v[(AX+1)%3]=-1;return v})();
+ renderTo(cv,R,lb);
  const d=180/Math.PI;
  if(Dm||room){                                            // zeroed / room: angles as you see them
   const f=mv(R,LONG||(()=>{const v=[0,0,0];v[AX]=1;return v;})()),L=mv(R,lb),fu=-f[1];
@@ -602,7 +646,7 @@ const RSH=[];
 const rsDist=r=>Math.pow(10,(REF-r)/(10*PLN));
 const fmtDist=d=>'≈ '+(d<1?Math.max(10,Math.round(d*100/10)*10)+' cm':d<10?d.toFixed(1)+' m':Math.round(d)+' m');
 // ---- v39 sensor extras (2026-12-11y): calibration, motion state, compass heading, room-aligned view
-let XS=null,VMODE='zero',extAt=0;try{const m=localStorage.getItem('vmode');if(m)VMODE=m;}catch(e){}
+let XS=null,VMODE='zero',extAt=0,movingAt=-1e9;try{const m=localStorage.getItem('vmode');if(m)VMODE=m;}catch(e){}
 const ACCW=['Unreliable','Low','Medium','High'],MSW=['Still','Held','Moving','In the air'],MSC=['','b','a','g'];
 const compassWord=h=>['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round(h/22.5)%16];
 function setVmode(m){
@@ -741,6 +785,125 @@ function wizShow(){
  $('wizback').style.visibility=wizStep>0&&wizStep<4?'visible':'hidden';
  $('wizskip').style.visibility=wizStep>=1&&wizStep<=3&&!ok?'visible':'hidden';
  $('wiznext').textContent=wizStep==0?'Start':wizStep==4?'Done':'Next';$('wiznext').disabled=!ok;$('wiznext').style.opacity=ok?1:.45;}
+// ---- kicks, handballs and tosses (2026-12-11z8): found in the live stream, saved, and replayed.
+// Timing comes from the ball's packet counter (one every 20 ms), not from when packets arrive, so hang time is good
+// to about +/-0.02 s even if Bluetooth delivers in bursts. In the air = the ball's "in the air" state (v39+), or |a|
+// below 0.35 g on older firmware. The launch is the biggest impact just before the flight, the catch / landing the
+// first impact after it. Kick / handball / toss from the launch impact (a kick goes past the 8 g sensor limit).
+const KB=[];let kbN=null,kbSeq=null,kAir=null,kEnd=null,EVTS=[],rpEv=null;
+try{const v=JSON.parse(localStorage.getItem('kicks2')||'[]');if(Array.isArray(v))EVTS=v;}catch(e){}
+const qmul=(a,b)=>mul(a,b);
+function kbPush(seq,e){
+ if(kbSeq!=null){let d=(seq-kbSeq+65536)%65536;if(d==0)return;if(d>1500){KB.length=0;kAir=null;kEnd=null;kbN=null;}else kbN+=d;}
+ if(kbN==null)kbN=0;kbSeq=seq;e.n=kbN;e.ta=performance.now();KB.push(e);
+ while(KB.length&&kbN-KB[0].n>600)KB.shift();                              // keep 12 s
+ const air=e.ms!=null?e.ms==3:e.g<0.35;
+ if(air){if(kAir==null)kAir=e.n;kEnd=null;}
+ else if(kAir!=null&&kEnd==null)kEnd=e.n;
+ if(kAir!=null&&kEnd!=null&&kbN-kEnd>=40){const a=kAir,b=kEnd;kAir=null;kEnd=null;kFinish(a,b);}
+ if(kAir!=null&&kbN-kAir>400)kAir=null;                                    // 8 s "in the air": not a flight
+}
+const kAt=n=>{for(let i=KB.length-1;i>=0;i--)if(KB[i].n<=n)return KB[i];return KB[0];};
+// seconds per packet: nominally 20 ms, measured from arrival times over the last 12 s (the ball's loop and Bluetooth
+// can stretch it a little, and that would scale every time and spin)
+function kPer(){const a=KB[0],b=KB[KB.length-1];if(!a||b.n-a.n<250)return 0.02;const p=(b.ta-a.ta)/1000/(b.n-a.n);return Math.max(0.018,Math.min(0.03,p));}
+let KPER=0.02;
+function kSpin(rows){                                                       // body-frame angular velocity from the quaternions
+ const W=[];
+ for(let i=1;i<rows.length;i++){const a=rows[i-1],b=rows[i],dt=(b.n-a.n)*KPER;if(dt<=0||dt>0.15)continue;
+  let d=qmul([a.q[0],-a.q[1],-a.q[2],-a.q[3]],b.q);if(d[0]<0)d=d.map(v=>-v);
+  const vn=Math.hypot(d[1],d[2],d[3]);if(vn<1e-6){W.push([0,0,0]);continue;}
+  const ang=2*Math.atan2(vn,d[0]);W.push([d[1]/vn*ang/dt,d[2]/vn*ang/dt,d[3]/vn*ang/dt]);}
+ return W;}
+function kFinish(a,b){
+ KPER=kPer();
+ const flight=KB.filter(e=>e.n>=a&&e.n<=b);if(flight.length<5)return;
+ let L=a,lp=0;for(const e of KB)if(e.n>=a-20&&e.n<=a+1&&e.pk>lp){lp=e.pk;L=e.n;}
+ if(lp<2.2)L=a;
+ let C=b;for(const e of KB)if(e.n>b&&e.n<=b+25&&e.pk>=1.6){C=e.n;break;}
+ const hang=(C-L)*KPER;if(hang<0.3||hang>8)return;
+ const W=kSpin(flight);let mx=0,my=0,mz=0,sp=0;const ref0=W.find(w=>Math.hypot(...w)>1)||[1,0,0];
+ for(const w of W){const s=Math.hypot(...w);if(s<1)continue;const sg=w[0]*ref0[0]+w[1]*ref0[1]+w[2]*ref0[2]<0?-1:1;mx+=sg*w[0];my+=sg*w[1];mz+=sg*w[2];sp+=s;}
+ const nW=W.filter(w=>Math.hypot(...w)>=1).length,rps=nW?sp/nW/(2*Math.PI):0,mn=Math.hypot(mx,my,mz)||1;
+ const lg=[0,0,0];lg[AX]=1;const along=Math.abs((mx*lg[0]+my*lg[1]+mz*lg[2])/mn),steady=nW?mn/sp:0;
+ const stype=rps<0.4?'Barely spinning':along>0.85?'Spiral (torpedo)':along<0.45?'End over end':'Tilted spin';
+ const pre=kAt(L-1),Rp=qm(pre.q),nose=[Rp[0][0]*lg[0]+Rp[0][1]*lg[1]+Rp[0][2]*lg[2],Rp[1][0]*lg[0]+Rp[1][1]*lg[1]+Rp[1][2]*lg[2],Rp[2][0]*lg[0]+Rp[2][1]*lg[1]+Rp[2][2]*lg[2]];
+ const tilt=Math.abs(Math.asin(Math.max(-1,Math.min(1,nose[2]))))*180/Math.PI;
+ const type=lp>=7.5&&hang>=0.8?'Kick':lp>=2.6?'Handball':'Toss';
+ const rows=KB.filter(e=>e.n>=L-25&&e.n<=C+25),Wr=kSpin(rows);
+ const room=roomDm(),view=room||Dm||defaultView(),rf=room?[1,0,0,0]:ref.slice();
+ const ev={id:Date.now(),at:Date.now(),type,auto:type,hang:+hang.toFixed(2),height:+(9.81*hang*hang/8).toFixed(1),rps:+rps.toFixed(1),stype,
+  steady:+steady.toFixed(2),tilt:Math.round(tilt),impact:+lp.toFixed(1),lost:rows.length<(rows.length?rows[rows.length-1].n-rows[0].n+1:0)*0.8,
+  view,ref:rf,ax:AX,lb:(LB||laceDefault()).slice(),
+  s:rows.map((e,i)=>({t:+((e.n-L)*KPER).toFixed(2),q:e.q.map(v=>+v.toFixed(4)),g:e.g,pk:e.pk,ms:e.ms,w:+(i&&Wr[i-1]?Math.hypot(...Wr[i-1])/(2*Math.PI):0).toFixed(2)}))};
+ EVTS.unshift(ev);if(EVTS.length>20)EVTS.length=20;kSave();kShow();
+ if(navigator.vibrate)try{navigator.vibrate(40);}catch(e){}}
+function kSave(){try{localStorage.setItem('kicks2',JSON.stringify(EVTS));}catch(e){}}
+const kAgo=t=>{const s=Math.round((Date.now()-t)/1000);return s<60?s+' s ago':s<3600?Math.round(s/60)+' min ago':Math.round(s/3600)+' h ago';};
+function kShow(){
+ const e=EVTS[0];
+ $('klast').innerHTML=e?'<div class="kt"><b>'+e.type+'</b><span>'+kAgo(e.at)+(e.lost?' · signal dropped, times approximate':'')+'</span></div>'+
+  '<div class="kstats"><div><small>Hang time</small><b>'+e.hang.toFixed(2)+' s</b></div><div><small>Height</small><b>≈ '+e.height+' m</b></div>'+
+  '<div><small>Spin</small><b>'+e.rps+' rev/s</b></div><div><small>Spin type</small><b class="sm">'+e.stype+'</b></div></div>'
+  :'<div class="sub kempty">Kick, handball or toss the ball within about 15 m of this device. Each one shows up here with its hang time and spin, and a replay.</div>';
+ $('kreplay').style.visibility=e?'visible':'hidden';
+ $('klist').innerHTML=EVTS.slice(1,7).map((v,i)=>'<button class="kitem" onclick="rpOpen('+(i+1)+')"><span>'+v.type+'</span><span>'+v.hang.toFixed(2)+' s · '+v.rps+' rev/s</span><span>'+kAgo(v.at)+'</span></button>').join('');
+ $('kcount').textContent=EVTS.length?EVTS.length+' saved':'';}
+function kClear(){if(!EVTS.length||!confirm('Delete all saved kicks and handballs?'))return;EVTS=[];kSave();kShow();}
+setInterval(()=>{if(EVTS.length&&!document.hidden)kShow();},15000);
+// ---- replay
+let rpT=0,rpPlay=true,rpLast=0,rpRaf=0,rpSpd=0.5,rpHold=0;
+function rpOpen(i){rpEv=EVTS[i];if(!rpEv)return;$('rp').hidden=false;rpT=rpEv.s[0].t;rpPlay=true;rpLast=performance.now();rpHold=0;rpInfo();cancelAnimationFrame(rpRaf);rpRaf=requestAnimationFrame(rpFrame);}
+function rpClose(){$('rp').hidden=true;cancelAnimationFrame(rpRaf);rpEv=null;lastKey='';}
+function rpTag(t){if(!rpEv)return;rpEv.type=t;kSave();kShow();rpInfo();}
+function rpDel(){if(!rpEv||!confirm('Delete this one?'))return;EVTS=EVTS.filter(e=>e!==rpEv);kSave();kShow();rpClose();}
+function rpInfo(){const e=rpEv;
+ $('rpt').textContent=e.type;$('rpw').textContent=new Date(e.at).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'})+(e.lost?' · signal dropped during it: times approximate':'');
+ $('rps').innerHTML=[['Hang time',e.hang.toFixed(2)+' s','launch to catch'],['Peak height','≈ '+e.height+' m','from hang time'],['Spin',e.rps+' rev/s',e.stype],
+  ['Spin axis',e.steady>=0.9?'Steady':e.steady>=0.7?'Some wobble':'Wobbly','how still the spin axis was'],['At contact',e.tilt+'° from level','ball angle when struck'],
+  ['Impact',e.impact>=7.9?'8 g + (clipped)':e.impact+' g',e.impact>=7.9?'past the sensor limit':'launch impact']]
+  .map(([a,b,c])=>'<div class="stat"><small>'+a+'</small><b>'+b+'</b><i>'+c+'</i></div>').join('');
+ document.querySelectorAll('#rptag button').forEach(b=>b.className='lbtn'+(b.textContent==e.type?' on':''));}
+function rpAt(t){const S=rpEv.s;let i=0;while(i<S.length-1&&S[i+1].t<=t)i++;const a=S[i],b=S[Math.min(i+1,S.length-1)],f=b.t>a.t?Math.max(0,Math.min(1,(t-a.t)/(b.t-a.t))):0;
+ let qb=b.q;if(a.q[0]*qb[0]+a.q[1]*qb[1]+a.q[2]*qb[2]+a.q[3]*qb[3]<0)qb=qb.map(v=>-v);
+ const qq=a.q.map((v,k)=>v+(qb[k]-v)*f),n=Math.hypot(...qq);return {a,q:qq.map(v=>v/n),i};}
+function rpFrame(now){
+ if(!rpEv)return;const e=rpEv,S=e.s,t0=S[0].t,t1=S[S.length-1].t,dt=(now-rpLast)/1000;rpLast=now;
+ if(rpPlay){if(rpT>=t1){rpHold+=dt;if(rpHold>1.2){rpT=t0;rpHold=0;}}else rpT=Math.min(t1,rpT+dt*rpSpd);}
+ const {a,q:qq}=rpAt(rpT);
+ const c=$('rpb');renderTo(c,mm(e.view,qm(mul(e.ref,qq))),e.lb);
+ rpFlight();rpTrace('rpa','pk',9,'g',8);rpTrace('rpsp','w',Math.max(2,Math.ceil(Math.max(...S.map(x=>x.w))+0.5)),'rev/s');
+ $('rptime').textContent=rpT.toFixed(2)+' s';$('rpscrub').min=Math.round(t0*100);$('rpscrub').max=Math.round(t1*100);$('rpscrub').value=Math.round(rpT*100);
+ $('rpph').textContent=rpT<0?'Before':rpT<=e.hang?'In the air':'After';
+ rpRaf=requestAnimationFrame(rpFrame);}
+function rpFit(c){const d=devicePixelRatio||1,w=c.offsetWidth,h=c.offsetHeight;if(c.width!=Math.round(w*d)||c.height!=Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}
+ const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return [x,w,h];}
+// height against time: a parabola through launch and catch, peak g T^2 / 8 (the ball can't measure distance)
+function rpFlight(){
+ const e=rpEv,[x,W,H]=rpFit($('rpf')),S=e.s,t0=S[0].t,t1=S[S.length-1].t,T=e.hang,Hm=e.height,top=Math.max(1,Math.ceil(Hm*1.15));
+ const pad={l:40,r:12,t:16,b:24},pw=W-pad.l-pad.r,ph=H-pad.t-pad.b,X=t=>pad.l+pw*(t-t0)/(t1-t0),Y=z=>pad.t+ph*(1-z/top);
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#16285a');g.addColorStop(1,'#0b1430');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.font='11px system-ui,sans-serif';x.fillStyle='#8b98b8';x.strokeStyle='rgba(139,152,184,.18)';x.lineWidth=1;
+ const step=top>12?4:top>6?2:1;for(let z=0;z<=top;z+=step){x.beginPath();x.moveTo(pad.l,Y(z));x.lineTo(W-pad.r,Y(z));x.stroke();x.textAlign='right';x.fillText(z+' m',pad.l-6,Y(z)+4);}
+ x.textAlign='center';for(let s=Math.ceil(t0*2)/2;s<=t1;s+=T>3?1:0.5)x.fillText(s.toFixed(1)+' s',X(s),H-7);
+ const z=t=>t<0||t>T?0:4*Hm*(t/T)*(1-t/T);
+ x.setLineDash([4,5]);x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=2;x.beginPath();for(let t=t0;t<=t1;t+=0.02)t==t0?x.moveTo(X(t),Y(z(t))):x.lineTo(X(t),Y(z(t)));x.stroke();x.setLineDash([]);
+ x.strokeStyle='#f0a92e';x.lineWidth=3;x.beginPath();for(let t=t0;t<=rpT;t+=0.02)t==t0?x.moveTo(X(t),Y(z(t))):x.lineTo(X(t),Y(z(t)));x.stroke();
+ x.fillStyle='#ff8a8d';x.font='600 11px system-ui,sans-serif';x.textAlign='left';x.fillText(e.type=='Kick'?'Kick':e.type=='Handball'?'Handball':'Release',X(0)+6,Y(0)-6);
+ if(rpT>=T){x.fillStyle='#7ee2a8';x.textAlign='right';x.fillText('Caught / landed · '+T.toFixed(2)+' s',X(T)-6,Y(0)-6);}
+ if(rpT>=T/2){x.fillStyle='#ffd38a';x.textAlign='center';x.fillText('≈ '+Hm+' m',X(T/2),Y(Hm)-8);}
+ x.fillStyle='#d01e1c';x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.ellipse(X(rpT),Y(z(rpT)),11,7,0,0,7);x.fill();x.stroke();}
+function rpTrace(id,key,mx,unit,lim){
+ const e=rpEv,[x,W,H]=rpFit($(id)),S=e.s,t0=S[0].t,t1=S[S.length-1].t,pad={l:30,r:8,t:8,b:14},pw=W-pad.l-pad.r,ph=H-pad.t-pad.b;
+ const X=t=>pad.l+pw*(t-t0)/(t1-t0),Y=v=>pad.t+ph*(1-Math.min(v,mx)/mx);
+ x.fillStyle='rgba(47,191,113,.10)';x.fillRect(X(0),pad.t,X(e.hang)-X(0),ph);
+ x.strokeStyle='#22304f';x.fillStyle='#8b98b8';x.font='10px system-ui,sans-serif';x.textAlign='right';
+ for(const f of [0,0.5,1]){const yy=pad.t+ph*(1-f);x.beginPath();x.moveTo(pad.l,yy);x.lineTo(W-pad.r,yy);x.stroke();x.fillText(+(mx*f).toFixed(1),pad.l-4,yy+3);}
+ if(lim){x.strokeStyle='rgba(229,72,77,.7)';x.setLineDash([4,4]);x.beginPath();x.moveTo(pad.l,Y(lim));x.lineTo(W-pad.r,Y(lim));x.stroke();x.setLineDash([]);}
+ x.strokeStyle='#3b82f6';x.lineWidth=1.6;x.beginPath();S.forEach((p,i)=>i?x.lineTo(X(p.t),Y(p[key]||0)):x.moveTo(X(p.t),Y(p[key]||0)));x.stroke();
+ x.strokeStyle='#eef2fb';x.lineWidth=1;x.beginPath();x.moveTo(X(rpT),pad.t);x.lineTo(X(rpT),pad.t+ph);x.stroke();}
+function rpScrub(v){rpT=v/100;rpPlay=false;$('rpplay').textContent='Play';}
+function rpToggle(){rpPlay=!rpPlay;$('rpplay').textContent=rpPlay?'Pause':'Play';if(rpPlay&&rpEv&&rpT>=rpEv.s[rpEv.s.length-1].t)rpT=rpEv.s[0].t;}
 // ---- find my ball (2026-12-11v), like the iPhone's "Finding" screen: an arrow and the distance.
 // Bluetooth can't tell direction by itself (iPhones use ultra-wideband for that). But your body blocks the signal, so
 // it is strongest when you face the ball. Turning slowly in a circle, the phone's compass heading is paired with the
@@ -1063,9 +1226,14 @@ function onMotion(ev){
   const c=v.getUint8(21),hd=u16(24),yo=i16(26),er=u16(30);
   XS={ca:[c&3,(c>>2)&3,(c>>4)&3,(c>>6)&3],ms:v.getUint8(22),girv:!!(v.getUint8(23)&1),dcd:!!(v.getUint8(23)&2),
    hd:hd==0xFFFF?null:hd/10,yo:yo==-32768?null:yo/10,lin:u16(28)/100,err:er==0xFFFF?null:er/10,t:performance.now()};
+  // 11z8: the ball's "moving" line (0.15 g / 60 deg/s) caught ordinary handling. Moving now needs 1 g of movement
+  // or 300 deg/s of spin, and lasts 0.6 s after it; anything gentler that isn't still or in the air is Held.
+  const nowM=performance.now();if(XS.lin>=1||mo.sp>=300)movingAt=nowM;
+  XS.msRaw=XS.ms;if(XS.ms==1||XS.ms==2)XS.ms=nowM-movingAt<600?2:1;
   msTrack(XS.ms);if(XS.t-extAt>250){extAt=XS.t;extShow();}}
  const v2=v.byteLength>=32&&v.getUint8(20)>=2;
  HIST.push({t:lastMotionAt,g:mo.g,s:mo.s,lin:v2?XS.lin:null,ms:v2?XS.ms:null});
+ kbPush(u16(0),{q:q.slice(),g:mo.g,pk:mo.pk,sp:mo.sp,ms:v2?XS.msRaw:null});
  if(v2){$('clv').textContent=XS.lin.toFixed(2);$('cmsv').textContent=MSW[XS.ms]||'–';}$('cgv').textContent=mo.g.toFixed(2);$('csv').textContent=mo.s.toFixed(0);
  if(mo.hz>0&&prevHz==0)needAuto=true;                    // IMU (re)started: its heading starts afresh
  prevHz=mo.hz;
@@ -1095,7 +1263,7 @@ function idle(){
  $('psub').append(expectGone=='Switched off'?'Plug in USB or put it on the charger to switch it on, then tap Reconnect. ':expectGone?'Tap Reconnect. ':'Tap Connect at the top and pick your ball ('+(DN||'NXTplay_SF_…')+'). ');
  if(!dev)$('psub').append('Not in the list? Use ▾ next to Connect.');
 }
-function onGone(){chM=chS=chC=chL=chO=chOS=null;chain=Promise.resolve();rsF=null;calEnd=0;rssiShow();idle();findShow();
+function onGone(){kbSeq=null;kAir=null;kEnd=null;chM=chS=chC=chL=chO=chOS=null;chain=Promise.resolve();rsF=null;calEnd=0;rssiShow();idle();findShow();
  if(userDisc){userDisc=false;return;}
  if(!otaRun)autoReconnect();                               // a firmware update reconnects by itself
 }
@@ -1378,5 +1546,5 @@ async function otaStart(f){
 }
 if(!navigator.bluetooth)link(false,'No Bluetooth here');else link(false,'Connect');
 idle();
-draw();
+draw();kShow();
 </script></body></html>
