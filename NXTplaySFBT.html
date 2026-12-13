@@ -1296,7 +1296,7 @@ body.mobile .wrap #orient .tools label select{min-width:0;width:100%}
 <section id="replays" class="screen stack"></section>
 <section id="settingsPage" class="screen stack">
 <div class="bar deviceTitle"><h1>Device</h1><button data-do="returnView" aria-label="Close device settings">✕</button></div><div class="box stack"><div class="bar"><h3 style="overflow-wrap:anywhere;min-width:0" id="deviceName">SmartFooty</h3><small id="devStatus"></small></div>
-<div class="half"><button class="main" id="connectButton"></button><button id="chooseBall" onclick="pickAll()">Choose device</button></div>
+<button class="main full" hidden id="deviceWake" onclick="wakeNow()">Wake ball</button><div class="half"><button class="main" id="connectButton"></button><button id="chooseBall" onclick="pickAll()">Choose device</button></div>
 <div class="hint" id="deviceHelp"></div></div>
 <div class="box stack">
 <label class="bar">Appearance<select id="appearance"><option>Dark</option><option>Daylight</option><option>Automatic</option></select></label>
@@ -2143,8 +2143,14 @@ function useBall(d){
  if(dev)dev.addEventListener('gattserverdisconnected',onGone);
 }
 // Standby still has a command channel. Only act on a fresh power reading.
-let wakePlan=null,manualSleep=null,retryTimer=0,retries=0;
-function sameBall(a,b){return !!a&&!!b&&(a===b||!!a.id&&a.id===b.id)}
+let wakePlan=null,offerPicker=false,retryTimer=0,retries=0;
+// Manual Sleep cancels this connection's wake request. A new link or a
+// return to the foreground starts a new check using fresh power data.
+function readPowerStatus(value){
+ const data=JSON.parse(new TextDecoder().decode(value));
+ if(data.pm==='asleep'||data.pm==='sleep')data.pm='standby';
+ return data;
+}
 function beginWake(){
  wakePlan={target:dev,attempts:0,next:0,until:Date.now()+30000};
 }
@@ -2152,7 +2158,7 @@ function waking(){return !!wakePlan&&wakePlan.attempts>0&&Date.now()<wakePlan.ne
 async function checkStandby(power){
  const plan=wakePlan;
  if(!plan||!power||!connected()||plan.target!==dev)return;
- if(power!=='standby'||Date.now()>plan.until||otaRun||quiet||userDisc||sameBall(manualSleep,dev)){
+ if(power!=='standby'||Date.now()>plan.until||otaRun||quiet||userDisc){
   wakePlan=null;return
  }
  if(document.hidden||Date.now()<plan.next)return;
@@ -2166,7 +2172,7 @@ async function checkStandby(power){
 }
 async function wakeNow(){
  if(!connected()||connBusy||otaRun||st.pm!=='standby'||waking())return;
- manualSleep=null;beginWake();await checkStandby(st.pm)
+ beginWake();await checkStandby(st.pm)
 }
 // A slow advertising interval can delay restoration. Do not invoke the picker here.
 function retryRestore(){
@@ -2181,7 +2187,7 @@ function retryRestore(){
 // Look up permission in advance. Never open a chooser without a tap.
 async function restoreBall(){
  if(document.hidden||!navigator.bluetooth||!hasBall()||dev||userDisc||lookingUp||connBusy||otaRun)return;
- if(typeof navigator.bluetooth.getDevices!=='function'){connectionNote='Confirm your ball in the Bluetooth list.';return}
+ if(typeof navigator.bluetooth.getDevices!=='function'){offerPicker=true;connectionNote='Browser permission required. Select your saved ball.';return}
  const ticket=++lookupVersion;
  lookingUp=true;connectionNote='';link(false,'Checking…');
  let timer;
@@ -2194,9 +2200,12 @@ async function restoreBall(){
    useBall(matches[0]);
    lookingUp=false;
    await connect(false,true);
-  }else {connectionNote='Confirm your ball in the Bluetooth list.';if(!matches.length)retryRestore()}
+  }else {
+   connectionNote=matches.length?'Multiple saved matches. Select your ball.':devices.length?'Saved ID unavailable. Select your ball.':'No authorised balls returned. Select your ball.';
+   if(!matches.length)retryRestore();else offerPicker=true;
+  }
  }catch{
-  if(ticket===lookupVersion)connectionNote='Confirm your ball in the Bluetooth list.';
+  if(ticket===lookupVersion){connectionNote='Browser access unavailable. Select your ball.';offerPicker=true}
  }finally{
   clearTimeout(timer);
   if(ticket===lookupVersion){lookingUp=false;if(!connected()&&!connBusy)idle()}
@@ -2212,6 +2221,17 @@ async function connect(all=false,automatic=false){
  clearTimeout(retryTimer);retryTimer=0;
  if(!automatic&&!quiet)retries=0;
  const silent=automatic||quiet;
+ if(!silent&&!all&&!dev&&hasBall()&&!offerPicker&&typeof navigator.bluetooth?.getDevices==='function'){
+  // Permissions can reappear after the ball starts advertising. A separate tap
+  // is required for requestDevice if the browser still needs a selection.
+  if(lookingUp)return;
+  userDisc=false;
+  await restoreBall();
+  if(!dev&&!connBusy&&!lookingUp&&!document.hidden){
+   clearTimeout(retryTimer);retryTimer=0;offerPicker=true;
+  }
+  return;
+ }
  if(!navigator.bluetooth){if(!silent)ov('Open SmartFooty over HTTPS in a Bluetooth browser such as Bluefy.');return}
  if(silent&&(userDisc||!dev||(connected()&&chM)))return;
  if(connected()&&!all&&!silent){
@@ -2255,14 +2275,14 @@ async function connect(all=false,automatic=false){
   if(chM.removeEventListener)chM.removeEventListener('characteristicvaluechanged',onMotion);chM.addEventListener('characteristicvaluechanged',onMotion);
   chain=Promise.resolve();                                 // a fresh link starts with an empty queue
   // Some sleeping sensors cannot subscribe until the wake command has arrived.
-  if(!silent)manualSleep=null;
+  offerPicker=false;
   wakePlan=null;
-  if(!otaRun&&!quiet&&!sameBall(dev,manualSleep)){
+  if(!otaRun&&!quiet){
    beginWake();
    const statusChannel=chS;
    try{
     const value=await gatt(()=>statusChannel.readValue(),3000);
-    const fresh=JSON.parse(new TextDecoder().decode(value));
+    const fresh=readPowerStatus(value);
     if(connected()&&statusChannel===chS&&fresh.pm){st=fresh;await checkStandby(fresh.pm)}
    }catch{} // statusLoop retries a missing first reading
   }
@@ -2407,7 +2427,7 @@ let loopId=0;
 async function statusLoop(){
  const me=++loopId;                                        // a reconnect starts a new loop; the old one stops
  while(connected()&&me==loopId){
-  if(!otaRun)try{const v=await gatt(()=>chS.readValue());const t=new TextDecoder().decode(v);if(t.length>2&&me===loopId&&connected()){st=JSON.parse(t);await checkStandby(st.pm);if(me===loopId&&connected()){render();rssiUpdate(st.rs);}}}catch(e){}
+  if(!otaRun)try{const v=await gatt(()=>chS.readValue());if(v.byteLength>2&&me===loopId&&connected()){st=readPowerStatus(v);await checkStandby(st.pm);if(me===loopId&&connected()){render();rssiUpdate(st.rs);}}}catch(e){}
   await sleep(1000);
  }
 }
@@ -2427,7 +2447,7 @@ function idle(){
  if(hasBall()&&!expectGone)$('psub').textContent=ballLabel()+' · '+(connectionNote||'Tap Reconnect.');
  if(!dev)$('psub').append(' Use ▾ to show all devices.');
 }
-function onGone(event){if(event&&event.target!==dev)return;wakePlan=null;kbSeq=null;kAir=null;kEnd=null;chM=chS=chC=chL=chO=chOS=null;chain=Promise.resolve();rsF=null;calEnd=0;rssiShow();idle();findShow();
+function onGone(event){if(event&&event.target!==dev)return;loopId++;wakePlan=null;kbSeq=null;kAir=null;kEnd=null;chM=chS=chC=chL=chO=chOS=null;chain=Promise.resolve();rsF=null;calEnd=0;rssiShow();idle();findShow();
  if(userDisc||connBusy)return;
  if(!otaRun)autoReconnect();                               // a firmware update reconnects by itself
 }
@@ -2447,9 +2467,15 @@ async function autoReconnect(){
  }finally{autoRun=false}
 }
 function resumeBall(){
- if(document.hidden||otaRun||quiet||userDisc||connBusy||connected())return;
+ if(document.hidden||otaRun||quiet||userDisc||connBusy)return;
+ if(connected()){
+  // The BLE link may have stayed up while Bluefy was in the background.
+  // The next status poll distinguishes standby from deliberate power-off.
+  if(!waking())beginWake();
+  return;
+ }
  clearTimeout(retryTimer);retryTimer=0;retries=0;
- if(!dev)restoreBall();else autoReconnect();
+ if(!dev){offerPicker=false;restoreBall()}else autoReconnect();
 }
 document.addEventListener('visibilitychange',resumeBall);
 window.addEventListener('pageshow',event=>{if(event.persisted)resumeBall()});
@@ -2464,7 +2490,7 @@ async function sleepWake(){
  if(st.pm==='standby')return wakeNow();
  wakePlan=null;
  const off=st.pm==='off';
- manualSleep=off?null:dev;
+
  await cmd(off?'wake':'sleep');
 }   // Bluetooth stays connected either way
 // the log characteristic answers whatever was asked last, so one request-and-read at a time
@@ -2819,9 +2845,11 @@ function status(){
  const ok=connected()&&!connBusy,state=$('link').textContent;
  const message=ok?(st.pm==='standby'?(waking()?'Waking…':'Asleep'):st.pm==='off'?'Off':kevBusy?'Syncing…':!lastMotionAt||performance.now()-lastMotionAt>3000?'No live motion':'Connected'):!navigator.bluetooth?'Offline':lookingUp?'Checking…':state.startsWith('Reconnecting')?'Reconnecting…':connBusy?'Connecting…':hasBall()?'Reconnect':'Connect';
  const fresh=ok&&message==='Connected';
- $('wakeBall').hidden=!ok||st.pm!=='standby';
- $('wakeBall').disabled=waking()||otaRun;
- $('wakeBall').textContent=waking()?'Waking…':'Wake ball';
+ for(const b of [$('wakeBall'),$('deviceWake')]){
+  b.hidden=!ok||st.pm!=='standby';
+  b.disabled=waking()||otaRun;
+  b.textContent=waking()?'Waking…':'Wake ball';
+ }
 
  const alignButton=$(wide.matches?'quick':'modeTools').querySelector('[data-do=align]');
  if(alignButton){alignButton.disabled=!fresh;alignButton.title=fresh?'Align ball':'Live motion required to align the ball'}
@@ -2850,7 +2878,7 @@ function status(){
  $('battery').title=message;
  if(!wide.matches&&page==='Live'&&!fresh&&ok)$('sampleLabel').textContent=message;
 
- const label=lookingUp?'Checking…':connBusy?'Connecting…':hasBall()?'Reconnect':'Connect ball';
+ const label=lookingUp?'Checking…':connBusy?'Connecting…':offerPicker&&!dev?'Select ball':hasBall()?'Reconnect':'Connect ball';
  $('connectButton').classList.toggle('linked',ok);
  $('connectButton').textContent=ok?'Disconnect':label;
  $('pair').textContent=label;
@@ -2874,6 +2902,7 @@ function status(){
 }
 let lastPage='Live';
 function go(dest){
+ if(dest==='Live'&&page!=='Welcome'&&page!=='Live'&&connected()&&!connBusy&&!otaRun&&!quiet&&!waking())beginWake();
  if(dest==='Device'&&destinations.includes(page))lastPage=page;
  $('app').dataset.page=dest;
  releaseView();
