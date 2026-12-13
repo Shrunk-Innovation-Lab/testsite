@@ -448,8 +448,8 @@ body.mobile:not(.sf) .wrap{padding-bottom:calc(99px + env(safe-area-inset-bottom
 @media(max-width:999px){
  #app #stageBox{padding:0;background:none;border:0}
  #app .field #stageBox{background:var(--panel);padding:10px}
- #app .field #stageBox:not(:has(.zoom)) #cv{width:min(78%,max(160px,calc(100svh - 650px)),255px)}
- #app #stageBox:not(:has(.zoom)) #cv{width:min(100%,max(148px,calc(100svh - 618px - env(safe-area-inset-bottom))),352px)}
+
+
  #app #result{padding:13px}
  .wrap header{grid-template-columns:auto 1fr auto}
  .wrap header .title{text-align:left;white-space:normal;overflow-wrap:anywhere}
@@ -482,7 +482,7 @@ body.mobile:not(.sf) .wrap{padding-bottom:calc(99px + env(safe-area-inset-bottom
 <header><img class="logo" alt="NXTplay" src="data:image/png;base64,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"><div class="title">SmartFooty<small id="dn"></small></div>
 <span class="cwrap"><button class="pill" onclick="cmenuHide();connect()"><span class="dot" id="ldot"></span><span id="link">Connect</span></button><button class="pill caret" id="cmore" aria-label="More connection options" onclick="cmenuToggle(event)">▾</button>
 <div class="cmenu" id="cmenu"><button onclick="cmenuHide();pickAll()">Show all Bluetooth devices<small>If the ball isn't in the list, or you picked the wrong one</small></button></div></span></header>
-<div class="kpis" id="kpis">
+<div id="engJump" aria-label="Engineering shortcuts"></div><div class="kpis" id="kpis">
 <div class="kpi"><small>Battery</small><b id="kBat">–</b><i id="kBat2"></i></div>
 <div class="kpi"><small>Signal</small><b id="kSig">–</b><i id="kSig2"></i></div>
 <div class="kpi"><small>Power</small><b id="kPow">–</b><i id="kPow2"></i></div>
@@ -564,7 +564,7 @@ body.mobile:not(.sf) .wrap{padding-bottom:calc(99px + env(safe-area-inset-bottom
 <div id="otab" style="display:none;margin-top:10px"><div style="height:10px;background:var(--card2);border-radius:6px;overflow:hidden"><div id="otaf" style="height:100%;width:0;background:var(--green)"></div></div><div class="sub" id="otat" style="margin-top:6px"></div><div class="btnrow"><button class="s" id="otad" style="display:none" onclick="otaDetails()">Show details</button><button class="s" id="otax" style="display:none;color:#ffb3b5;border-color:#6b2328" onclick="otaCancel=true">Cancel update</button></div></div></section>
 </div></div>
 <footer><div id="foot">–</div><div id="vv" style="margin-top:4px">Viewer 2026-12-11z10</div><div style="margin-top:6px"><button class="s" id="vswitch" onclick="setView(VIEW=='mobile'?'desktop':'mobile')">Switch view</button></div><div class="credit">Powered by Shrunk Innovation Group Pty Ltd</div></footer></div>
-<nav id="tabs"><button data-t="live" onclick="setTab('live')">Live</button><button data-t="power" onclick="setTab('power')">Power</button><button data-t="device" onclick="setTab('device')">Device</button></nav>
+<nav id="tabs" aria-label="Engineering"><button data-t="live" onclick="setTab('live')">Live</button><button data-t="power" onclick="setTab('power')">Power</button><button data-t="device" onclick="setTab('device')">Device</button></nav>
 <div id="find" class="find" role="dialog" aria-label="Find my ball" hidden>
 <div class="ftop"><small>FINDING</small><b id="fname">Your ball</b></div>
 <div class="fmid">
@@ -741,8 +741,8 @@ body.desktop .kpis{grid-template-columns:repeat(2,1fr)}
  #app #stageBox .hero:not(.zoom){overflow:clip}
  #app .screen:not(.field){scroll-margin-bottom:90px}
  #app #livePage{gap:10px}
- #app #stageBox:not(:has(.zoom)) #cv{width:min(100%,max(148px,calc(100svh - 592px - env(safe-area-inset-bottom) - env(safe-area-inset-top))),365px)}
- #app .field #stageBox:not(:has(.zoom)) #cv{width:min(82%,max(170px,calc(100svh - 640px)),285px)}
+
+
  #app #result{gap:11px}
 }
 body.sf{min-height:100svh}
@@ -845,7 +845,7 @@ body:has(.rp:not([hidden]),.find:not([hidden]),.hero.zoom,dialog[open]){overflow
 }
 @media(max-width:359px){
  #app #livePage{gap:8px}
- #app #stageBox:not(:has(.zoom)) #cv{width:min(100%,max(145px,calc(100svh - 605px)),300px)}
+
  #app #result{gap:8px}
  #app #sessionBar .entry{font-size:11px;padding:9px 7px;gap:4px}
  #app #devCards .row>:last-child{width:100%}
@@ -963,7 +963,7 @@ body:not(.sf) .wrap .klist{height:auto;max-height:260px}
 body:not(.sf) .wrap .kt{flex-wrap:wrap}
 body:not(.sf) .wrap .kt b{font-size:19px}
 @media(max-width:999px){
- #app #livePage:not(.field) #stageBox:not(:has(.zoom)) #cv{width:min(94%,max(142px,calc(100svh - 618px - env(safe-area-inset-bottom))),360px)}
+
  #app #stageBox .hero.zoom{padding:12px}
  #app #result{gap:10px}
  #app .mast{margin-bottom:8px}
@@ -998,9 +998,283 @@ body:not(.sf) .wrap .kt b{font-size:19px}
  #app #activity .entry{gap:6px}
 }
 </style>
+<style>/* Phone layout: header, surface, result, session controls, dock.
+   Leave the viewport free to shrink when the browser toolbar opens. */
+#phoneTools,#modeTools,.compactOnly{display:none}
+@media(max-width:999px){
+ body.sf{min-height:100dvh}
+ #app{--dockH:calc(88px + env(safe-area-inset-bottom));padding:calc(10px + env(safe-area-inset-top)) clamp(14px,4vw,24px) var(--dockH);min-height:100dvh}
+ #app.onPitch,#app.onPitch:has(.field:not([hidden])){display:flex;flex-direction:column;padding-bottom:var(--dockH)}
+ #app.onPitch .mast{margin:0 auto 10px;width:100%;max-width:670px;gap:6px}
+ #app.onPitch .brandline{margin-right:auto;gap:9px}
+ #app.onPitch .brandline span{font-weight:550;padding-left:9px}
+ #app.onPitch #phoneTools{display:flex;gap:5px}
+ #app.onPitch #phoneTools button,#app.onPitch #modeTools>.tool{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:50%;color:var(--ink);background:var(--glaze);border:1px solid var(--rim);box-shadow:var(--shine)}
+ #app.onPitch #phoneTools button[aria-pressed=true]{background:var(--card2);color:var(--accent)}
+ #app.onPitch #battery{min-width:44px;padding:0 11px;gap:5px;white-space:nowrap}
+ #app #battery .dot{width:7px;height:7px;margin:0;flex:0 0 7px}
+ #app.onPitch #livePage,#app.onPitch #livePage.field{display:flex;flex:1 0 auto;flex-direction:column;width:100%;max-width:670px;margin:0 auto;gap:12px}
+ #app.onPitch #liveTitle,#app.onPitch #quick,#app.onPitch #livePlot{display:none}
+ #app.onPitch #modeTools{display:flex;align-items:center;gap:7px}
+ #app #modeTools .modeChoice{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-right:auto;background:var(--glaze);box-shadow:var(--shine);border:1px solid var(--rim);border-radius:28px;padding:3px;flex:1;max-width:265px}
+ #app #modeTools .modeChoice button{display:flex;gap:5px;min-height:40px;padding:4px 7px;border-radius:24px;border:0;color:var(--mute);background:none;font-size:13px}
+ #app #modeTools .modeChoice button[aria-pressed=true]{background:#528eda3d;color:var(--ink);box-shadow:inset 0 1px #ffffff29}
+ .light #app #modeTools .modeChoice button[aria-pressed=true]{color:var(--blue);background:#d8e9ff}
+ #app #modeTools .modeChoice svg{width:17px;height:17px}
+ #app.onPitch #livePage #stageBox,#app.onPitch #livePage.field #stageBox{display:flex;flex:1 0 200px;min-height:200px;flex-direction:column;gap:0;padding:0;border:none;box-shadow:none;background:none}
+ #app.onPitch #stageHome{flex:1;display:flex;position:relative}
+ #app.onPitch #playerHero:not(.zoom){position:absolute;inset:0;display:block;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse closest-side,var(--halo),transparent 105%);border-radius:30px}
+ #app.onPitch #livePage #stageBox #stageHome #playerHero:not(.zoom) #cv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scale(1.225);cursor:zoom-in;touch-action:pan-y}
+ #app.onPitch #playerHero:not(.zoom):before{bottom:2%;width:58%;height:7%;left:21%;opacity:.65}
+ #app.onPitch #playerHero.zoom #cv{width:min(96vw,86dvh);height:auto}
+ #app.onPitch #sampleLabel{top:2px;left:4px}
+ #app.onPitch #livePage .bottomZone,#app.onPitch #sessionBar{display:grid;gap:12px;flex:none}
+ #app.onPitch #livePage #result{margin:0;padding:15px;display:grid;gap:12px}
+ #app.onPitch #livePage #result.waiting{background:transparent;border:0;box-shadow:none;padding:0;gap:7px;text-align:center;justify-items:center}
+ #app .readyLine{display:flex;align-items:center;gap:9px;font-size:15px;letter-spacing:-.2px;font-weight:500;justify-content:center;padding:6px 0}
+ #app .readyLine i{margin:0}
+ #app .lastLine{display:flex;align-items:center;gap:9px}
+ #app .lastLine b{display:block;font-size:17px;font-weight:550}
+ #app .lastLine .when{margin-left:auto;font-size:12px;color:var(--mute)}
+ #app .lastLine .watch{min-height:44px;padding:0 12px;border-radius:22px;background:var(--glaze);box-shadow:var(--shine);font-size:12px;gap:4px}
+ #app .lastLine .watch svg{width:16px;height:16px}
+ #app.onPitch .lastLine .kind{min-width:0}
+ #app .lastLine .kind small{font-size:11px}
+ #app.onPitch #livePage #result .trackData{display:grid;grid-template-columns:1fr 1.05fr 1fr;padding-top:13px;border-top:1px solid var(--line);text-align:center;gap:0}
+ #app .trackData>div+div{border-left:1px solid var(--line)}
+ #app .trackData .value{font-size:clamp(20px,5.8vw,26px);font-weight:500;letter-spacing:-.6px}
+ #app .trackData .value span{font-size:12px;letter-spacing:0;margin-left:3px}
+ #app .field .trackData .value{font-size:clamp(23px,6.5vw,32px)}
+ #app .field .trackData>div:first-child .value{color:var(--accent)}
+ #app #sessionBar .sessionLink{display:flex;justify-content:space-between;gap:8px;width:100%;background:var(--glaze);border-radius:17px;min-height:48px;padding:9px 13px}
+ #app #sessionBar .sessionLink .clock{font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:7px}
+ #app .sessionLink span.count{font-size:12px;color:var(--mute);margin-left:auto}
+ #app #sessionBar .sessionLink svg{width:17px;height:17px}
+ #app #sessionBar .runControls{display:grid;grid-template-columns:1.35fr 1fr;gap:9px}
+ #app #sessionBar .runControls button,#app #sessionBar .goSession{min-height:54px;border-radius:19px;font-size:15px;font-weight:550;letter-spacing:-.2px}
+ #app #sessionBar .runControls [data-do=end]{color:var(--ink)}
+ #app #sessionBar .goSession svg{width:19px;height:19px}
+ #app nav#playerTabs{bottom:calc(10px + env(safe-area-inset-bottom));padding:5px;border-radius:27px;left:12px;right:12px}
+ #app nav#playerTabs button{font-size:11px;min-height:52px;gap:4px}
+ #app nav#playerTabs svg{width:21px;height:21px}
+ #app #sessions .sectionHead,#app #replays .sectionHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+ #app #replays .sectionHead button,#app #sessions .sectionHead button{background:var(--glaze);color:var(--accent);padding-inline:11px}
+ #app #replays .sectionHead button svg{width:17px}
+ #app #sessions .noteText,#app .verbose{display:none}
+ #app .compactOnly{display:flex}
+ #app #sessions .stack,#app #replays .stack{gap:10px}
+ #app #settingsPage #deviceHelp:empty{display:none}
+ #app #settingsPage #devCards summary:before{display:none}
+ #app #settingsPage #devCards summary svg{color:var(--accent)}
+ #app #settingsPage #devCards summary{min-height:57px}
+ #app .appLabel{display:flex;align-items:center;gap:10px}
+ #app .appLabel svg{color:var(--accent)}
+ #app .compactDetails{padding:4px 2px 10px}
+ #app .compactDetails p{font-size:13px;color:var(--mute);line-height:1.5;padding:6px}
+ body.sf .rpc #rptag+div{line-height:1.55}
+ body.sf .rpc .rpr #rptag{grid-template-columns:repeat(3,minmax(0,1fr)) 44px;gap:6px}
+ body.sf .rpc #rptag button{padding:8px 4px;font-size:12px}
+ body.sf .rpc #rptag button:last-child svg{width:18px;height:18px}
+ body.sf .rpc .rps .stat i{font-size:11px}
+ body.sf .rpc .rps .stat b{font-size:15px}
+ body.sf .rpc .rps .stat{padding:11px}
+}
+@media(max-width:365px){
+ #app.onPitch .brandline span{display:none}
+ #app.onPitch .mast{gap:6px}
+ #app #modeTools .modeChoice button{font-size:12px;gap:4px;padding-inline:2px}
+ #app #modeTools .modeChoice svg{width:15px}
+ #app.onPitch #livePage #result{padding:11px}
+ #app .trackData .value span{font-size:10px}
+ #app #sessionBar .sessionLink{padding-inline:9px;gap:4px;font-size:12px}
+ #app .sessionLink span.count{font-size:11px}
+ #app .lastLine .watch{padding:0 9px}
+}
+@media(max-width:999px) and (max-height:720px){
+ #app.onPitch #livePage,#app.onPitch #livePage.field,#app.onPitch #livePage .bottomZone,#app.onPitch #sessionBar{gap:8px}
+ #app.onPitch #livePage #stageBox,#app.onPitch #livePage.field #stageBox{flex-basis:156px;min-height:156px}
+ #app.onPitch #livePage #result{gap:8px;padding:10px}
+ #app.onPitch .mast{margin-bottom:6px}
+ #app.onPitch #livePage #result .trackData{padding-top:8px}
+ #app #sessionBar .runControls button,#app #sessionBar .goSession{min-height:46px}
+}
+@media(orientation:landscape) and (max-width:999px) and (max-height:530px){
+ #app.onPitch #livePage,#app.onPitch #livePage.field{display:grid;grid-template-columns:1fr 1.15fr;grid-template-rows:auto 1fr;max-width:none;gap:8px 16px}
+ #app.onPitch #modeTools{grid-column:1;grid-row:1}
+ #app.onPitch #livePage #stageBox{grid-column:1;grid-row:2}
+ #app.onPitch #livePage .bottomZone{grid-column:2;grid-row:1/3;align-self:center}
+ #app.onPitch .mast{max-width:none}
+}
+.rpc #rptag button:last-child svg{width:18px;height:18px;vertical-align:middle}
+@media(max-width:999px) and (max-height:640px){
+ #app.onPitch #livePage #stageBox,#app.onPitch #livePage.field #stageBox{min-height:106px;flex-basis:106px}
+ #app.onPitch #livePage #result .trackData{padding-top:5px}
+ #app.onPitch #livePage #result{gap:4px;padding-block:6px}
+ #app.onPitch #livePage,#app.onPitch #livePage.field{gap:6px}
+}
+@media(max-width:999px){
+ #app:has(#welcome:not([hidden])){padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+ #app.onPitch #playerHero.zoom #cv{transform:scale(1.23)}
+ #app.onPitch #playerHero.zoom{overflow:hidden}
+}
+</style>
 <button id="returnPlayer" onclick="player.back()">← Player view</button>
+<style>
+/* Shared compact navigation and surface treatments */
+body{--hybrid-blue:linear-gradient(145deg,#197cec,#0853ba);--lift:inset 0 1px 1px #ffffff32,0 8px 22px #03193320}
+body.sf #app nav#playerTabs,body.mobile:not(.sf) nav#tabs{
+ display:flex;align-items:center;justify-content:center;width:max-content;max-width:95vw;gap:4px;
+ background:var(--glaze);border:1px solid var(--rim);box-shadow:var(--lift);
+ border-radius:44px;padding:5px;backdrop-filter:blur(28px) saturate(170%);-webkit-backdrop-filter:blur(28px) saturate(170%)
+}
+body.sf #app nav#playerTabs button,body.mobile:not(.sf) nav#tabs button{
+ display:inline-flex;align-items:center;justify-content:center;flex:none;flex-direction:row;gap:7px;
+ min-width:46px;height:46px;min-height:46px;border-radius:40px;border:0;background:transparent;
+ color:var(--ink);font:550 13px system-ui;padding:0;box-shadow:none
+}
+#tabs svg,#engBar svg,#engJump svg,#detailSheet svg,#app #playerTabs svg{width:20px;height:20px;flex:none}
+body.sf #app nav#playerTabs button.sel,body.mobile:not(.sf) nav#tabs button.on{
+ background:var(--hybrid-blue);color:white;padding:0 17px;box-shadow:inset 0 1px 1px #fff5,0 3px 8px #0060d327
+}
+#tabs button:not(.on) span,#app #perfHandle{display:none}
+body.mobile:not(.sf) nav#tabs{inset:auto 0 calc(12px + env(safe-area-inset-bottom));margin:auto}
+#app #findTool,#app .deviceTitle button,#engBar #engTheme,#detailSheet button{
+ display:inline-flex;align-items:center;justify-content:center;border-radius:40px;
+ width:44px;height:44px;flex:none;padding:0;background:var(--glaze);border:1px solid var(--rim);color:var(--ink)
+}
+#app #settingsPage .deviceTitle{grid-column:1/-1}
+#app .mast #findTool{margin-left:auto}
+#app .mast #playerTabs{margin-inline:auto}
+#app[data-page=Welcome] #findTool{display:none}
+#app #battery{border-radius:40px}
+#app :is(.hero:not(.zoom),.theatre),.wrap #orient .stage,.rpc .theatre{
+ background:radial-gradient(circle closest-side,transparent 78%,#85abd31e 78.5%,#80abd311 93%,transparent 94%),radial-gradient(ellipse,var(--halo),transparent 76%)
+}
+#app #sessionBar .sessionActions{display:flex;gap:9px;align-items:stretch}
+#app #sessionBar .sessionActions>:first-child{flex:1;min-width:0}
+#app #sessionBar .sessionActions button{border-radius:42px}
+#app #sessionBar .sessionActions [data-do=Find]{width:52px;flex:none;padding:0;display:grid;place-items:center;background:var(--glaze);border:1px solid var(--rim);box-shadow:var(--shine)}
+#app #sessionBar .sessionActions [data-do=Find] svg{width:21px;height:21px}
+#app #sessionBar .sessionActions .main,#app .goSession{background:var(--hybrid-blue)}
+#app #sessionBar .sessionActions .runControls{grid-template-columns:1.25fr 1fr}
+#app #inspect{gap:9px}
+#app #modeTools .modeChoice button{border-radius:30px}
+#app #livePage #stageHome #playerHero:not(.zoom){
+ background:radial-gradient(circle closest-side,transparent 79%,#72a7df1e 79.5%,#85baff0c 94%,transparent 94.6%),radial-gradient(ellipse closest-side,var(--halo),transparent)
+}
+@media(max-width:999px){
+ body.sf #app nav#playerTabs{inset:auto 0 calc(12px + env(safe-area-inset-bottom));margin:auto;position:fixed}
+ #app #playerTabs button:not(.sel) span,#app.onPitch #findTool{display:none}
+ #app #livePage #stageBox{position:relative}
+ #app.onPitch #livePage #stageBox #stageHome #playerHero:not(.zoom) #cv{touch-action:pinch-zoom}
+ #app.onPitch #stageBox:not(:has(.zoom)) #perfHandle{
+  display:flex;position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);align-items:center;justify-content:center;
+  width:98px;height:36px;min-height:36px;border:0;background:none;box-shadow:none;padding:0;touch-action:pinch-zoom
+ }
+ #perfHandle i{width:45px;height:4px;background:var(--mute);opacity:.56;border-radius:4px}
+ #app .mast{gap:6px}
+ #app #sessionBar .sessionActions button{padding-inline:6px;font-size:14px}
+ #app #sessionBar .sessionActions [data-do=Find]{width:48px}
+ #app .brandline{flex-shrink:1;min-width:0}
+ #app #battery{max-width:39vw;line-height:1.15}
+}
+@media(max-width:365px){#app .mast .brandline span{display:none}#app #sessionBar .sessionActions button{font-size:12px}}
+@media(min-width:1000px){
+ #app .mast #findTool{margin-left:0}
+ #app #playerTabs button:not(.sel){padding-inline:14px!important}
+ #app #playerTabs button:not(.sel):hover,#engJump button:hover{background:#6daaf533}
+}
+#detailSheet{width:min(455px,calc(100% - 18px));padding:20px;margin:auto auto calc(10px + env(safe-area-inset-bottom));background:var(--card);color:var(--ink);border:1px solid var(--rim);border-radius:30px;box-shadow:var(--lift);max-height:85dvh}
+#detailSheet::backdrop{background:#05142875;backdrop-filter:blur(6px)}
+#detailSheet :is(.sheetTitle,.sheetActions){display:flex;gap:10px;align-items:center;justify-content:space-between}
+#detailSheet strong{font-size:19px;font-weight:550}
+#detailSheet small{color:var(--mute);font-size:12px}
+#detailSheet .sheetMetrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+#detailSheet .sheetMetrics div{border-radius:16px;padding:12px;background:var(--glaze);border:1px solid var(--rim)}
+#detailSheet b{display:block;font:500 18px system-ui;margin-top:4px}
+#detailSheet .sheetActions button{flex:1;gap:6px;font:500 13px system-ui}
+#detailSheet .sheetActions button:first-child{background:var(--hybrid-blue);color:white}
+@media(prefers-reduced-motion:no-preference){
+ #detailSheet[open]{animation:rise .22s ease-out}
+ @keyframes rise{from{transform:translateY(20px);opacity:.4}}
+ #app #playerTabs button,#tabs button{transition:background-color .2s,box-shadow .2s,transform .15s}
+}
+/* Engineering console */
+#engBar,#engTools,#engJump,#engJump button,.wrap #engBar #returnPlayer{display:flex;align-items:center;gap:8px}
+#engBar{margin-bottom:12px;justify-content:space-between}
+#engTools{flex:1;justify-content:space-between;gap:12px}
+#engTools strong{font-size:16px;letter-spacing:-.35px;font-weight:550}
+.wrap #engBar #returnPlayer,#engJump button{margin:0;border-radius:32px;background:var(--glaze);border:1px solid var(--rim);box-shadow:var(--shine);color:var(--ink);padding:0 14px;min-height:44px;font-size:13px}
+#engJump{flex-wrap:wrap;margin:12px auto 16px}
+#engJump button{justify-content:center;flex:auto;font-size:12px}
+#engJump svg{width:17px;height:17px;color:var(--accent)}
+.wrap .card{scroll-margin-top:12px}
+.wrap .card h2{font:550 15px system-ui;color:var(--ink);letter-spacing:-.2px}
+.wrap .card h2 span{font-size:12px;color:var(--mute)}
+.wrap .kpi,.wrap .stat{font-variant-numeric:tabular-nums}
+.wrap .kpi b{font-size:21px;letter-spacing:-.5px}
+.wrap .card button,.wrap .card select{min-height:42px;border-radius:22px}
+.wrap .stat,.wrap .kstats div{background:var(--glaze);border:1px solid var(--rim)}
+.wrap .chart canvas{border-radius:12px}
+.wrap #orient .stage{border-radius:26px}
+.wrap #orient .stage canvas{transform:scale(1.1)}
+.wrap #orient .tools{justify-content:center}
+.wrap #orient #zhint{text-align:center}
+.wrap #cChart .chart+.chart{margin-top:14px}
+.wrap #engBar{border-bottom:1px solid var(--line);padding-bottom:10px}
+body.mobile .wrap{max-width:670px}
+body.mobile #engJump{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+body.mobile #engJump button{flex-direction:column;gap:5px;font-size:11px;padding:8px 0;border-radius:17px}
+body.mobile .wrap #orient .stage{width:min(100%,36dvh);margin-inline:auto}
+body.mobile .wrap .card{padding:14px}
+body.mobile .wrap #orient .tools>button{width:100%}
+body.mobile .wrap #orient .tools label{flex:1;justify-content:center}
+body.mobile .wrap #orient .tools{flex-wrap:wrap}
+body.mobile .wrap .card .row{gap:8px;flex-wrap:wrap}
+body.mobile .wrap .card .row>span{flex:1;min-width:110px}
+body.mobile .wrap header .title{min-width:0;font-size:15px}
+body.mobile .wrap header .title small{overflow-wrap:anywhere}
+body.mobile .wrap #engTools strong{font-size:14px}
+body.mobile .wrap .stage canvas{touch-action:pan-y}
+body.playingBack .rpc .rph button,body.playingBack .rpc #rptag button,#dual .bar button,.find button.fcirc{border-radius:32px}
+body.playingBack .rpc .rpl .btnrow{border-radius:26px;box-shadow:var(--lift)}
+body.playingBack .rpc .theatre{border-radius:26px}
+/* Keep longer lists clear of the floating controls. */
+body.mobile:not(.sf) .wrap{
+ height:calc(100dvh - 80px - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior-y:contain;
+ padding:calc(10px + env(safe-area-inset-top)) 14px 12px;scrollbar-width:thin
+}
+body.mobile:not(.sf) #engJump{grid-template-columns:repeat(4,1fr)}
+body.mobile:not(.sf) #engJump button{font-size:11px}
+body.mobile:not(.sf) #engJump button:nth-child(n+5){display:none}
+body.mobile:not(.sf):not([data-tab=live]) #engJump{display:none}
+body.mobile:not(.sf) #engJump button[data-jump=cDist]{display:flex}
+body.mobile:not(.sf) #engJump button[data-jump=orient]{display:none}
+body.mobile:not(.sf) .wrap #cPow{margin-top:10px}
+body.mobile:not(.sf) .wrap #cFw{margin-top:10px}
+body.mobile:not(.sf) .wrap .card:focus{outline-offset:-2px}
+@media(max-width:999px){
+ body.sf #app:not(.onPitch):not([data-page=Welcome]){
+  height:calc(100dvh - 80px - env(safe-area-inset-bottom));min-height:0;
+  overflow:auto;padding-bottom:14px;scrollbar-width:thin;overscroll-behavior-y:contain
+ }
+ #app[data-page=Device] #battery{background:var(--card2);border-color:var(--accent)}
+ #app #battery{white-space:normal}
+}
+body.playingBack .rpc .rph button:last-child{width:44px;min-width:44px;padding:0;display:grid;place-items:center}
+body.playingBack .rpc .rph button svg{width:18px;height:18px}
+body.playingBack .rpc #rpb{touch-action:pan-y pinch-zoom}
+body.mobile .wrap #orient .tools{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+body.mobile .wrap #orient .tools>button{grid-column:1/-1}
+body.mobile .wrap #orient .tools label{display:grid;grid-template-columns:100%;justify-items:start;gap:4px;white-space:nowrap}
+body.mobile .wrap #orient .tools label select{min-width:0;width:100%}
+#app #inspect{color:var(--accent);justify-content:center}
+#app[data-page=Device] #playerTabs button.sel{background:var(--card2);color:var(--ink)}
+
+</style>
+<dialog id="detailSheet" aria-label="Performance"></dialog>
 <main id="app">
-<div class="mast"><div class="brandline"><img class="mark" id="mark" alt="NXTplay"><span>SmartFooty</span></div><nav id="playerTabs" aria-label="Training"></nav><button id="battery" aria-label="Device and battery"></button></div>
+<div class="mast"><div class="brandline"><img class="mark" id="mark" alt="NXTplay"><span>SmartFooty</span></div><nav id="playerTabs" aria-label="Training"></nav><button id="findTool" data-do="Find" title="Find ball" aria-label="Find ball"></button><div id="phoneTools"></div><button id="battery" aria-label="Device and battery"></button></div>
 <div id="saveWarning" role="alert" class="alert" hidden></div>
 <section id="welcome" class="welcome stack">
 <div id="introBall"></div><div><h1>Ready to play?</h1><p id="welcomeHint" class="hint"></p></div>
@@ -1010,18 +1284,18 @@ body:not(.sf) .wrap .kt b{font-size:19px}
 </section>
 <section id="livePage" class="screen stack">
 <div class="bar" id="liveTitle"><h1 id="liveLabel">Live</h1><button class="mini" id="statusPill" aria-label="Connection options"></button></div>
-<div id="overviewSide" class="desktopOnly stack"></div>
+<div id="modeTools"></div><div id="overviewSide" class="desktopOnly stack"></div>
 <div id="stageBox" class="stack">
-<div id="stageHome"></div><div id="quick" class="actions"></div>
+<div id="stageHome"></div><button id="perfHandle" data-do="performance" title="Performance" aria-label="Performance"></button><div id="quick" class="actions"></div>
 <div id="livePlot" class="desktopOnly"></div>
 </div>
-<div class="stack"><div id="result" class="box stack" aria-live="polite"></div><div id="sessionBar" class="stack"></div><div class="desktopOnly stack" id="activity"></div></div>
+<div class="stack bottomZone"><div id="result" class="box stack" aria-live="polite"></div><div id="sessionBar" class="stack"></div><div class="desktopOnly stack" id="activity"></div></div>
 </section>
 <div id="playerHero" class="hero"><button class="ico" id="unzoom" aria-label="Exit full screen">✕</button></div>
 <section id="sessions" class="screen stack"></section>
 <section id="replays" class="screen stack"></section>
 <section id="settingsPage" class="screen stack">
-<h1>Device</h1><div class="box stack"><div class="bar"><h3 id="deviceName">SmartFooty</h3><small id="devStatus"></small></div>
+<div class="bar deviceTitle"><h1>Device</h1><button data-do="returnView" aria-label="Close device settings">✕</button></div><div class="box stack"><div class="bar"><h3 id="deviceName">SmartFooty</h3><small id="devStatus"></small></div>
 <div class="half"><button class="main" id="connectButton"></button><button id="chooseBall" onclick="pickAll()">Choose device</button></div>
 <div class="hint" id="deviceHelp"></div></div>
 <div class="box stack">
@@ -1029,8 +1303,8 @@ body:not(.sf) .wrap .kt b{font-size:19px}
 <label class="bar">Spoken results<input id="voice" type="checkbox" role="switch"></label>
 <button id="enterField">Field mode</button>
 </div>
+<button id="inspect">Engineering dashboard</button>
 <div class="stack" id="devCards"></div>
-<button id="inspect">Developer dashboard</button>
 <small>SmartFooty · Powered by Shrunk Innovation Group Pty Ltd</small>
 </section>
 </main>
@@ -1044,11 +1318,11 @@ body:not(.sf) .wrap .kt b{font-size:19px}
 const $=id=>document.getElementById(id);
 // ---- desktop or mobile view (2026-12-11k): picked from the device - a phone or tablet (touch, small screen, or
 // Bluefy) gets the mobile view - and can be switched by hand in the footer; the choice is remembered.
-const detectView=()=>/iPhone|iPod|Android|Mobile|Bluefy|webble/i.test(navigator.userAgent)||
+const detectView=()=>innerWidth<1000||/iPhone|iPod|Android|Mobile|Bluefy|webble/i.test(navigator.userAgent)||
  (matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<900)?'mobile':'desktop';
 let VIEW=detectView(),TAB='live';
 try{const v=localStorage.getItem('view');if(v=='mobile'||v=='desktop')VIEW=v;const t=localStorage.getItem('tab');if(t)TAB=t;}catch(e){}
-function setTab(t){TAB=t;document.body.dataset.tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.className=b.dataset.t==t?'on':'');
+function setTab(t){document.querySelector('.wrap').scrollTop=0;TAB=t;document.body.dataset.tab=t;document.querySelectorAll('#tabs button').forEach(b=>{b.className=b.dataset.t==t?'on':'';b.setAttribute('aria-pressed',b.dataset.t===t)});
  try{localStorage.setItem('tab',t)}catch(e){}window.scrollTo(0,0);}
 let setView;setView=function(v){VIEW=v;document.body.classList.remove('mobile','desktop');document.body.classList.add(v);
  $('vswitch').textContent=v=='mobile'?'Switch to desktop view':'Switch to mobile view';
@@ -1067,6 +1341,11 @@ function layout(){
 }
 const _setView=setView;setView=v=>{_setView(v);layout();};
 setView(VIEW);setTab(TAB);
+matchMedia('(min-width:1000px)').addEventListener?.('change',()=>{
+ try{if(localStorage.getItem('view'))return}catch{}
+ const v=detectView();if(v===VIEW)return;
+ if(document.body.classList.contains('sf'))_setView(v);else setView(v)
+});
 $('cv').width=$('cv').height=VIEW=='desktop'?380:260;   // sharper ball on a big screen
 let DN='',q=[1,0,0,0],ref=[1,0,0,0],pkMax=0,spMax=0,AX=0,idleSet=false;
 AX=1;try{const v=localStorage.getItem('ax2');if(v&&'XYZ'.indexOf(v)>=0)AX='XYZ'.indexOf(v);}catch(e){}   // default Y: the ball's long axis on this board
@@ -2361,6 +2640,17 @@ idle();if(!navigator.bluetooth)link(false,'Bluetooth unavailable');
 draw();kShow();
 const player=(()=>{
 const icons={Live:'M9 8Q5 12 9 16 M15 8Q19 12 15 16 M5 4Q-2 12 5 20 M19 4Q26 12 19 20 M12 11v2',Session:'M8 5H4V22H20V5H16 M8 3H16V7H8Z M8 12H16 M8 16H13',Replay:'M3 4H21V20H3Z M10 8L16 12 10 16Z',Find:'M16 16L22 22 M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10',Device:'M6 2H18V22H6Z M11 18H13',battery:'M2 6H20V18H2Z M23 10V14',align:'M20 12A8 8 0 1 1 4 12A8 8 0 1 1 20 12 M12 1V6 M12 18V23 M1 12H6 M18 12H23',expand:'M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15',field:'M2 12A10 7 0 1 1 22 12A10 7 0 1 1 2 12 M12 5V19 M10 12H14',play:'M6 4L19 12 6 20Z',time:'M21 13A9 9 0 1 1 3 13A9 9 0 1 1 21 13 M12 8V13L15 15 M10 1H14',arrow:'M9 5L16 12 9 19'};
+Object.assign(icons,{
+ sun:'M16 12A4 4 0 1 1 8 12A4 4 0 1 1 16 12 M12 2V4 M12 20V22 M2 12H4 M20 12H22 M5 5L6.5 6.5 M17.5 17.5L19 19 M5 19L6.5 17.5 M17.5 6.5L19 5',
+ moon:'M21 14A9 9 0 0 1 10 3A9 9 0 1 0 21 14Z',
+ mute:'M3 9H7L12 5V19L7 15H3Z M16 10L21 15 M16 15L21 10',
+ speaker:'M3 9H7L12 5V19L7 15H3Z M16 9Q19 12 16 15 M19 6Q25 12 19 18',
+ pause:'M6 4H9V20H6Z M15 4H18V20H15Z',stop:'M5 5H19V19H5Z',
+ compare:'M3 6H21 M17 2L21 6 17 10 M21 18H3 M7 14L3 18 7 22',
+ power:'M12 2V11 M6 5A9 9 0 1 0 18 5',update:'M12 2V16 M6 10L12 16 18 10 M4 16V21H20V16',
+ bin:'M3 6H21 M9 6V3H15V6 M5 6L6 21H18L19 6 M10 10V17 M14 10V17',
+ gear:'M2 6H9 M13 6H22 M2 18H13 M17 18H22 M13 6A2 2 0 1 1 9 6A2 2 0 1 1 13 6 M17 18A2 2 0 1 1 13 18A2 2 0 1 1 17 18'
+});
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[k]+'"/></svg>';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const btn=(name,act,cls='')=>'<button class="'+cls+'" data-do="'+act+'">'+name+'</button>';
@@ -2405,7 +2695,7 @@ function status(){
  const ok=connected(),state=$('link').textContent;
  const message=ok?(st.pm==='standby'?'Asleep':st.pm==='off'?'Off':kevBusy?'Syncing…':!lastMotionAt||performance.now()-lastMotionAt>3000?'No live motion':'Connected'):!navigator.bluetooth?'Offline':state.startsWith('Reconnecting')?'Reconnecting…':connBusy?'Connecting…':dev?'Reconnect':'Connect';
  const fresh=ok&&message==='Connected';
- const alignButton=$('quick').querySelector('[data-do=align]');
+ const alignButton=$(wide.matches?'quick':'modeTools').querySelector('[data-do=align]');
  if(alignButton){alignButton.disabled=!fresh;alignButton.title=fresh?'Align ball':'Live motion required to align the ball'}
  $('connectButton').disabled=connBusy||!navigator.bluetooth;
  $('chooseBall').disabled=connBusy||!navigator.bluetooth;
@@ -2413,30 +2703,43 @@ function status(){
  $('slot1').classList.toggle('offline',!ok);
  $('slot1').querySelectorAll('button,select').forEach(el=>el.disabled=!ok);
  if(page==='Live'&&$('result').dataset.connection!==String(ok)){
-  $('result').dataset.connection=String(ok);$('result').innerHTML=latest(rows(active()))
+  $('result').dataset.connection=String(ok);if(wide.matches)$('result').innerHTML=latest(rows(active()));else phoneLive(active(),rows(active()))
  }
  $('sampleLabel').hidden=page==='Welcome'||fresh;
  $('sampleLabel').textContent=ok?'Last orientation':'Preview';
  $('liveLabel').textContent=field?'Field mode':wide.matches?'Live training':'Live';
  if(previewBall===ok){previewBall=!ok;lastKey='';}
- const resolution=ok? (wide.matches?380:280):540;
+ const resolution=ok? (wide.matches?380:360):540;
  if(cv.width!==resolution){cv.width=cv.height=resolution;lastKey=''}
  $('battery').setAttribute('aria-label',ok?'Device and battery':'Device settings');
  const pill='<i class="dot '+(fresh?'ok':ok?'warn':'')+'"></i>'+message;
  if($('statusPill').innerHTML!==pill)$('statusPill').innerHTML=pill;
  $('devStatus').textContent=message;$('deviceName').textContent=DN||'SmartFooty';
- $('battery').innerHTML=ok?esc($('bpct').textContent)+icon('battery'):icon('Device');
+ const batteryText=ok?esc($('bpct').textContent)+icon('battery'):icon('Device');
+ const batteryHTML=wide.matches||page==='Welcome'?batteryText:'<i aria-hidden="true" class="dot '+(fresh?'ok':ok?'warn':'')+'"></i>'+(fresh?batteryText:esc(message));
+ if($('battery').innerHTML!==batteryHTML)$('battery').innerHTML=batteryHTML;
+ $('battery').setAttribute('aria-label',message+' · '+(ok?$('bpct').textContent+' · ':'')+'Device settings');
+ $('battery').title=message;
+ if(!wide.matches&&page==='Live'&&!fresh&&ok)$('sampleLabel').textContent=message;
+
  $('connectButton').classList.toggle('linked',ok);$('connectButton').textContent=ok?'Disconnect':dev?'Reconnect':'Connect ball';
  $('pair').textContent=connBusy?'Connecting…':dev?'Reconnect':'Connect ball';
  $('pair').disabled=connBusy||!navigator.bluetooth;
  $('welcomeHint').textContent=!navigator.bluetooth?'Web Bluetooth is unavailable here. Open the page over HTTPS in a compatible Bluetooth browser. Saved sessions are still available.':'Turn on your ball and keep it nearby.';
- $('deviceHelp').textContent=ok?'Connected to '+(DN||'your ball')+'.':navigator.bluetooth?'Use Choose device to see all Bluetooth devices. Readings below may be from the last connection.':$('welcomeHint').textContent;
+ $('deviceHelp').textContent=ok?(wide.matches?'Connected to '+(DN||'your ball')+'.':''):navigator.bluetooth?'Use Choose device to see all Bluetooth devices. Readings below may be from the last connection.':$('welcomeHint').textContent;
  document.querySelectorAll('[data-clock]').forEach(n=>n.textContent=(paused(active())&&!n.closest('[data-do=pause]')?'Paused · ':'')+clock(active()));
  $('welcomeHint').textContent=connBusy?'Connecting to your ball…':$('welcomeHint').textContent;
+ if(!wide.matches&&page==='Live'&&$('liveCue')){
+  const cue=paused(active())?'Paused':!fresh?message:active()?'Ready to record':'Ready to play';
+  if($('liveCue').textContent!==cue)$('liveCue').textContent=cue
+ }
  if(ok&&!connBusy&&page==='Welcome')go('Live');
  if(page==='Live'&&wide.matches&&!field&&!document.hidden&&!otaRun)liveChart(fresh);
 }
+let lastPage='Live';
 function go(dest){
+ if(dest==='Device'&&destinations.includes(page))lastPage=page;
+ $('app').dataset.page=dest;
  releaseView();
  if(dest==='Find'){findStart();return}
  if(dest!=='Live'&&field){field=false;theme=beforeField}
@@ -2445,18 +2748,26 @@ function go(dest){
  $('playerHero').append(cv);$(page==='Welcome'?'introBall':'stageHome').append($('playerHero'));
  cards.forEach((id,i)=>$('slot'+i).append($(id)));
  Object.entries({welcome:'Welcome',livePage:'Live',sessions:'Session',replays:'Replay',settingsPage:'Device'}).forEach(([id,v])=>$(id).hidden=page!==v);
- $('playerTabs').hidden=page==='Welcome'||field;
- $('playerTabs').querySelectorAll('button').forEach(b=>{b.classList.toggle('sel',b.dataset.do===page);b.setAttribute('aria-pressed',b.dataset.do===page)});
+ $('app').classList.toggle('onPitch',page==='Live');
+ $('playerTabs').hidden=page==='Welcome';
+ if(!wide.matches&&page==='Live'){
+  $('modeTools').innerHTML='<div class="modeChoice" role="group" aria-label="View">'+btn(icon('Live')+'Live','liveMode')+btn(icon('field')+'Field','field')+'</div>'+tool('align','Align ball','align')+tool('expand','Full screen','expand');
+  $('modeTools').querySelector('[data-do=field]').setAttribute('aria-pressed',field);
+  $('modeTools').querySelector('[data-do=liveMode]').setAttribute('aria-pressed',!field);
+ }else{$('modeTools').replaceChildren();$('phoneTools').replaceChildren();$('result').classList.remove('waiting')}
+
+ $('playerTabs').querySelectorAll('button').forEach(b=>{b.classList.toggle('sel',b.dataset.do===(page==='Device'?lastPage:page));b.setAttribute('aria-pressed',b.classList.contains('sel'))});
  $('livePage').classList.toggle('field',field);
  $('liveLabel').textContent=field?'Field mode':wide.matches?'Live training':'Live';
  ['overviewSide','activity','livePlot'].forEach(id=>$(id).hidden=field);
- $('quick').innerHTML=field?btn('Exit field mode','exitField','mini'):['align','expand','field'].map((k,i)=>'<button data-do="'+k+'" class="tool" title="'+['Align ball','Full screen','Field mode'][i]+'" aria-label="'+['Align ball','Full screen','Field mode'][i]+'">'+icon(k)+'<span>'+['Align','Expand','Field'][i]+'</span>'+'</button>').join('');
- refresh();lastKey='';window.scrollTo(0,0)
+ $('quick').innerHTML=!wide.matches?'':field?btn('Exit field mode','exitField','mini'):['align','expand','field'].map((k,i)=>'<button data-do="'+k+'" class="tool" title="'+['Align ball','Full screen','Field mode'][i]+'" aria-label="'+['Align ball','Full screen','Field mode'][i]+'">'+icon(k)+'<span>'+['Align','Expand','Field'][i]+'</span>'+'</button>').join('');
+ refresh();lastKey='';$('app').scrollTop=0;window.scrollTo(0,0)
 }
-function developer(){releaseView();$('slot1').querySelectorAll('button,select').forEach(el=>el.disabled=false);
+function developer(){releaseView();
+ if(field){field=false;theme=beforeField;themeApply()}$('slot1').querySelectorAll('button,select').forEach(el=>el.disabled=false);
  document.body.classList.remove('sf');home.append(cv);layout();setTab(TAB);lastKey='';window.scrollTo(0,0)
 }
-function enterField(){beforeField=theme;field=true;theme='Daylight';go('Live')}
+function enterField(){if(field)return;beforeField=theme;field=true;theme='Daylight';go('Live')}
 const metrics={hang:['Hang time','s',2],rps:['Spin','rev/s',1],height:['Est. height','m',1],impact:['Impact','g',1],steady:['Spin stability','%',0]};
 const val=(e,k)=>e[k]*(k==='steady'?100:1);
 const format=(v,k)=>v.toFixed(metrics[k][2])+' '+metrics[k][1];
@@ -2464,7 +2775,7 @@ const count=(list,t)=>list.filter(e=>e.type===t).length;
 const current=()=>sessions.find(s=>s.start===chosen);
 const title=e=>esc(e.type)+(e.lost?' · Approx.':'');
 const quality=e=>e.lost?'<small>Signal dropped · approximate result</small>':'';
-const age=e=>Date.now()-e.at<3600000?kAgo(e.at):fmt(e.at);
+const age=e=>Date.now()-e.at<3600000?kAgo(e.at):wide.matches?fmt(e.at):new Date(e.at).toLocaleDateString('en-AU',{day:'numeric',month:'short'});
 function latest(list){
  const e=list[0];
  if(!e&&!connected()&&!navigator.bluetooth)return '<h3>Offline preview</h3><p class="hint">Live readings require a browser with Web Bluetooth. You can still review saved recordings.</p>'+btn('Saved recordings','Replay','main');
@@ -2477,8 +2788,29 @@ function controls(){
  const s=active();
  return s?'<div class="half">'+btn((paused(s)?'Resume':'Pause')+(field||page==='Session'?' '+stamp():''),'pause',field?'main':'')+btn('End session','end')+'</div>':btn('Start session','start','main full');
 }
+function tool(k,label,act,pressed=null){
+ return '<button class="tool" title="'+label+'" aria-label="'+label+'" data-do="'+act+'"'+(pressed===null?'':' aria-pressed="'+pressed+'"')+'>'+icon(k)+'</button>'
+}
+function phoneLive(s,list){
+ const light=document.body.classList.contains('light'),e=list[0],hold=paused(s),ok=connected();
+ const header=tool(voice?'speaker':'mute','Spoken results','audio',voice)+tool(light?'moon':'sun',light?'Switch to dark':'Switch to daylight','theme');
+ if($('phoneTools').dataset.choice!==header||!$('phoneTools').childElementCount){$('phoneTools').innerHTML=header;$('phoneTools').dataset.choice=header}
+ $('result').classList.toggle('waiting',!e);
+ if(e){
+  const data=['hang','rps','height'].map(k=>'<div><small>'+metrics[k][0]+'</small><div class="value">'+val(e,k).toFixed(metrics[k][2])+'<span>'+metrics[k][1]+'</span></div></div>').join('');
+  $('result').innerHTML='<div class="lastLine"><div class="kind"><b>'+esc(e.type)+'</b><small>'+esc(e.stype)+'</small></div><span class="when" id="ago">'+age(e)+'</span>'+btn(icon('play')+'Replay','rp:'+EVTS.indexOf(e),'watch')+'</div>'+quality(e)+'<div class="trackData">'+data+'</div>'
+ }else{
+  $('result').innerHTML=ok?'<div class="readyLine" id="liveCue"></div>':navigator.bluetooth?btn(icon('Live')+'Connect ball','connect','main full'):'<div class="readyLine">Offline preview</div>';
+ }
+ const n=list.length,stats=s?btn('<span class="clock">'+icon('time')+stamp()+'</span><span class="count">'+n+' '+(n===1?'recording':'recordings')+'</span>'+icon('arrow'),'currentStats','sessionLink'):'';
+ $('sessionBar').innerHTML=stats+(s?'<div class="runControls">'+btn(icon(hold?'play':'pause')+(hold?'Resume':'Pause'),'pause','main')+btn(icon('stop')+'End','end')+'</div>':ok||e?btn(icon('play')+'Start session','start','main full goSession'):btn(icon('Replay')+'Saved recordings','Replay','full'));
+ const line=document.createElement('div');line.className='sessionActions';
+ $('sessionBar').append(line);line.append(line.previousElementSibling);
+ line.insertAdjacentHTML('beforeend',tool('Find','Find ball','Find'));
+}
 function live(){
  const s=active(),list=rows(s);
+ if(!wide.matches){phoneLive(s,list);return}
  $('result').innerHTML=latest(list);
  $('sessionBar').innerHTML=(field?'<div class="half">'+btn('Audio '+(voice?'on':'off'),'audio')+btn(document.body.classList.contains('light')?'Daylight':'Dark','theme')+'</div>':btn(icon('time')+'<span>'+(s?stamp():'History')+'</span><span>'+count(list,'Kick')+' kicks · '+count(list,'Handball')+' handballs</span>'+icon('arrow'),'Session','entry'))+controls()+(paused(s)?'<small>New events go to Replay only while paused.</small>':'');
  if(!field&&wide.matches){
@@ -2515,11 +2847,11 @@ function history(){
  $('sessions').innerHTML='<div class="bar"><h1>Session history</h1><small>'+(s?(s.end?clock(s):stamp()):list.length+' saved')+'</small></div>'+options()+'<div class="half">'+btn('Overview','overview',compare?'':'main')+btn('Compare','compare',compare?'main':'')+'</div>'+
  (compare?comparison(list):'<div class="box stack"><div class="bar"><h3>Performance</h3><select id="metricPick" aria-label="Metric">'+Object.keys(metrics).map(k=>opt(k,metrics[k][0],k===metric)).join('')+'</select></div>'+summary(list,metric)+'</div>')+
  (active()&&s!==active()?btn('Current session · '+stamp(),'current') :controls())+
- '<details><summary>Previous sessions</summary><div class="stack">'+(sessions.filter(a=>a.end).map(a=>btn(esc(a.name)+' · '+fmt(a.start)+icon('arrow'),'select:'+a.start,'entry')).join('')||'<small>No completed sessions yet.</small>')+'</div></details><small>Stored in this browser. Paused activity stays in All recordings. Spin stability is the consistency of the spin axis.</small>';
+ '<details><summary>Previous sessions</summary><div class="stack">'+(sessions.filter(a=>a.end).map(a=>btn(esc(a.name)+' · '+fmt(a.start)+icon('arrow'),'select:'+a.start,'entry')).join('')||'<small>No completed sessions yet.</small>')+'</div></details><details class="compactDetails"><summary>About these results</summary><p>Saved in this browser. Paused activity appears in All recordings. Spin stability measures how consistent the spin axis is.</p></details>';
 }
 function replayList(){
  const list=selected();
- $('replays').innerHTML='<div class="bar"><h1>Replay</h1><small>'+list.length+' recordings</small></div>'+options()+'<div class="stack recent">'+entries(list)+'</div>'+btn('Compare recordings','review','main')+(EVTS.length?'<details><summary>Manage recordings</summary>'+btn('Delete all recordings','clear','d full')+'</details>':'');
+ $('replays').innerHTML='<div class="bar sectionHead"><h1>Replay</h1>'+(wide.matches?'<small>'+list.length+' recordings</small>':btn(icon('compare')+'Compare','review'))+'</div>'+options()+'<div class="stack recent">'+entries(list)+'</div>'+(wide.matches?btn('Compare recordings','review','main'):'')+(EVTS.length?'<details><summary>Manage recordings</summary>'+btn('Delete all recordings','clear','d full')+'</details>':'');
 }
 function refresh(){
  if(!document.body.classList.contains('sf'))return;
@@ -2549,16 +2881,23 @@ function dual(){
 }
 async function action(cmd){
  const [k,v]=cmd.split(':');
+ if(k==='Live'&&field){field=false;theme=beforeField}
+ if(k==='Session'&&page!=='Session'){compare=false;filter='All'}
+ if(k==='Replay'&&page!=='Replay'){chosen=0;filter='All'}
  if(['Live','Device','Session','Replay','Find'].includes(k))return go(k);
  if(['start','pause','end'].includes(k))return sessionAction(k);
  switch(k){
+ case 'performance':return showPerformance();
  case 'align':if(!connected()||!lastMotionAt||performance.now()-lastMotionAt>3000)return ov('Connect the ball and wait for live motion before aligning.');if(await ask('Align ball','Lay the ball flat with the laces up and the nose pointing away from you. Keep it still while you align it.','Align ball')){if(connected()&&performance.now()-lastMotionAt<3000)zero();else ov('Wait for live readings before aligning the ball.')} return;
  case 'expand':releaseView();$('playerHero').classList.toggle('zoom');return;
+ case 'currentStats':chosen=active()?.start||0;filter='All';compare=false;return go('Session');
+ case 'liveMode':if(!field)return;field=false;theme=beforeField;return go('Live');
  case 'field':return enterField();
  case 'exitField':field=false;changeTheme(beforeField);return go('Live');
  case 'audio':if(!('speechSynthesis' in window))return ov('Spoken results are unavailable in this browser.');return sound(!voice);
  case 'theme':return changeTheme(document.body.classList.contains('light')?'Dark':'Daylight');
  case 'connect':return connect();
+ case 'returnView':return go(lastPage);
  case 'developer':return developer();
  case 'filter':filter=v;break;
  case 'current':chosen=active().start;break;
@@ -2575,6 +2914,99 @@ async function action(cmd){
 function releaseView(){
  viewPose=null;cv.style.transform='';$('resetPose').hidden=true;lastKey='';
 }
+// Hybrid navigation. Only the live ball uses a vertical gesture.
+Object.assign(icons,{
+ Session:'M4 20v-6 M10 20V9 M16 20V4 M21 20v-8',
+ Find:'M12 2L3 22L12 17L21 22Z',
+ Replay:'M3 10A9 9 0 1 1 4 17M3 4V10H9M10 9L15 12L10 15Z',
+ console:'M3 4H21V20H3Z M7 9L10 12L7 15 M13 15H17',
+ back:'M20 12H4M11 5L4 12L11 19',cross:'M6 6L18 18M18 6L6 18',
+ pulse:'M2 12H6L9 4L14 20L17 12H22'
+});
+const destinations=['Replay','Live','Session'],techTabs=['live','power','device'];
+function buildNavigation(){
+ replayGestures();
+ $('playerTabs').innerHTML=destinations.map(k=>{
+  const name=k==='Session'?'Sessions':k;
+  return '<button data-do="'+k+'" aria-label="'+name+'" title="'+name+'">'+icon(k)+'<span>'+name+'</span></button>'
+ }).join('');
+ $('findTool').innerHTML=icon('Find');
+ $('perfHandle').innerHTML='<i></i>';
+ $('inspect').innerHTML=icon('console')+'Engineering dashboard';
+ $('returnPlayer').innerHTML=icon('back')+'Player';
+ $('engTools').innerHTML='<strong>Engineering</strong><button id="engTheme" aria-label="Switch appearance" title="Switch appearance">'+icon('sun')+'</button>';
+ $('engTheme').onclick=()=>changeTheme(document.body.classList.contains('light')?'Dark':'Daylight');
+ $('tabs').querySelectorAll('button').forEach(b=>{
+  const name=b.textContent,k=b.dataset.t;
+  b.title=name;b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',k===TAB);
+  b.innerHTML=icon(({live:'pulse',power:'power',device:'gear'})[k])+'<span>'+name+'</span>';
+ });
+ const jumps=[['orient','Orientation','align'],['cChart','Charts','pulse'],['cKick','Events','Replay'],['cBat','Battery','battery'],['cDist','Signal','Live'],['cPow','Power','power'],['cCal','Calibration','gear'],['cFw','Firmware','update']];
+ $('engJump').innerHTML=jumps.map(([id,n,k])=>'<button data-jump="'+id+'">'+icon(k)+n+'</button>').join('');
+ $('engJump').onclick=e=>{
+  const id=e.target.closest('button')?.dataset.jump;if(!id)return;
+  if(VIEW==='mobile')setTab($(id).dataset.tab||'live');
+  $(id).scrollIntoView({block:'start'});$(id).tabIndex=-1;$(id).focus({preventScroll:true})
+ };
+ $('detailSheet').onclick=e=>{
+  const b=e.target.closest('[data-view]');
+  if(!b)return;
+  $('detailSheet').close();
+  if(b.dataset.view==='stats')action('currentStats');
+  if(b.dataset.view==='replay'&&sheetRecord&&EVTS.includes(sheetRecord))rpOpen(EVTS.indexOf(sheetRecord))
+ };
+ enableSwipes($('app'),false);enableSwipes(document.querySelector('.wrap'),true);
+}
+let sheetRecord;
+function showPerformance(){
+ const list=rows(active()),e=sheetRecord=list[0],d=$('detailSheet');
+ if(d.open)return;
+ d.innerHTML='<div class="sheetTitle"><strong>'+(e?title(e):'Performance')+'</strong><button data-view="close" aria-label="Close">'+icon('cross')+'</button></div>'+
+ (e?'<small>'+esc(e.stype)+' · '+fmt(e.at)+'</small><div class="sheetMetrics">'+Object.keys(metrics).map(k=>'<div><small>'+metrics[k][0]+'</small><b>'+format(val(e,k),k)+'</b></div>').join('')+'</div>': '<p>'+(active()?'No recordings in this session yet.':'Record a kick, handball or toss to see your stats.')+'</p>')+
+ '<div class="sheetActions">'+(e?'<button data-view="replay">'+icon('Replay')+'Replay</button>':'')+'<button data-view="stats">'+icon('Session')+'Sessions</button></div>';
+ d.showModal()
+}
+function enableSwipes(root,engineering){
+ let start=null;
+ root.addEventListener('touchstart',ev=>{
+  start=null;
+  if(ev.touches.length!==1||ev.target.closest('select,input,textarea,button:not(#perfHandle),summary,dialog,.zoom,.cmenu,nav,[contenteditable]')||
+    (engineering?VIEW!=='mobile':wide.matches||!destinations.includes(page)))return;
+  const p=ev.touches[0];
+  if(p.clientX<22||p.clientX>innerWidth-22)return;
+  for(let node=ev.target;node&&node!==root;node=node.parentElement){
+   if(node.scrollWidth>node.clientWidth+3&&/auto|scroll/.test(getComputedStyle(node).overflowX))return
+  }
+  start={x:p.clientX,y:p.clientY,time:performance.now(),ball:!engineering&&page==='Live'&&!!ev.target.closest('#stageHome,#perfHandle'),scroll:scrollY}
+ },{passive:true});
+ root.addEventListener('touchcancel',()=>start=null,{passive:true});
+ root.addEventListener('touchend',ev=>{
+  const a=start;start=null;
+  if(!a||ev.touches.length||performance.now()-a.time>900||Math.abs(scrollY-a.scroll)>8||findOn||rpEv||document.querySelector('dialog[open]'))return;
+  const p=ev.changedTouches[0],x=p.clientX-a.x,y=p.clientY-a.y;
+  if(a.ball&&y< -48&&-y>Math.abs(x)*1.45){if(ev.cancelable)ev.preventDefault();showPerformance();return}
+  if(Math.abs(x)<52||Math.abs(x)<Math.abs(y)*1.65)return;
+  const order=engineering?techTabs:destinations,index=order.indexOf(engineering?TAB:page);
+  if(index<0)return;
+  if(ev.cancelable)ev.preventDefault();
+  const target=order[(index+(x<0?1:-1)+order.length)%order.length];
+  if(engineering)setTab(target);else action(target);
+ },{passive:false})
+}
+function replayGestures(){
+ const close=document.querySelector('.rpc .rph button:last-child');
+ close.setAttribute('aria-label','Close replay');close.title='Close replay';close.innerHTML=icon('cross');
+ const surface=$('rpb');let start;
+ surface.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true});
+ surface.addEventListener('touchcancel',()=>start=null,{passive:true});
+ surface.addEventListener('touchend',e=>{
+  const a=start;start=null;
+  if(!a||!rpEv||a.clientX<22||a.clientX>innerWidth-22)return;
+  const b=e.changedTouches[0],dx=b.clientX-a.clientX;
+  if(Math.abs(dx)>Math.max(55,1.6*Math.abs(b.clientY-a.clientY)))rpOpen(EVTS.indexOf(rpEv)+(dx<0?1:-1))
+ },{passive:true})
+}
+
 function mount(){
  const pointers=new Map();
  let distance=0,scale=1;
@@ -2597,12 +3029,19 @@ function mount(){
  cv.onlostpointercapture=cv.onpointercancel=cv.onpointerup=e=>pointers.delete(e.pointerId);
  document.addEventListener('keydown',e=>{if(e.key==='Escape')releaseView()});
 
- document.querySelector('.wrap').prepend($('returnPlayer'));
+ const wrap=document.querySelector('.wrap');
+ wrap.insertAdjacentHTML('afterbegin','<div id="engBar"><div id="engTools"></div></div>');
+ $('engBar').prepend($('returnPlayer'));
  $('haptic').hidden=!navigator.vibrate;
  $('haptic').onclick=()=>{finderHaptics=!finderHaptics;$('haptic').textContent='Vibrate '+(finderHaptics?'on':'off')};
  $('mark').src=document.querySelector('header .logo').src;
- $('playerTabs').innerHTML=['Live','Session','Replay','Find','Device'].map(t=>btn(icon(t)+t,t)).join('');
- $('devCards').innerHTML=labels.map((n,i)=>'<details id="slot'+i+'"><summary>'+n+'</summary></details>').join('');
+ buildNavigation();
+ cv.addEventListener('click',()=>{if(!$('detailSheet').open&&!wide.matches&&page==='Live'&&!$('playerHero').classList.contains('zoom')&&document.body.classList.contains('sf'))action('expand')});
+ $('rptag').lastElementChild.innerHTML=icon('bin')+'<span class="verbose"> Delete</span>';
+ $('rptag').lastElementChild.setAttribute('aria-label','Delete recording');
+ $('rptag').lastElementChild.title='Delete recording';
+
+ $('devCards').innerHTML=labels.map((n,i)=>'<details id="slot'+i+'"><summary><span class="compactOnly">'+icon(['battery','power','align','Find','update'][i])+'</span>'+n+'</summary></details>').join('');
  $('app').addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)action(b.dataset.do)});
  $('app').addEventListener('change',e=>{
   const el=e.target;
