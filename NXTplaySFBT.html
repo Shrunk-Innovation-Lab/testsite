@@ -1,7 +1,8 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a0f1c"><title>SmartFooty · Bluetooth</title>
+<meta name="theme-color" content="#0a0f1c"><title>SmartFooty · NXTplay</title>
 <style>
+.starting .wrap,.starting #returnPlayer,.starting #tabs{visibility:hidden!important}
 :root{--bg:#0a0f1c;--card:#121a2e;--card2:#182340;--line:#22304f;--ink:#eef2fb;--mute:#8b98b8;
 --green:#2fbf71;--amber:#f0a92e;--red:#e5484d;--blue:#3b82f6;--leather:#a3171d}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);
@@ -189,7 +190,7 @@ body.mobile .wrap{padding:8px 12px calc(84px + env(safe-area-inset-bottom))}
 body.mobile header{margin:2px 0 8px}body.mobile .logo{height:34px}
 body.mobile .stage{max-height:none;width:min(100%,42vh)}
 body.mobile .stat b{font-size:19px}body.mobile #zhint{font-size:12px}
-body.mobile #side>section{display:none}
+body.mobile #side>section,body.mobile:not([data-tab=live]) #orient{display:none}
 body.mobile .chart canvas{height:90px}
 body.mobile[data-tab=live] #side>[data-tab=live],body.mobile[data-tab=power] #side>[data-tab=power],body.mobile[data-tab=device] #side>[data-tab=device]{display:block}
 body.mobile #tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;position:fixed;left:0;right:0;bottom:0;z-index:5;
@@ -197,7 +198,7 @@ body.mobile #tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;posit
 #tabs button{padding:10px 6px;font-weight:700;font-size:14px;background:transparent;color:var(--mute);border-radius:10px}
 #tabs button.on{background:var(--card2);color:var(--ink)}
 body.mobile footer{margin-top:10px}
-</style></head><body><div class="wrap">
+</style></head><body class="starting"><div class="wrap">
 <header><img class="logo" alt="NXTplay" src="data:image/png;base64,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"><div class="title">SmartFooty<small id="dn"></small></div>
 <span class="cwrap"><button class="pill" onclick="cmenuHide();connect()"><span class="dot" id="ldot"></span><span id="link">Connect</span></button><button class="pill caret" id="cmore" aria-label="More connection options" onclick="cmenuToggle(event)">▾</button>
 <div class="cmenu" id="cmenu"><button onclick="cmenuHide();pickAll()">Show all Bluetooth devices<small>If the ball isn't in the list, or you picked the wrong one</small></button></div></span></header>
@@ -292,14 +293,14 @@ body.mobile footer{margin-top:10px}
 <div class="fring off" id="fring"><svg id="fsweep" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="3"/>
 <circle id="fswp" cx="50" cy="50" r="47" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 296"/></svg>
 <div class="fword" id="fword">…</div>
-<svg id="fball2" viewBox="-20 -20 40 40" aria-hidden="true" style="width:14%;display:none"><circle r="16" fill="#fff"/></svg>
+<canvas id="fball2" width="190" height="190" style="width:75%;display:none"></canvas>
 <svg id="fphone" viewBox="-30 -40 60 80" aria-hidden="true"><rect x="-17" y="-30" width="34" height="60" rx="8" fill="none" stroke="#fff" stroke-width="5"/></svg></div>
 </div>
 <div class="fbot"><div class="fdist2"><span id="fdn">–</span><small id="fdu"></small></div><div class="fdir" id="fdir"></div>
 <div class="ftrend" id="ftrend"></div><div class="ftip" id="ftip"></div>
 <button class="fcomp" id="fcomp" onclick="compassAsk()">Turn on compass</button></div>
 <div class="fbtns"><button class="fcirc" aria-label="Close" onclick="findStop()"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></button>
-<button class="fcirc" id="fsnd" aria-label="Sound" onclick="findSound()"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path id="fsw" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path id="fsx" d="M16 9l5 6M21 9l-5 6" stroke="#fff" stroke-width="2" stroke-linecap="round" style="display:none"/></svg></button></div>
+<button id="haptic">Vibrate on</button><button class="fcirc" id="fsnd" aria-label="Sound" onclick="findSound()"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path id="fsw" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path id="fsx" d="M16 9l5 6M21 9l-5 6" stroke="#fff" stroke-width="2" stroke-linecap="round" style="display:none"/></svg></button></div>
 </div>
 <div id="wiz" class="wiz" hidden><div class="wizc">
 <div class="wizh"><span id="wizn">Step 1 of 5</span><button class="s" onclick="wizClose()">Close</button></div>
@@ -310,9 +311,9 @@ body.mobile footer{margin-top:10px}
 <div class="wizb"><button class="lbtn" id="wizback" onclick="wizGo(-1)">Back</button><button class="lbtn" id="wizskip" onclick="wizGo(1,true)">Skip</button><button class="p" id="wiznext" onclick="wizGo(1)">Next</button></div>
 </div></div>
 <div id="rp" class="rp" hidden><div class="rpc">
-<div class="rph"><div><b id="rpt">–</b><span class="sub" id="rpw"></span></div><button class="s" onclick="rpClose()">Close</button></div>
+<div class="rph"><div><b id="rpt">–</b><span class="sub" id="rpw"></span></div><button class="s" id="newerEvt" aria-label="Newer recording" onclick="rpOpen(EVTS.indexOf(rpEv)-1)">‹</button><button class="s" id="olderEvt" aria-label="Older recording" onclick="rpOpen(EVTS.indexOf(rpEv)+1)">›</button><button class="s" onclick="rpClose()">Close</button></div>
 <div class="rpg">
-<div class="rpl"><canvas id="rpf"></canvas>
+<div class="rpl"><div class="sub">Illustrative flight · estimated height</div><canvas id="rpf"></canvas>
 <div class="ct"><span>Impact / acceleration</span><span id="rpph"></span></div><canvas id="rpa" class="rpt"></canvas>
 <div class="ct"><span>Spin (rev/s)</span><span></span></div><canvas id="rpsp" class="rpt"></canvas>
 <div class="btnrow" style="align-items:center"><button class="p" id="rpplay" onclick="rpToggle()">Pause</button>
@@ -321,9 +322,196 @@ body.mobile footer{margin-top:10px}
 <div class="rpr"><canvas id="rpb" width="220" height="220"></canvas>
 <div class="stats rps" id="rps"></div>
 <div class="btnrow" id="rptag"><button class="lbtn" onclick="rpTag('Kick')">Kick</button><button class="lbtn" onclick="rpTag('Handball')">Handball</button><button class="lbtn" onclick="rpTag('Toss')">Toss</button><button class="lbtn" style="color:#ffb3b5" onclick="rpDel()">Delete</button></div>
-<div class="sub" style="font-size:12px;margin-top:6px">Height comes from the hang time; the ball can't measure distance. Tap the right type if it guessed wrong.</div></div>
+<div class="sub" style="font-size:12px;margin-top:6px">Illustrative flight path. Height comes from the hang time; the ball can't measure distance. Tap the right type if it guessed wrong.</div></div>
 </div></div></div>
 <div id="ov"><div><div id="ovt"></div><button class="s" onclick="ovHide()">Dismiss</button></div></div>
+<style>
+body.sf{--bg:#081421;--card:#112131;--card2:#192e42;--line:#293f53;--ink:#f1f6fb;--mute:#a5b8cc;--blue:#237add;--mint:#79edc7;color-scheme:dark}
+body.sf.light{--bg:#edf3fa;--card:#fff;--card2:#e1ebf6;--line:#cddae8;--ink:#091b34;--mute:#4f6479;--blue:#0854af;--mint:#067154;color-scheme:light}
+.sf>.wrap,.sf>#tabs,body:not(.sf) #app,.sf [hidden],.sf #returnPlayer{display:none!important}
+html:has(body.sf){background:var(--bg)}
+#app{max-width:1280px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) clamp(14px,3vw,32px) calc(92px + env(safe-area-inset-bottom));font:400 14px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#app *{min-width:0}
+#app button,#app select,#app input,#app summary,#returnPlayer,#dual button{border:1px solid var(--line);border-radius:11px;min-height:44px;padding:9px 13px;background:var(--card);color:var(--ink);font:500 13px system-ui;cursor:pointer}
+#app button,#dual button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#app button:hover,#app summary:hover,#app .sel{background:var(--card2)}
+#app button.main,#app button.p,#dual .main,.sf button.p{background:var(--blue);color:white;border-color:transparent}
+#app button.d{color:#fc787e}#app button:disabled{opacity:.55;cursor:default}
+#app button.ico{width:44px;padding:0}#app svg:not(.plot){width:20px;height:20px;flex:none}
+#app h1,#app h3,#app p,#app h2{margin:0;font-weight:500;letter-spacing:-.015em}
+#app h1{font-size:19px}#app h3{font-size:16px}#app h2{font-size:14px;text-transform:none;color:var(--ink)}
+#app small,#dual small{font-size:12px;color:var(--mute);font-weight:400}
+#app .bar,#dual .bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#app .group,#dual .group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#app .stack,#dual .stack{display:grid;gap:14px;align-content:start}
+#app .box,#app .card,#dual .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(12px,2vw,18px)}
+#app .full{width:100%}#app .half,#dual .half{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#app .split{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding-top:14px;gap:8px}
+#app .split>div+div{border-left:1px solid var(--line);padding-left:9px}
+#app .num{font-size:clamp(17px,5.3vw,23px);font-weight:500;letter-spacing:-.035em}
+#app .unit{font-size:12px;margin-left:3px}
+#app .mark{height:30px;width:auto}.light .mark{filter:brightness(.12)}
+#app .brandline{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:500}
+#app .brandline span{border-left:1px solid var(--line);padding-left:12px}
+#app .mast{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+#app #battery{background:transparent;border:0;padding:0 2px;gap:6px;font-size:12px}
+#app nav{display:flex;align-items:center;gap:4px}
+#app nav button{flex:1;background:transparent;flex-direction:column;border:none;padding:6px 2px;gap:4px;color:var(--mute);font-size:11px;border-radius:9px}
+#app nav button.sel{color:#57aaff;background:var(--card2)}.light #app nav button.sel{color:var(--blue)}
+#app .screen{max-width:670px;margin:auto}
+#app .hero{position:relative;display:grid;place-items:center;background:radial-gradient(closest-side,#2484cb20,transparent);isolation:isolate}
+#app .hero:before{content:"";position:absolute;bottom:8%;width:55%;height:7%;background:radial-gradient(ellipse,#0004,transparent 70%);z-index:-1}
+#app #cv{display:block;width:min(100%,38svh,410px);height:auto;aspect-ratio:1;touch-action:pan-y}
+#app .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:-22px;position:relative}
+#app .hero.zoom{position:fixed;inset:0;z-index:6;background:var(--bg);touch-action:none}
+#app .zoom #cv{width:min(96vw,88vh);touch-action:none}
+#app #unzoom{position:absolute;right:16px;top:18px}
+#app .hero:not(.zoom) #unzoom{display:none}
+#app .muted{color:var(--mute);font-size:12px}
+#app .good{color:var(--mint)}#app .hint{font-size:13px;line-height:1.6;color:var(--mute)}
+#app .mini{font-size:12px;padding:7px 10px}
+#app .entry{width:100%;display:flex;justify-content:space-between;text-align:left;padding:11px;gap:6px}
+#app .entry span{display:block}
+#app .tile{font-size:26px;font-weight:500}
+#app .metric{display:flex;gap:5px;overflow:auto}#app .metric button{flex:1;font-size:12px;padding:6px 9px;white-space:nowrap}
+#app table{width:100%;border-collapse:collapse;font-size:13px}
+#app td,#app th{padding:11px 3px;text-align:right;font-weight:400;border-bottom:1px solid var(--line)}
+#app th{font-size:12px;color:var(--mute)}#app :is(td,th):first-child{text-align:left}
+#app .plot{display:block;width:100%;max-height:240px;overflow:visible}
+#app summary{display:flex;align-items:center;justify-content:space-between;min-height:52px}
+#app summary:after{content:'＋'}#app details[open]>summary:after{content:'−'}
+#app details[open]>summary{margin-bottom:8px}
+#app #devCards .card{display:block}#app .diag{background:var(--card2)}
+#app .chart canvas,.sf canvas.rpt,.sf #rpf{background:#0d1424}
+#app .welcome{max-width:425px;margin:auto;gap:20px}
+#app .welcome #cv{width:min(95%,43svh)}
+#app .field #cv{width:min(72%,30svh)}
+#app .field .num{font-size:26px}#app .field .primaryVal{font-size:40px}
+#app .field .split{grid-template-columns:repeat(2,1fr)}
+#app .field .box{padding:18px}
+#app .alert{border:1px solid var(--line);padding:10px;border-radius:10px;margin:8px 0;font-size:13px}
+#app .recent{max-height:54vh;overflow:auto}
+#app .dot{display:inline-block;margin-right:6px}
+#returnPlayer{display:block;margin:12px auto}
+#dual{width:min(620px,96vw);border:none;color:var(--ink);background:var(--bg);border-radius:16px;padding:14px}
+#dual::backdrop{background:#020912cc}#dual canvas{width:100%;height:auto}
+#dual input{width:100%;min-height:40px}
+.sf #ov{background:#07121af5;color:white;z-index:20}
+.sf .rpc .rpg{grid-template-columns:minmax(0,1fr) 300px}.sf .rpg>*{min-width:0}
+.sf .rpc .btnrow{flex-wrap:wrap}.sf .rpc .rph b{font-weight:500;font-size:17px}
+.sf .rpc #rps{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.sf .rps b{overflow-wrap:anywhere}
+@media(max-width:760px){.sf .rpc .rpg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:999px){
+#app nav{position:fixed;inset:auto 0 0;background:var(--bg);padding:7px 8px calc(7px + env(safe-area-inset-bottom));border-top:1px solid var(--line);z-index:5}
+#app .desktopOnly{display:none!important}
+body.desktop .grid{grid-template-columns:minmax(0,1fr)}
+body.desktop .kpis{grid-template-columns:repeat(2,1fr)}
+}
+@media(min-width:1000px){
+#app nav button{flex-direction:row;padding:10px 14px;font-size:13px;gap:8px}
+#app .mast{padding-bottom:12px;border-bottom:1px solid var(--line)}
+#app #livePage:not(.field){max-width:none;grid-template-columns:minmax(245px,1fr) minmax(340px,1.45fr) minmax(266px,1fr);align-items:start}
+#livePage:not(.field) #liveTitle{grid-column:1/-1}
+#app #stageBox{grid-column:2;grid-row:2}#app #overviewSide{grid-column:1;grid-row:2}
+#app .field #stageBox{grid-column:auto;grid-row:auto}
+#app .field{max-width:490px}
+#app #stageBox{border-radius:16px;background:var(--card);padding:14px}
+#app #cv{width:min(100%,47vh)}
+#app #sessions{max-width:800px}
+}
+@media(min-width:1000px) and (max-width:1180px){body.desktop .grid{grid-template-columns:1fr 1.45fr 1fr}body.desktop #cMot .stats{grid-template-columns:1fr}}
+@media(max-width:360px){#app .split>div+div{padding-left:5px}#app .split{gap:4px}#app .unit{font-size:10px}#app .brandline{gap:6px;font-size:14px}#app .brandline span{padding-left:6px}}
+#app #unzoom,#app #resetPose{z-index:2}
+#app .zoom{overflow:hidden}
+#app #stageBox{gap:6px}
+#app .field .actions{margin-top:-40px}
+#app .field #cv{width:min(74%,29svh)}
+#app:has(.field:not([hidden])){padding-bottom:12px}
+#app #statusPill{border:0;background:transparent;padding:0 4px}
+#app #statusPill .dot{margin-right:0}
+#app .hero:not(.zoom) #cv{transform:scale(1.13)}
+#app .hero:not(.zoom){overflow:hidden}
+#app #liveTitle{margin-bottom:-12px}
+#app #sessionBar .entry{justify-content:center}
+#app #sessionBar .entry svg:last-child{margin-left:auto}
+@media(max-width:999px){
+ #app .mast{margin-bottom:6px}
+ #app #livePage{gap:10px}
+ #app #stageBox:not(:has(.zoom)) #cv{width:min(100%,max(190px,calc(100svh - 544px)),365px)}
+ #app .field #stageBox:not(:has(.zoom)) #cv{width:min(82%,max(170px,calc(100svh - 585px)),285px)}
+ #app #result{gap:11px}
+}
+body.sf{min-height:100svh}
+.sf .ftop b,.sf .fdir,.sf .fword{font-size:20px;font-weight:500}
+.sf .fdist2,.sf .fdist2 small{font-size:36px;font-weight:500}
+.sf .find{background:#081421;overflow:auto}
+.sf .find.go{background:#0b5148}
+.sf .fmid{min-height:250px}
+.sf .fring{background:none;border:1px solid var(--c);box-shadow:0 0 0 26px #081421,0 0 0 27px #26425c,0 0 0 51px #081421,0 0 0 52px #21384e;width:min(50vw,210px)}
+.sf .fbot{margin:12px auto 22px;text-align:center}
+.sf .fbtns{gap:10px;align-items:center}
+.sf #haptic{background:#1c3348;color:white;font-size:13px;min-height:44px;border:1px solid #32516d}
+.sf .fcomp{font-size:13px;font-weight:500}
+.sf .rph{gap:5px}.sf .rph>div{flex:1}
+.sf .rph button{min-height:40px;min-width:38px}
+.sf .rpc .rpg{margin-top:10px}
+.sf .rpl .ct{margin-top:10px}
+.sf .rpl .btnrow{gap:6px}
+.sf #rpscrub{width:100%;min-width:100%!important;order:-1;min-height:32px;margin:0}
+.sf .rpl #rptime{margin-left:auto}
+.sf .rpc .btnrow button{font-size:13px}
+.sf .rpc .rph .sub{display:block;font-size:11px}
+.sf.light .wiz .sub{color:var(--mute)}
+#app .previewTag{position:absolute;top:8px;left:10px;color:var(--mute);font-size:11px}
+#app .zoom .previewTag{top:20px}
+#app .chart canvas{width:100%}
+#app .card .sub{white-space:normal}
+#app select{max-width:100%}
+#app [data-do=field]{width:auto;padding:0 9px;font-size:12px}
+</style>
+<button id="returnPlayer" onclick="player.back()">← Player view</button>
+<main id="app">
+<div class="mast"><div class="brandline"><img class="mark" id="mark" alt="NXTplay"><span>SmartFooty</span></div><nav id="playerTabs" aria-label="Training"></nav><button id="battery" aria-label="Device and battery"></button></div>
+<div id="saveWarning" role="alert" class="alert" hidden></div>
+<section id="welcome" class="welcome stack">
+<div id="introBall"></div><div><h1>Ready to play?</h1><p id="welcomeHint" class="hint"></p></div>
+<div class="bar"><button class="main full" id="pair">Connect ball</button><button class="ico" aria-label="Connection options" onclick="player.go('Device')">?</button></div>
+<button onclick="player.go('Session')">View past sessions</button>
+<button onclick="player.go('Live')">Explore dashboard</button>
+</section>
+<section id="livePage" class="screen stack">
+<div class="bar" id="liveTitle"><h1 id="liveLabel">Live</h1><button class="mini" id="statusPill" aria-label="Connection options"></button></div>
+<div id="overviewSide" class="desktopOnly stack"></div>
+<div id="stageBox" class="stack">
+<div id="stageHome"></div><div id="quick" class="actions"></div>
+<div id="livePlot" class="desktopOnly"></div>
+</div>
+<div class="stack"><div id="result" class="box stack" aria-live="polite"></div><div id="sessionBar" class="stack"></div><div class="desktopOnly stack" id="activity"></div></div>
+</section>
+<div id="playerHero" class="hero"><button class="ico" id="unzoom" aria-label="Exit full screen">✕</button></div>
+<section id="sessions" class="screen stack"></section>
+<section id="replays" class="screen stack"></section>
+<section id="settingsPage" class="screen stack">
+<h1>Device</h1><div class="box stack"><div class="bar"><h3 id="deviceName">SmartFooty</h3><small id="devStatus"></small></div>
+<div class="half"><button class="main" id="connectButton"></button><button onclick="pickAll()">Choose device</button></div>
+<div class="hint" id="deviceHelp"></div></div>
+<div class="box stack">
+<label class="bar">Appearance<select id="appearance"><option>Dark</option><option>Daylight</option><option>Automatic</option></select></label>
+<label class="bar">Spoken results<input id="voice" type="checkbox"></label>
+<button id="enterField">Field mode</button>
+</div>
+<div class="stack" id="devCards"></div>
+<button id="inspect">Developer dashboard</button>
+<small>SmartFooty · Powered by Shrunk Innovation Group Pty Ltd</small>
+</section>
+</main>
+<dialog id="dual"><div class="stack"><div class="bar"><h3>Compare replays</h3><button onclick="$('dual').close()">Close</button></div>
+<div class="half"><div><span id="labelA"></span><canvas id="ballA" width="210" height="210"></canvas></div><div><span id="labelB"></span><canvas id="ballB" width="210" height="210"></canvas></div></div>
+<small>Synchronised at launch · each ball stops at the end of its flight</small>
+<input id="dualScrub" aria-label="Comparison time" type="range" min="0" step="0.01">
+<div class="bar"><button class="main" id="dualPlay">Pause</button><select id="dualSpeed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5" selected>½×</option><option value="1">1×</option></select><span id="dualTime"></span></div></div></dialog>
+
 <script>
 const $=id=>document.getElementById(id);
 // ---- desktop or mobile view (2026-12-11k): picked from the device - a phone or tablet (touch, small screen, or
@@ -543,7 +731,23 @@ function renderTo(cnv,R,lbIn){
    D[k]=Math.min(255,r*sh+255*spec+40*rim);D[k+1]=Math.min(255,g*sh+235*spec+45*rim);D[k+2]=Math.min(255,b*sh+220*spec+70*rim);D[k+3]=255;
   }}
  cc.putImageData(cnv._img,0,0);}
+// The off-line product view and full-screen inspection use the original texture and axes.
+let viewPose=null,shownPose=null,previewBall=true;
+function drawPlayerBall(R,lb){
+ if(document.body.classList.contains('sf')){
+  if(previewBall){
+   const a=.56,x=Math.cos(a),z=Math.sin(a),order=row=>row.map((_,i)=>row[(i-AX+3)%3]);
+   R=[[x,0,-z],[0,1,0],[z,0,x]].map(order);lb=order([0,-1,.52]);
+  }
+  if(viewPose){
+   const {yaw:y,pitch:p}=viewPose,c=Math.cos(y),s=Math.sin(y),u=Math.cos(p),v=Math.sin(p);
+   R=mm([[c,-s,0],[s,c,0],[0,0,1]],mm([[1,0,0],[0,u,-v],[0,v,u]],viewPose.r));lb=viewPose.lb
+  }
+ }
+ shownPose={r:R,lb};renderTo(cv,R,lb)
+}
 function draw(){
+ if(document.body.classList.contains('sf') && (!cv.offsetWidth || (viewPose && lastKey))){requestAnimationFrame(draw);return}
  // 03i: the ray-traced ball is heavy. Redraw only when the orientation changed, at most ~30 times a second, and not
  // at all during a firmware update, so the phone keeps time for Bluetooth.
  const room=roomDm();
@@ -553,7 +757,7 @@ function draw(){
  const Q=room?q:mul(ref,q),[w,x,y,z]=Q;
  const Rq=qm(Q),R=mm(room||Dm||defaultView(),Rq);                       // zeroed: through the "laces up, away from you" view
  const lb=LB||(()=>{const v=[0,0,0];v[(AX+1)%3]=-1;return v})();
- renderTo(cv,R,lb);
+ drawPlayerBall(R,lb);
  const d=180/Math.PI;
  if(Dm||room){                                            // zeroed / room: angles as you see them
   const f=mv(R,LONG||(()=>{const v=[0,0,0];v[AX]=1;return v;})()),L=mv(R,lb),fu=-f[1];
@@ -839,9 +1043,9 @@ function kAnalyse(BUF,a,b,meta){
   steady:+steady.toFixed(2),tilt:Math.round(tilt),impact:+lp.toFixed(1),lost:rows.length<(rows.length?rows[rows.length-1].n-rows[0].n+1:0)*0.8,
   view,ref:rf,ax:AX,lb:(LB||laceDefault()).slice(),
   s:rows.map((e,i)=>({t:+((e.n-L)*KPER).toFixed(2),q:e.q.map(v=>+v.toFixed(4)),g:e.g,pk:e.pk,ms:e.ms,w:+(i&&Wr[i-1]?Math.hypot(...Wr[i-1])/(2*Math.PI):0).toFixed(2)}))};
- EVTS.unshift(ev);EVTS.sort((x,y)=>y.at-x.at);if(EVTS.length>20)EVTS.length=20;kSave();kShow();
+ EVTS.unshift(ev);EVTS.sort((x,y)=>y.at-x.at);kSave(ev);kShow();
  if(navigator.vibrate)try{navigator.vibrate(40);}catch(e){}}
-function kSave(){try{localStorage.setItem('kicks2',JSON.stringify(EVTS));}catch(e){}}
+function kSave(e){player.changed(e)}
 const kAgo=t=>{const s=Math.round((Date.now()-t)/1000);return s<60?s+' s ago':s<3600?Math.round(s/60)+' min ago':Math.round(s/3600)+' h ago';};
 function kShow(){
  const e=EVTS[0];
@@ -853,11 +1057,13 @@ function kShow(){
  $('kreplay').style.visibility=e?'visible':'hidden';
  $('klist').innerHTML=EVTS.slice(1,7).map((v,i)=>'<button class="kitem" onclick="rpOpen('+(i+1)+')"><span>'+v.type+'</span><span>'+v.hang.toFixed(2)+' s · '+v.rps+' rev/s</span><span>'+kAgo(v.at)+'</span></button>').join('');
  $('kcount').textContent=EVTS.length?EVTS.length+' saved':'';}
-function kClear(){if(!EVTS.length||!confirm('Delete all saved kicks and handballs?'))return;EVTS=[];kSave();kShow();}
+function kClear(){if(!EVTS.length||!confirm('Permanently delete every saved kick, handball and toss across all sessions?'))return;EVTS=[];kSave();kShow();}
 setInterval(()=>{if(EVTS.length&&!document.hidden)kShow();},15000);
 // ---- replay
 let rpT=0,rpPlay=true,rpLast=0,rpRaf=0,rpSpd=0.5,rpHold=0;
-function rpOpen(i){rpEv=EVTS[i];if(!rpEv)return;$('rp').hidden=false;rpT=rpEv.s[0].t;rpPlay=true;rpLast=performance.now();rpHold=0;rpInfo();cancelAnimationFrame(rpRaf);rpRaf=requestAnimationFrame(rpFrame);}
+function rpOpen(i){if(!EVTS[i])return;
+ $('newerEvt').disabled=i===0;$('olderEvt').disabled=i===EVTS.length-1;
+ $('rpplay').textContent='Pause';rpEv=EVTS[i];if(!rpEv)return;$('rp').hidden=false;rpT=rpEv.s[0].t;rpPlay=true;rpLast=performance.now();rpHold=0;rpInfo();cancelAnimationFrame(rpRaf);rpRaf=requestAnimationFrame(rpFrame);}
 function rpClose(){$('rp').hidden=true;cancelAnimationFrame(rpRaf);rpEv=null;lastKey='';}
 function rpTag(t){if(!rpEv)return;rpEv.type=t;kSave();kShow();rpInfo();}
 function rpDel(){if(!rpEv||!confirm('Delete this one?'))return;EVTS=EVTS.filter(e=>e!==rpEv);kSave();kShow();rpClose();}
@@ -875,7 +1081,7 @@ function rpFrame(now){
  if(!rpEv)return;const e=rpEv,S=e.s,t0=S[0].t,t1=S[S.length-1].t,dt=(now-rpLast)/1000;rpLast=now;
  if(rpPlay){if(rpT>=t1){rpHold+=dt;if(rpHold>1.2){rpT=t0;rpHold=0;}}else rpT=Math.min(t1,rpT+dt*rpSpd);}
  const {a,q:qq}=rpAt(rpT);
- const c=$('rpb');renderTo(c,mm(e.view,qm(mul(e.ref,qq))),e.lb);
+ const c=$('rpb');const axis=AX;try{AX=e.ax??axis;renderTo(c,mm(e.view,qm(mul(e.ref,qq))),e.lb)}finally{AX=axis}
  rpFlight();rpTrace('rpa','pk',9,'g',8);rpTrace('rpsp','w',Math.max(2,Math.ceil(Math.max(...S.map(x=>x.w))+0.5)),'rev/s');
  $('rptime').textContent=rpT.toFixed(2)+' s';$('rpscrub').min=Math.round(t0*100);$('rpscrub').max=Math.round(t1*100);$('rpscrub').value=Math.round(rpT*100);
  $('rpph').textContent=rpT<0?'Before':rpT<=e.hang?'In the air':'After';
@@ -892,11 +1098,11 @@ function rpFlight(){
  x.textAlign='center';for(let s=Math.ceil(t0*2)/2;s<=t1;s+=T>3?1:0.5)x.fillText(s.toFixed(1)+' s',X(s),H-7);
  const z=t=>t<0||t>T?0:4*Hm*(t/T)*(1-t/T);
  x.setLineDash([4,5]);x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=2;x.beginPath();for(let t=t0;t<=t1;t+=0.02)t==t0?x.moveTo(X(t),Y(z(t))):x.lineTo(X(t),Y(z(t)));x.stroke();x.setLineDash([]);
- x.strokeStyle='#f0a92e';x.lineWidth=3;x.beginPath();for(let t=t0;t<=rpT;t+=0.02)t==t0?x.moveTo(X(t),Y(z(t))):x.lineTo(X(t),Y(z(t)));x.stroke();
+ x.strokeStyle='#79edc7';x.lineWidth=2;x.beginPath();for(let t=t0;t<=rpT;t+=0.02)t==t0?x.moveTo(X(t),Y(z(t))):x.lineTo(X(t),Y(z(t)));x.stroke();
  x.fillStyle='#ff8a8d';x.font='600 11px system-ui,sans-serif';x.textAlign='left';x.fillText(e.type=='Kick'?'Kick':e.type=='Handball'?'Handball':'Release',X(0)+6,Y(0)-6);
  if(rpT>=T){x.fillStyle='#7ee2a8';x.textAlign='right';x.fillText('Caught / landed · '+T.toFixed(2)+' s',X(T)-6,Y(0)-6);}
  if(rpT>=T/2){x.fillStyle='#ffd38a';x.textAlign='center';x.fillText('≈ '+Hm+' m',X(T/2),Y(Hm)-8);}
- x.fillStyle='#d01e1c';x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.ellipse(X(rpT),Y(z(rpT)),11,7,0,0,7);x.fill();x.stroke();}
+ x.drawImage($('rpb'),X(rpT)-18,Y(z(rpT))-18,36,36);}
 function rpTrace(id,key,mx,unit,lim){
  const e=rpEv,[x,W,H]=rpFit($(id)),S=e.s,t0=S[0].t,t1=S[S.length-1].t,pad={l:30,r:8,t:8,b:14},pw=W-pad.l-pad.r,ph=H-pad.t-pad.b;
  const X=t=>pad.l+pw*(t-t0)/(t1-t0),Y=v=>pad.t+ph*(1-Math.min(v,mx)/mx);
@@ -913,6 +1119,7 @@ function rpToggle(){rpPlay=!rpPlay;$('rpplay').textContent=rpPlay?'Pause':'Play'
 // it is strongest when you face the ball. Turning slowly in a circle, the phone's compass heading is paired with the
 // signal the ball measures (status "rs", once a second, ~0.7 s old): the direction it peaks in is where the arrow
 // points. Distance from the signal strength. Phones without a compass (and computers) get warmer / colder instead.
+let finderHaptics=true;
 let findOn=false,fHist=[],fBeepT=null,fAudio=null,fSnd=true,fWake=null,fP=0;
 let fHead=null,fHeadAt=0,fHH=[],fSamp=[],fDir=null,fComp=false;
 try{fSnd=localStorage.getItem('fsnd')!='0';}catch(e){}
@@ -948,8 +1155,11 @@ function findSample(rs){                                                     // 
  const amp=2*Math.hypot(C,S)/got.length;
  fDir={cover:got.length,amp,hd:(Math.atan2(S,C)*180/Math.PI+360)%360};}
 function findStart(){
- if(!connected()&&!dev){ov('Connect to the ball first (Connect at the top), then tap Find my ball.');return;}
+ if(!connected()&&!dev){ov('Connect to the ball first using Device, then open Find.');return;}
  if(connected()&&st.fw&&st.rs===undefined){ov('Find my ball needs ball firmware v35 or later (this ball has '+st.fw+').');return;}
+ const order=row=>row.map((_,i)=>row[(i-AX+3)%3]);
+ const x=Math.cos(.56),z=Math.sin(.56);
+ renderTo($('fball2'),[[x,0,-z],[0,1,0],[z,0,x]].map(order),order([0,-1,.52]));
  findOn=true;$('find').hidden=false;fHist=[];fSamp=[];fDir=null;fComp=false;fAsked=0;fOpenAt=performance.now();$('fname').textContent=DN||'Your ball';
  setTimeout(findShow,2600);
  compassOn();
@@ -1015,7 +1225,7 @@ function findBeep(){
  if(live&&fSnd&&fAudio)try{const t=fAudio.currentTime,o=fAudio.createOscillator(),g=fAudio.createGain();
   o.type='sine';o.frequency.value=440+900*p;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.3,t+0.01);
   g.gain.exponentialRampToValueAtTime(0.0001,t+0.12);o.connect(g);g.connect(fAudio.destination);o.start(t);o.stop(t+0.14);}catch(e){}
- if(live&&p>0.85&&navigator.vibrate)try{navigator.vibrate(30);}catch(e){}
+ if(live&&finderHaptics&&p>0.85&&navigator.vibrate)try{navigator.vibrate(30);}catch(e){}
  fBeepT=setTimeout(findBeep,live?Math.round(1300-1150*p):1000);}
 function rssiShow(msg){
  const b=document.querySelectorAll('#bars i');
@@ -1599,7 +1809,299 @@ async function otaStart(f){
   otaUi(0,'Update failed: '+e.message+'. The ball is still running its previous firmware; you can try again.');
  }finally{otaRun=false;$('otad').style.display='';$('otax').style.display='none';}
 }
-if(!navigator.bluetooth)link(false,'No Bluetooth here');else link(false,'Connect');
-idle();
+idle();if(!navigator.bluetooth)link(false,'Bluetooth unavailable');
 draw();kShow();
+const player=(()=>{
+const icons={Live:'M9 8Q5 12 9 16 M15 8Q19 12 15 16 M5 4Q-2 12 5 20 M19 4Q26 12 19 20 M12 11v2',Session:'M8 5H4V22H20V5H16 M8 3H16V7H8Z M8 12H16 M8 16H13',Replay:'M3 4H21V20H3Z M10 8L16 12 10 16Z',Find:'M16 16L22 22 M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10',Device:'M6 2H18V22H6Z M11 18H13',battery:'M2 6H20V18H2Z M23 10V14',align:'M20 12A8 8 0 1 1 4 12A8 8 0 1 1 20 12 M12 1V6 M12 18V23 M1 12H6 M18 12H23',expand:'M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15',field:'M2 12A10 7 0 1 1 22 12A10 7 0 1 1 2 12 M12 5V19 M10 12H14',play:'M6 4L19 12 6 20Z',time:'M21 13A9 9 0 1 1 3 13A9 9 0 1 1 21 13 M12 8V13L15 15 M10 1H14',arrow:'M9 5L16 12 9 19'};
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[k]+'"/></svg>';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const btn=(name,act,cls='')=>'<button class="'+cls+'" data-do="'+act+'">'+name+'</button>';
+const opt=(v,label,sel)=>'<option value="'+v+'" '+(sel?'selected':'')+'>'+esc(label)+'</option>';
+const get=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('sf.'+key))??fallback}catch{return fallback}};
+function warn(){ $('saveWarning').hidden=false;$('saveWarning').textContent='Browser storage unavailable or full. New changes may only last until this page closes.'}
+function save(key,value){try{localStorage.setItem('sf.'+key,JSON.stringify(value))}catch{warn()}}
+let page='Welcome',field=false,theme=get('theme','Dark'),voice=get('voice',false),sessions=get('sessions',[]),chosen=0,compare=false,metric='hang',filter='All',pick=[null,null],ready=false,db=null;
+const media=matchMedia('(prefers-color-scheme: light)'),wide=matchMedia('(min-width:1000px)');
+const cards=['cBat','cPow','cCal','cDist','cFw'],home=$('cv').parentElement;
+const labels=['Battery & charging','Power settings','Sensor calibration','Ball proximity','Firmware'];
+const active=()=>sessions.find(s=>!s.end);
+const byTime=(e,s)=>e.at>=s.start&&e.at<(s.end||Infinity)&&!s.breaks.some(([a,b])=>e.at>=a&&e.at<(b||Infinity));
+const rows=s=>s?EVTS.filter(e=>byTime(e,s)):EVTS;
+const paused=s=>!!s?.breaks.some(x=>!x[1]);
+const fmt=t=>new Date(t).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+const clock=s=>{if(!s)return '';const now=s.end||Date.now(),sec=Math.max(0,Math.floor((now-s.start-s.breaks.reduce((n,[a,b])=>n+(b||now)-a,0))/1000));return (sec>=3600?Math.floor(sec/3600)+':':'')+[Math.floor(sec/60)%60,sec%60].map(n=>String(n).padStart(2,'0')).join(':')};
+const stamp=()=>'<span data-clock></span>';
+function sessionAction(action){
+ const s=active(),t=Date.now();
+ if(action==='start'&&!s){
+  const name=prompt('Session name',new Date().getHours()<12?'Morning training':'Training');if(name===null)return;
+  chosen=t;sessions.unshift({start:t,name:name.trim().slice(0,60)||'Training',breaks:[]});compare=false;filter='All';
+ }else if(s){
+  if(action==='end'&&!confirm('End this session and keep the results?'))return;
+  if(paused(s))s.breaks.at(-1)[1]=t;else if(action==='pause')s.breaks.push([t,null]);
+  if(action==='end'){s.end=t;chosen=s.start;}
+ }
+ save('sessions',sessions);go(action==='end'?'Session':page);
+}
+function themeApply(){
+ const light=theme==='Daylight'||(theme==='Automatic'&&media.matches);
+ document.body.classList.toggle('light',light);$('appearance').value=theme;
+ document.querySelector('meta[name=theme-color]').content=light?'#edf3fa':'#081421';
+}
+function changeTheme(v){theme=v;if(!field)save('theme',v);themeApply();refresh()}
+media.addEventListener?.('change',themeApply);
+function sound(on){voice=on;$('voice').checked=on;save('voice',on);if('speechSynthesis' in window){speechSynthesis.cancel();if(on)speak('Audio on')}refresh()}
+function speak(t){if(voice&&'speechSynthesis' in window){const u=new SpeechSynthesisUtterance(t);u.lang='en-AU';speechSynthesis.speak(u)}}
+function status(){
+ if(!document.body.classList.contains('sf'))return;
+ const ok=connected(),state=$('link').textContent;
+ const message=ok?(st.pm==='standby'?'Asleep':st.pm==='off'?'Off':kevBusy?'Syncing…':!lastMotionAt||performance.now()-lastMotionAt>3000?'No live motion':'Connected'):!navigator.bluetooth?'Offline':state.startsWith('Reconnecting')?'Reconnecting…':connBusy?'Connecting…':dev?'Reconnect':'Connect';
+ const fresh=ok&&message==='Connected';
+ $('sampleLabel').hidden=page==='Welcome'||fresh;
+ $('sampleLabel').textContent=ok?'Last orientation':'Preview';
+ $('liveLabel').textContent=field?'Field mode':wide.matches?'Live training':'Live';
+ if(previewBall===ok){previewBall=!ok;lastKey='';}
+ const resolution=ok? (wide.matches?380:280):540;
+ if(cv.width!==resolution){cv.width=cv.height=resolution;lastKey=''}
+ $('battery').setAttribute('aria-label',ok?'Device and battery':'Device settings');
+ const pill='<i class="dot '+(fresh?'ok':ok?'warn':'')+'"></i>'+message;
+ if($('statusPill').innerHTML!==pill)$('statusPill').innerHTML=pill;
+ $('devStatus').textContent=message;$('deviceName').textContent=DN||'SmartFooty';
+ $('battery').innerHTML=ok?esc($('bpct').textContent)+icon('battery'):icon('Device');
+ $('connectButton').textContent=ok?'Disconnect':dev?'Reconnect':'Connect ball';
+ $('pair').textContent=connBusy?'Connecting…':dev?'Reconnect':'Connect ball';
+ $('pair').disabled=connBusy||!navigator.bluetooth;
+ $('welcomeHint').textContent=!navigator.bluetooth?'Web Bluetooth is unavailable here. Open the page over HTTPS in a compatible Bluetooth browser. Saved sessions are still available.':'Turn on your ball and keep it nearby.';
+ $('deviceHelp').textContent=ok?'Connected to '+(DN||'your ball')+'.':navigator.bluetooth?'Use Choose device to see all Bluetooth devices. Readings below may be from the last connection.':$('welcomeHint').textContent;
+ document.querySelectorAll('[data-clock]').forEach(n=>n.textContent=(paused(active())?'Paused · ':'')+clock(active()));
+ if(ok&&!connBusy&&page==='Welcome')go('Live');
+ if(page==='Live'&&wide.matches&&!field&&!document.hidden&&!otaRun)liveChart(fresh);
+}
+function go(dest){
+ releaseView();
+ if(dest==='Find'){findStart();return}
+ if(dest!=='Live'&&field){field=false;theme=beforeField}
+ page=dest;document.body.classList.add('sf');document.body.classList.remove('starting');themeApply();
+ $('playerHero').classList.remove('zoom');
+ $('playerHero').append(cv);$(page==='Welcome'?'introBall':'stageHome').append($('playerHero'));
+ cards.forEach((id,i)=>$('slot'+i).append($(id)));
+ Object.entries({welcome:'Welcome',livePage:'Live',sessions:'Session',replays:'Replay',settingsPage:'Device'}).forEach(([id,v])=>$(id).hidden=page!==v);
+ $('playerTabs').hidden=page==='Welcome'||field;
+ $('playerTabs').querySelectorAll('button').forEach(b=>{b.classList.toggle('sel',b.dataset.do===page);b.setAttribute('aria-pressed',b.dataset.do===page)});
+ $('livePage').classList.toggle('field',field);
+ $('liveLabel').textContent=field?'Field mode':wide.matches?'Live training':'Live';
+ ['overviewSide','activity','livePlot'].forEach(id=>$(id).hidden=field);
+ $('quick').innerHTML=field?btn('Exit field mode','exitField','mini'):['align','expand','field'].map((k,i)=>'<button data-do="'+k+'" class="ico" title="'+['Align ball','Full screen','Field mode'][i]+'" aria-label="'+['Align ball','Full screen','Field mode'][i]+'">'+icon(k)+(k==='field'?'Field':'')+'</button>').join('');
+ refresh();lastKey='';window.scrollTo(0,0)
+}
+function developer(){releaseView();
+ document.body.classList.remove('sf','light');home.append(cv);layout();setTab(TAB);lastKey='';window.scrollTo(0,0)
+}
+function enterField(){beforeField=theme;field=true;theme='Daylight';go('Live')}
+const metrics={hang:['Hang time','s',2],rps:['Spin','rev/s',1],height:['Est. height','m',1],impact:['Impact','g',1],steady:['Spin stability','%',0]};
+const val=(e,k)=>e[k]*(k==='steady'?100:1);
+const format=(v,k)=>v.toFixed(metrics[k][2])+' '+metrics[k][1];
+const count=(list,t)=>list.filter(e=>e.type===t).length;
+const current=()=>sessions.find(s=>s.start===chosen);
+const title=e=>esc(e.type)+(e.lost?' · Approx.':'');
+const quality=e=>e.lost?'<small>Signal dropped · approximate result</small>':'';
+const age=e=>Date.now()-e.at<3600000?kAgo(e.at):fmt(e.at);
+function latest(list){
+ const e=list[0];
+ if(!e)return '<h3>'+(active()?'Waiting for a kick':'Ready to play?')+'</h3><p class="hint">'+(connected()?'Kick, handball or toss the ball to see your first result.':'Connect your ball to see live results.')+'</p>'+(!connected()?btn('Connect ball','connect','main'):'');
+ const unit=k=>'<div><small>'+metrics[k][0]+'</small><div class="num '+(field&&k==='hang'?'primaryVal':'')+'">'+val(e,k).toFixed(metrics[k][2])+'<span class="unit">'+metrics[k][1]+'</span></div></div>';
+ return '<div class="bar"><small>'+(active()?'Latest':'Last saved')+' '+esc(e.type.toLowerCase())+'</small><small id="ago">'+age(e)+'</small></div><h1>'+esc(e.type)+' <small>· '+esc(e.stype)+'</small></h1>'+quality(e)+(field?unit('hang'):'')+'<div class="split">'+(field?'':unit('hang'))+unit('rps')+unit('height')+'</div>'+(!field?btn(icon('play')+'Replay '+esc(e.type.toLowerCase()),'rp:'+EVTS.indexOf(e),'main'):'');
+}
+function entries(list){return list.map(e=>btn(icon('play')+'<span>'+title(e)+'<small style="display:block">'+fmt(e.at)+'</small></span><span>'+format(e.hang,'hang')+' · '+format(e.rps,'rps')+'</span>','rp:'+EVTS.indexOf(e),'entry')).join('')||'<small>No recordings here yet.</small>'}
+function controls(){
+ const s=active();
+ return s?'<div class="half">'+btn((paused(s)?'Resume ':'Pause ')+stamp(),'pause',field?'main':'')+btn('End session','end')+'</div>':btn('Start session','start','main full');
+}
+function live(){
+ const s=active(),list=rows(s);
+ $('result').innerHTML=latest(list);
+ $('sessionBar').innerHTML=(field?'<div class="half">'+btn('Audio '+(voice?'on':'off'),'audio')+btn(document.body.classList.contains('light')?'Daylight':'Dark','theme')+'</div>':btn(icon('time')+(s?stamp():'History')+' · '+count(list,'Kick')+' kicks · '+count(list,'Handball')+' handballs '+icon('arrow'),'Session','entry'))+controls()+(paused(s)?'<small>New events go to Replay only while paused.</small>':'');
+ if(!field&&wide.matches){
+ $('overviewSide').innerHTML='<div class="box stack"><h3>'+(s?'Session overview':'All recordings')+'</h3>'+summary(list,'hang')+'</div>'+btn('Advanced sensor data','developer');
+ $('activity').innerHTML='<div class="bar"><h3>Recent activity</h3>'+btn(icon('arrow')+' All','Replay','mini')+'</div>'+entries(list.slice(0,5));
+ }
+}
+function liveChart(fresh){
+ const data=HIST.filter(x=>x.t>performance.now()-20000).map(x=>[(x.t-performance.now()+20000)/1000,x.s/360]);
+ $('livePlot').innerHTML='<div class="bar"><small>Live spin (rev/s)</small><small>20 s</small></div>'+(fresh&&data.length?plot([data],20):'<small>Waiting for live readings</small>');
+}
+function plot(series,end){
+ const top=Math.max(1,...series.map(a=>a.reduce((m,p)=>Math.max(m,p[1]),0))),max=Math.ceil(top*1.08),X=t=>30+270*t/end,Y=v=>112-96*v/max;
+ return '<svg class="plot" viewBox="0 0 310 138" role="img" aria-label="Readings by time in seconds">'+[0,.5,1].map(f=>'<path stroke="var(--line)" d="M30 '+Y(f*max)+'H300"/><text x="0" y="'+(Y(f*max)+4)+'" fill="var(--mute)" font-size="10">'+max*f+'</text><text text-anchor="middle" x="'+X(f*end)+'" y="132" fill="var(--mute)" font-size="10">'+(f*end).toFixed(1)+'s</text>').join('')+series.map((a,i)=>'<polyline points="'+a.map(([t,v])=>X(t).toFixed(1)+','+Y(v).toFixed(1)).join(' ')+'" stroke="'+(i?'var(--mint)':'#3699ff')+'" stroke-width="2" fill="none"/>').join('')+'</svg>';
+}
+function summary(list,k){
+ const good=list.filter(e=>!e.lost),a=good.slice(0,20).reverse(),max=Math.max(.01,...a.map(e=>val(e,k)));
+ return '<div class="half">'+['Kick','Handball'].map(t=>'<div><span class="tile">'+count(list,t)+'</span> <small>'+t+'s</small></div>').join('')+'</div>'+
+ (a.length?'<small>'+metrics[k][0]+' ('+metrics[k][1]+') · last '+a.length+' complete</small><div style="height:115px;display:flex;align-items:end;gap:4px;border-bottom:1px solid var(--line)">'+a.map(e=>'<button title="'+format(val(e,k),k)+'" aria-label="Replay '+esc(e.type)+' '+format(val(e,k),k)+'" data-do="rp:'+EVTS.indexOf(e)+'" style="flex:1;min-height:4px;max-width:38px;height:'+Math.max(4,val(e,k)*100/max)+'%;background:'+(val(e,k)===max?'var(--mint)':'var(--blue)')+';padding:0;border:0;border-radius:4px 4px 0 0"></button>').join('')+'</div><table><tr><th>Metric</th><th>Average</th><th>Max</th></tr>'+Object.keys(metrics).map(m=>'<tr><td>'+metrics[m][0]+'</td><td>'+format(good.reduce((n,e)=>n+val(e,m),0)/good.length,m)+'</td><td>'+format(good.reduce((n,e)=>Math.max(n,val(e,m)),0),m)+'</td></tr>').join('')+'</table>':'<small>No complete recordings yet.</small>')+(good.length<list.length?'<small>Incomplete recordings excluded from stats.</small>':'');
+}
+function selected(){return rows(current()).filter(e=>filter==='All'||e.type===filter)}
+function options(){
+ return '<select class="full" aria-label="Session" id="sessionPick">'+opt(0,'All recordings',!chosen)+sessions.map(s=>opt(s.start,s.name+' · '+fmt(s.start)+(s.end?'':' · active'),chosen===s.start)).join('')+'</select><div class="metric">'+['All','Kick','Handball','Toss'].map(t=>btn(t,'filter:'+t,t===filter?'sel':'')).join('')+'</div>';
+}
+function comparison(list){
+ if(list.length<2)return '<div class="box">Choose a session or activity with at least two recordings.</div>';
+ if(!list.includes(pick[0]))pick[0]=list[0];
+ if(!list.includes(pick[1])||pick[0]===pick[1])pick[1]=list.find(e=>e!==pick[0]);
+ const label=e=>e.type+' '+(list.length-list.indexOf(e));
+ return '<div class="half">'+pick.map((e,i)=>'<select aria-label="Recording '+(i+1)+'" style="border-color:'+(i?'var(--mint)':'#3699ff')+'" id="pick'+i+'">'+list.map((ev,j)=>opt(j,label(ev)+' · '+format(ev.hang,'hang'),e===ev)).join('')+'</select>').join('')+'</div><div class="box stack"><h3>Spin (rev/s)</h3>'+plot(pick.map(e=>e.s.filter(p=>p.t>=0&&p.t<=e.hang).map(p=>[p.t,p.w])),Math.max(...pick.map(e=>e.hang)))+'<table><tr><th>Metric</th>'+pick.map((e,i)=>'<th style="color:'+(i?'var(--mint)':'#3699ff')+'">'+esc(label(e))+'</th>').join('')+'</tr>'+Object.keys(metrics).map(k=>'<tr><td>'+metrics[k][0]+'</td>'+pick.map(e=>'<td>'+format(val(e,k),k)+'</td>').join('')+'</tr>').join('')+'</table>'+(pick.some(e=>e.lost)?'<small>Incomplete data · times approximate</small>':'')+'</div>'+btn(icon('play')+'Compare replays','dual','main');
+}
+function history(){
+ const list=selected(),s=current();
+ $('sessions').innerHTML='<div class="bar"><h1>Session history</h1><small>'+(s?(s.end?clock(s):stamp()):list.length+' saved')+'</small></div>'+options()+'<div class="half">'+btn('Overview','overview',compare?'':'main')+btn('Compare','compare',compare?'main':'')+'</div>'+
+ (compare?comparison(list):'<div class="box stack"><div class="bar"><h3>Performance</h3><select id="metricPick" aria-label="Metric">'+Object.keys(metrics).map(k=>opt(k,metrics[k][0],k===metric)).join('')+'</select></div>'+summary(list,metric)+'</div>')+
+ (active()&&s!==active()?btn('Current session · '+stamp(),'current') :controls())+
+ '<details><summary>Previous sessions</summary><div class="stack">'+(sessions.filter(a=>a.end).map(a=>btn(esc(a.name)+' · '+fmt(a.start)+icon('arrow'),'select:'+a.start,'entry')).join('')||'<small>No completed sessions yet.</small>')+'</div></details><small>Stored in this browser. Paused activity stays in All recordings. Spin stability is the consistency of the spin axis.</small>';
+}
+function replayList(){
+ const list=selected();
+ $('replays').innerHTML='<div class="bar"><h1>Replay</h1><small>'+list.length+' recordings</small></div>'+options()+'<div class="stack recent">'+entries(list)+'</div>'+btn('Compare recordings','review','main')+(EVTS.length?'<details><summary>Manage recordings</summary>'+btn('Delete all recordings','clear','d full')+'</details>':'');
+}
+function refresh(){
+ if(!document.body.classList.contains('sf'))return;
+ if(page==='Live')live();if(page==='Session')history();if(page==='Replay')replayList();
+ status()
+}
+function dual(){
+ const pair=pick.slice(),end=Math.max(...pair.map(e=>e.hang));
+ let t=0,playing=true,prev=performance.now(),frame;
+ const slider=$('dualScrub');slider.max=end;slider.value=0;
+ pair.forEach((e,i)=>$('label'+(i?'B':'A')).textContent=e.type+' · '+format(e.hang,'hang'));
+ function drawPair(){
+  pair.forEach((e,i)=>{
+   const samples=e.s,at=Math.min(t,e.hang);let j=0;
+   while(j<samples.length-1&&samples[j].t<at)j++;
+   const axis=AX;try{AX=e.ax??axis;renderTo($('ball'+(i?'B':'A')),mm(e.view,qm(mul(e.ref,samples[j].q))),e.lb)}finally{AX=axis}
+  });slider.value=t;$('dualTime').textContent=t.toFixed(2)+' s';
+ }
+ function tick(now){
+  if(!$('dual').open)return;
+  if(playing){t=Math.min(end,t+(now-prev)/1000*Number($('dualSpeed').value));drawPair();if(t>=end){playing=false;$('dualPlay').textContent='Replay'}}
+  prev=now;frame=requestAnimationFrame(tick)
+ }
+ $('dualPlay').textContent='Pause';$('dualPlay').onclick=()=>{if(t>=end)t=0;playing=!playing;$('dualPlay').textContent=playing?'Pause':'Play'};
+ slider.oninput=()=>{playing=false;t=+slider.value;$('dualPlay').textContent='Play';drawPair()};
+ $('dual').onclose=()=>cancelAnimationFrame(frame);$('dual').showModal();drawPair();frame=requestAnimationFrame(tick)
+}
+function action(cmd){
+ const [k,v]=cmd.split(':');
+ if(['Live','Device','Session','Replay','Find'].includes(k))return go(k);
+ if(['start','pause','end'].includes(k))return sessionAction(k);
+ switch(k){
+ case 'align':if(!connected()||!lastMotionAt||performance.now()-lastMotionAt>3000)return ov('Connect the ball and wait for live motion before aligning.');if(confirm('Lay the ball flat with laces up and the nose pointing away from you. Align now?'))zero();return;
+ case 'expand':releaseView();$('playerHero').classList.toggle('zoom');return;
+ case 'field':return enterField();
+ case 'exitField':field=false;changeTheme(beforeField);return go('Live');
+ case 'audio':if(!('speechSynthesis' in window))return ov('Spoken results are unavailable in this browser.');return sound(!voice);
+ case 'theme':return changeTheme(document.body.classList.contains('light')?'Dark':'Daylight');
+ case 'connect':return connect();
+ case 'developer':return developer();
+ case 'filter':filter=v;break;
+ case 'current':chosen=active().start;break;
+ case 'select':chosen=+v;filter='All';break;
+ case 'compare':compare=true;break;
+ case 'overview':compare=false;break;
+ case 'review':compare=true;return go('Session');
+ case 'dual':return dual();
+ case 'rp':return rpOpen(+v);
+ case 'clear':return kClear();
+ }
+ refresh()
+}
+function releaseView(){
+ viewPose=null;cv.style.transform='';$('resetPose').hidden=true;lastKey='';
+}
+function mount(){
+ const pointers=new Map();
+ let distance=0,scale=1;
+ const hero=$('playerHero');
+ hero.insertAdjacentHTML('beforeend','<span id="sampleLabel" class="previewTag" hidden></span><button hidden id="resetPose" style="position:absolute;bottom:12px">Reset view</button>');
+ $('resetPose').onclick=releaseView;
+ cv.ondblclick=releaseView;
+ cv.onpointerdown=e=>{
+  if(!hero.classList.contains('zoom'))return;
+  cv.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pointers.size===1){scale=1;if(!viewPose)viewPose={r:shownPose.r,lb:shownPose.lb,yaw:0,pitch:0};$('resetPose').hidden=false}
+  distance=0;
+ };
+ cv.onpointermove=e=>{
+  const a=pointers.get(e.pointerId);if(!a||!viewPose)return;
+  pointers.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pointers.size>1){const [p,q]=Array.from(pointers.values()),d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(distance)scale=Math.max(.6,Math.min(2.5,scale*d/distance));distance=d;cv.style.transform='scale('+scale+')'}
+  else{viewPose.yaw+=(e.clientX-a[0])*.012;viewPose.pitch+=(e.clientY-a[1])*.012;lastKey=''}
+ };
+ cv.onlostpointercapture=cv.onpointercancel=cv.onpointerup=e=>pointers.delete(e.pointerId);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')releaseView()});
+
+ document.querySelector('.wrap').prepend($('returnPlayer'));
+ $('haptic').hidden=!navigator.vibrate;
+ $('haptic').onclick=()=>{finderHaptics=!finderHaptics;$('haptic').textContent='Vibrate '+(finderHaptics?'on':'off')};
+ $('mark').src=document.querySelector('header .logo').src;
+ $('playerTabs').innerHTML=['Live','Session','Replay','Find','Device'].map(t=>btn(icon(t)+t,t)).join('');
+ $('devCards').innerHTML=labels.map((n,i)=>'<details id="slot'+i+'"><summary>'+n+'</summary></details>').join('');
+ $('app').addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)action(b.dataset.do)});
+ $('app').addEventListener('change',e=>{
+  const el=e.target;
+  if(el.id==='sessionPick'){chosen=+el.value;filter='All'}
+  else if(el.id==='metricPick')metric=el.value;
+  else if(/^pick[01]$/.test(el.id)){const i=+el.id.slice(-1),x=selected()[+el.value];if(pick[1-i]===x)pick[1-i]=pick[i];pick[i]=x}
+  else return;
+  refresh()
+ });
+ $('pair').onclick=$('connectButton').onclick=()=>connect();
+ $('battery').onclick=()=>go('Device');$('statusPill').onclick=()=>connected()?go('Device'):connect();
+ $('enterField').onclick=enterField;$('inspect').onclick=developer;
+ $('unzoom').onclick=()=>action('expand');$('appearance').onchange=e=>changeTheme(e.target.value);
+ $('voice').checked=voice;$('voice').onchange=e=>sound(e.target.checked);
+ if(!('speechSynthesis' in window))$('voice').disabled=true;
+ wide.addEventListener?.('change',()=>{if(document.body.classList.contains('sf'))go(page)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(rpEv)rpClose();else $('playerHero').classList.remove('zoom')}});
+ setInterval(()=>{if(document.hidden)return;status();if($('ago')&&page==='Live'){const e=rows(active())[0];if(e)$('ago').textContent=age(e)}},750);
+ chosen=active()?.start||0;
+ go('Welcome');
+}
+// Store only changed replay records. Retain a short compatible cache for the original viewer.
+const key=e=>JSON.stringify([e.id,e.at]);
+let previous=new Map(),beforeField=theme;
+function persist(){
+ if(!ready)return;
+ try{localStorage.setItem('kicks2',JSON.stringify(db?EVTS.slice(0,20):EVTS))}catch{if(!db)warn()}
+ if(!db)return;
+ try{
+ const next=new Map(EVTS.map(e=>[key(e),e.type])),tx=db.transaction('events','readwrite'),store=tx.objectStore('events');
+ tx.onabort=warn;
+ previous.forEach((_,k)=>{if(!next.has(k))store.delete(k)});
+ for(const e of EVTS)if(previous.get(key(e))!==e.type)store.put(e,key(e));
+ previous=next;
+ }catch{warn()}
+}
+function changed(e){
+ if(e&&Date.now()-e.at<12000&&!paused(active())&&!e.lost)speak(e.type+', '+e.hang.toFixed(2)+' seconds, '+e.rps+' revolutions per second');
+ persist();refresh()
+}
+function boot(){
+ let request;
+ const fallback=()=>{if(ready)return;ready=true;db=null;mount();persist()};
+ try{request=indexedDB.open('SmartFootyTraining',1)}catch{return fallback()}
+ request.onupgradeneeded=()=>request.result.createObjectStore('events');
+ request.onerror=request.onblocked=fallback;
+ request.onsuccess=()=>{
+  if(ready)return;
+  db=request.result;
+  const r=db.transaction('events').objectStore('events').getAll();
+  r.onerror=fallback;r.onsuccess=()=>{
+   const merged=new Map(r.result.map(e=>[key(e),e]));previous=new Map(r.result.map(e=>[key(e),e.type]));
+   EVTS.forEach(e=>merged.set(key(e),e));EVTS=Array.from(merged.values()).sort((a,b)=>b.at-a.at);
+   ready=true;mount();persist();kShow()
+  }
+ }
+}
+return {boot,go,back:()=>go('Live'),changed};
+})();
+player.boot();
+
 </script></body></html>
