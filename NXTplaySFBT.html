@@ -1277,8 +1277,8 @@ body.mobile .wrap #orient .tools label select{min-width:0;width:100%}
 <div class="mast"><div class="brandline"><img class="mark" id="mark" alt="NXTplay"><span>SmartFooty</span></div><nav id="playerTabs" aria-label="Training"></nav><button id="findTool" data-do="Find" title="Find ball" aria-label="Find ball"></button><div id="phoneTools"></div><button id="battery" aria-label="Device and battery"></button></div>
 <div id="saveWarning" role="alert" class="alert" hidden></div>
 <section id="welcome" class="welcome stack">
-<div id="introBall"></div><div><h1>Ready to play?</h1><p id="welcomeHint" class="hint"></p></div>
-<div class="bar"><button class="main full" id="pair">Connect ball</button><button class="ico" aria-label="Connection options" onclick="player.go('Device')">?</button></div>
+<div id="introBall"></div><div><h1>Ready to play?</h1><p aria-live="polite" id="welcomeHint" class="hint"></p></div>
+<div class="bar"><button class="main full" id="pair">Connect ball</button><button class="ico" aria-label="Connection options" onclick="player.go('Device')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7h18M3 17h18M8 4v6M16 14v6"/></svg></button></div>
 <button onclick="player.go('Session')">View past sessions</button>
 <button onclick="player.go('Live')">Explore dashboard</button>
 </section>
@@ -1295,7 +1295,7 @@ body.mobile .wrap #orient .tools label select{min-width:0;width:100%}
 <section id="sessions" class="screen stack"></section>
 <section id="replays" class="screen stack"></section>
 <section id="settingsPage" class="screen stack">
-<div class="bar deviceTitle"><h1>Device</h1><button data-do="returnView" aria-label="Close device settings">✕</button></div><div class="box stack"><div class="bar"><h3 id="deviceName">SmartFooty</h3><small id="devStatus"></small></div>
+<div class="bar deviceTitle"><h1>Device</h1><button data-do="returnView" aria-label="Close device settings">✕</button></div><div class="box stack"><div class="bar"><h3 style="overflow-wrap:anywhere;min-width:0" id="deviceName">SmartFooty</h3><small id="devStatus"></small></div>
 <div class="half"><button class="main" id="connectButton"></button><button id="chooseBall" onclick="pickAll()">Choose device</button></div>
 <div class="hint" id="deviceHelp"></div></div>
 <div class="box stack">
@@ -1974,7 +1974,7 @@ function findStart(){
  try{if(!fAudio)fAudio=new (window.AudioContext||window.webkitAudioContext)();fAudio.resume();}catch(e){fAudio=null;}
  try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{fWake=l;}).catch(()=>{});}catch(e){}
  findSoundIcon();
- if(!connected()&&!autoRun)autoReconnect();
+ if(!connected()&&!autoRun){userDisc=false;autoReconnect()}
  findShow();clearTimeout(fBeepT);findBeep();}
 function findStop(){findOn=false;$('find').hidden=true;clearTimeout(fBeepT);if(VMODE!='phone')compassOff();try{if(fWake)fWake.release();}catch(e){}fWake=null;lastKey='';}
 function findSoundIcon(){$('fsw').style.display=fSnd?'':'none';$('fsx').style.display=fSnd?'none':'';}
@@ -2118,34 +2118,89 @@ function gatt(f,ms){
  const run=()=>{let t;return Promise.race([Promise.resolve().then(f),new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error('Bluetooth did not answer')),ms||6000);})]).finally(()=>clearTimeout(t));};
  const p=chain.then(run,run);chain=p.catch(()=>{});return p;}
 function connected(){return !!(dev&&dev.gatt.connected);}
-let connBusy=false,userDisc=false,autoRun=false,fromRem=false,skipRem=false;
-// pick from every Bluetooth device, forgetting the ball chosen before (for when it isn't listed, or the wrong one was)
+let connBusy=false,userDisc=false,autoRun=false,lookingUp=false,connectionNote='',lookupVersion=0;
+let savedBall={id:'',name:''};
+try{
+ const saved=JSON.parse(localStorage.getItem('smartfooty.ball')||'null');
+ if(saved && typeof saved.id==='string' && typeof saved.name==='string')savedBall=saved;
+ else savedBall.name=localStorage.getItem('lastDev')||'';
+}catch{}
+const hasBall=()=>!!(dev||savedBall.id||savedBall.name);
+const ballLabel=()=>savedBall.name||'SmartFooty';
+function rememberBall(d){
+ const id=String(d.id||'');
+ const name=d.name||(id&&id===savedBall.id?savedBall.name:'')||'';
+ savedBall={id,name};
+ try{
+  localStorage.setItem('smartfooty.ball',JSON.stringify(savedBall));
+  if(name)localStorage.setItem('lastDev',name);else localStorage.removeItem('lastDev');
+ }catch{}
+ DN=name;$('dn').textContent=name;
+}
+function useBall(d){
+ if(dev)dev.removeEventListener('gattserverdisconnected',onGone);
+ dev=d;
+ if(dev)dev.addEventListener('gattserverdisconnected',onGone);
+}
+// Look up permission in advance. Never open a chooser without a tap.
+async function restoreBall(){
+ if(document.hidden||!navigator.bluetooth||!hasBall()||dev||userDisc||lookingUp||connBusy||otaRun)return;
+ if(typeof navigator.bluetooth.getDevices!=='function'){connectionNote='Confirm your ball in the Bluetooth list.';return}
+ const ticket=++lookupVersion;
+ lookingUp=true;connectionNote='';link(false,'Checking…');
+ let timer;
+ try{
+  const devices=await Promise.race([navigator.bluetooth.getDevices(),new Promise((_,reject)=>timer=setTimeout(reject,4000))]);
+  if(ticket!==lookupVersion||dev||userDisc||connBusy||document.hidden)return;
+  const matches=devices.filter(d=>d.gatt&&(savedBall.id?String(d.id)===savedBall.id:
+    savedBall.name&&d.name===savedBall.name));
+  if(matches.length===1){
+   useBall(matches[0]);
+   lookingUp=false;
+   await connect(false,true);
+  }else connectionNote='Confirm your ball in the Bluetooth list.';
+ }catch{
+  if(ticket===lookupVersion)connectionNote='Confirm your ball in the Bluetooth list.';
+ }finally{
+  clearTimeout(timer);
+  if(ticket===lookupVersion){lookingUp=false;if(!connected()&&!connBusy)idle()}
+ }
+}
 function cmenuToggle(e){e.stopPropagation();$('cmenu').classList.toggle('on');}
 function cmenuHide(){$('cmenu').classList.remove('on');}
 document.addEventListener('click',e=>{if(!e.target.closest('.cwrap'))cmenuHide();});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'){cmenuHide();if(findOn)findStop();}});
-function pickAll(){if(connected()){userDisc=true;dev.gatt.disconnect();}dev=null;connect(true);}
-async function connect(all){
- if(connBusy)return;                                       // one connection attempt at a time (auto-reconnect, update, a tap)
- if(!navigator.bluetooth){ov('This browser has no Web Bluetooth. Use Chrome on a computer or Android, or the Bluefy browser on iPhone.');return;}
- if(connected()){if(await ask('Disconnect ball?','Stop receiving live readings from '+(DN||'the ball')+'?','Disconnect',true)){userDisc=true;dev.gatt.disconnect();}return;}
- connBusy=true;
+function pickAll(){return connect(true)}
+async function connect(all=false,automatic=false){
+ if(connBusy||(!automatic&&!quiet&&otaRun))return;
+ const silent=automatic||quiet;
+ if(!navigator.bluetooth){if(!silent)ov('Open SmartFooty over HTTPS in a Bluetooth browser such as Bluefy.');return}
+ if(silent&&(userDisc||!dev||(connected()&&chM)))return;
+ if(connected()&&!all&&!silent){
+  const current=dev;
+  if(await ask('Disconnect ball?','Stop receiving live readings from '+(DN||'the ball')+'?','Disconnect',true)&&dev===current&&connected()){
+   userDisc=true;connectionNote='Disconnected';dev.gatt.disconnect();
+  }
+  return;
+ }
+ ++lookupVersion;lookingUp=false;connBusy=true;connectionNote='';
+ let picked=false;
  try{
-  // 11z10: Connect never listed the ball on the Mac (only "show all devices" did). First, reconnect straight to the
-  // ball picked before when the browser allows it (getDevices); otherwise the list, with a wider filter.
-  fromRem=false;
-  if(!dev&&all!==true&&!skipRem&&navigator.bluetooth.getDevices){
-   try{const ds=await navigator.bluetooth.getDevices();let want='';try{want=localStorage.getItem('lastDev')||'';}catch(e){}
-    const d=ds.find(x=>x.name&&want&&x.name==want)||ds.find(x=>x.name&&/^nxtplay/i.test(x.name));
-    if(d){dev=d;fromRem=true;dev.addEventListener('gattserverdisconnected',onGone);}}catch(e){}
+  if(all||!dev){
+   if(silent)return;
+   // Keep requestDevice in the button's user-activation event.
+   const filters=savedBall.name?[{name:savedBall.name}]:[{namePrefix:'NXTplay'},{namePrefix:'nxtplay'},{services:[SVC]}];
+   const selected=await navigator.bluetooth.requestDevice(all?{acceptAllDevices:true,optionalServices:[SVC]}:{filters,optionalServices:[SVC]});
+   if(!selected)return;
+   if(dev&&connected()&&selected!==dev){
+    userDisc=true;
+    dev.gatt.disconnect();
+    if(chM)onGone();
+   }
+   useBall(selected);picked=true;
   }
-  if(!dev){
-   let want='';try{want=localStorage.getItem('lastDev')||'';}catch(e){}
-   const filters=[{namePrefix:'NXTplay'},{namePrefix:'nxtplay'},{services:[SVC]}];if(want&&!/^nxtplay/i.test(want))filters.push({name:want});
-   dev=await navigator.bluetooth.requestDevice(all===true?{acceptAllDevices:true,optionalServices:[SVC]}:{filters,optionalServices:[SVC]});
-   dev.addEventListener('gattserverdisconnected',onGone);
-  }
-  link(false,'Connecting…');
+  userDisc=false;
+  link(false,hasBall()&&!picked?'Reconnecting…':'Connecting…');
   // a connection attempt that never answers would block reconnecting for good: give up after 15 s and try again
   const limit=(p,ms,what)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(what)),ms))]);
   let s;
@@ -2162,18 +2217,19 @@ async function connect(all){
   if(chM.removeEventListener)chM.removeEventListener('characteristicvaluechanged',onMotion);chM.addEventListener('characteristicvaluechanged',onMotion);
   chain=Promise.resolve();                                 // a fresh link starts with an empty queue
   await gatt(()=>chM.startNotifications());
-  if(dev.name&&dev.name!=DN){DN=dev.name;$('dn').textContent=DN;}
-  try{if(dev.name)localStorage.setItem('lastDev',dev.name);}catch(e){}skipRem=false;
+  if(!connected())throw new Error('Connection lost during setup');
+  rememberBall(dev);connectionNote='';
   expectGone='';needAuto=true;prevHz=0;statusLoop();setTimeout(battFetch,3000);
  }catch(e){
-  if(fromRem&&!quiet){                                     // the remembered ball didn't answer: next tap shows the list
-   try{dev.removeEventListener('gattserverdisconnected',onGone);}catch(_){}dev=null;skipRem=true;fromRem=false;
-   ov('Couldn\'t reach '+(DN||'the ball')+' straight away. Make sure it is on and close, then tap Connect again to pick it from the list.');idle();connBusy=false;return;}
-  if(e.name!='NotFoundError'&&!quiet)ov('Could not connect: '+e.message+'. Make sure the ball is switched on (if it was off, plug in USB or put it on the charger), then try again. If you picked a device that isn\'t a SmartFooty, reload the page.');
-  if(e.name!='NotFoundError'&&all===true)dev=null;
+  if(!picked&&all&&connected())return;
+  if(dev&&connected()){try{dev.gatt.disconnect()}catch{}}
+  if(picked)useBall(null);
+  if(e.name!=='NotFoundError'||picked||silent){
+   connectionNote=hasBall()?'Keep the ball awake and nearby, then tap Reconnect.':'Check that the ball is awake and nearby.';
+   if(!silent)ov('Could not connect. '+connectionNote+' Use Choose device to select another ball.');
+  }
   idle();
- }
- connBusy=false;
+ }finally{connBusy=false}
 }
 // ---- live charts: the last 20 s of acceleration and spin, one measure per chart (one scale each), hover for values
 const HIST=[],SPAN=20000;let hover=null;
@@ -2311,32 +2367,38 @@ function render(){
  $('hp').textContent=st.dn||'';
 }
 function idle(){
- link(false,dev?'Reconnect':'Connect');
+ link(false,hasBall()?'Reconnect':'Connect');
  $('pm').textContent=expectGone||'Not connected';$('pdot').className='dot '+(expectGone?'warn':'bad');
  $('psub').innerHTML='';
  $('psub').append(expectGone=='Switched off'?'Plug in USB or put it on the charger to switch it on, then tap Reconnect. ':expectGone?'Tap Reconnect. ':'Tap Connect at the top and pick your ball ('+(DN||'NXTplay_SF_…')+'). ');
- if(!dev)$('psub').append('Not in the list? Use ▾ next to Connect.');
+ if(hasBall()&&!expectGone)$('psub').textContent=ballLabel()+' · '+(connectionNote||'Tap Reconnect.');
+ if(!dev)$('psub').append(' Use ▾ to show all devices.');
 }
-function onGone(){kbSeq=null;kAir=null;kEnd=null;chM=chS=chC=chL=chO=chOS=null;chain=Promise.resolve();rsF=null;calEnd=0;rssiShow();idle();findShow();
- if(userDisc){userDisc=false;return;}
+function onGone(event){if(event&&event.target!==dev)return;kbSeq=null;kAir=null;kEnd=null;chM=chS=chC=chL=chO=chOS=null;chain=Promise.resolve();rsF=null;calEnd=0;rssiShow();idle();findShow();
+ if(userDisc||connBusy)return;
  if(!otaRun)autoReconnect();                               // a firmware update reconnects by itself
 }
 // 2026-12-11j: reconnect by itself whenever the link drops (not when you tap Disconnect): straight away, then every
 // few seconds, for as long as the page is open and in front. A tap on the pill still reconnects at once.
 async function autoReconnect(){
- if(autoRun||!dev)return;autoRun=true;
+ if(autoRun||!dev||userDisc||otaRun||connBusy)return;autoRun=true;const target=dev;
  try{
-  for(let n=1;dev&&!connected()&&!userDisc;n++){
-   if(document.hidden){await sleep(1000);n--;continue;}    // paused while the page is in the background
+  for(let n=1;dev===target&&!connected()&&!userDisc&&!otaRun;n++){
+   if(document.hidden||connBusy){await sleep(1000);n--;continue;}    // paused while the page is in the background
    link(false,'Reconnecting… ('+n+')');
-   quiet=true;try{await connect();}catch(e){}quiet=false;
-   if(connected())break;
+   try{await connect(false,true)}catch{}
+   if(connected()||dev!==target||userDisc||otaRun)break;
    link(false,'Reconnecting… ('+n+')');
    await sleep(n<4?1500:n<10?3000:6000);
   }
- }finally{autoRun=false;quiet=false;}
+ }finally{autoRun=false}
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dev&&!connected()&&!otaRun)autoReconnect();});
+function resumeBall(){
+ if(document.hidden||otaRun||quiet||userDisc||connBusy||connected())return;
+ if(!dev)restoreBall();else autoReconnect();
+}
+document.addEventListener('visibilitychange',resumeBall);
+window.addEventListener('pageshow',event=>{if(event.persisted)resumeBall()});
 async function cmd(c){if(!connected())return;try{await gatt(()=>chC.writeValue(new TextEncoder().encode(c)));}catch(e){}}
 async function pwr(a){
  if(a=='off'&&!await ask('Power off?','Bluetooth stays on at a reduced rate. You can wake the ball here or connect a charger.','Power off',true))return;
@@ -2692,8 +2754,8 @@ function sound(on){voice=on;$('voice').checked=on;save('voice',on);if('speechSyn
 function speak(t){if(voice&&'speechSynthesis' in window){const u=new SpeechSynthesisUtterance(t);u.lang='en-AU';speechSynthesis.speak(u)}}
 function status(){
  if(!document.body.classList.contains('sf'))return;
- const ok=connected(),state=$('link').textContent;
- const message=ok?(st.pm==='standby'?'Asleep':st.pm==='off'?'Off':kevBusy?'Syncing…':!lastMotionAt||performance.now()-lastMotionAt>3000?'No live motion':'Connected'):!navigator.bluetooth?'Offline':state.startsWith('Reconnecting')?'Reconnecting…':connBusy?'Connecting…':dev?'Reconnect':'Connect';
+ const ok=connected()&&!connBusy,state=$('link').textContent;
+ const message=ok?(st.pm==='standby'?'Asleep':st.pm==='off'?'Off':kevBusy?'Syncing…':!lastMotionAt||performance.now()-lastMotionAt>3000?'No live motion':'Connected'):!navigator.bluetooth?'Offline':lookingUp?'Checking…':state.startsWith('Reconnecting')?'Reconnecting…':connBusy?'Connecting…':hasBall()?'Reconnect':'Connect';
  const fresh=ok&&message==='Connected';
  const alignButton=$(wide.matches?'quick':'modeTools').querySelector('[data-do=align]');
  if(alignButton){alignButton.disabled=!fresh;alignButton.title=fresh?'Align ball':'Live motion required to align the ball'}
@@ -2714,7 +2776,7 @@ function status(){
  $('battery').setAttribute('aria-label',ok?'Device and battery':'Device settings');
  const pill='<i class="dot '+(fresh?'ok':ok?'warn':'')+'"></i>'+message;
  if($('statusPill').innerHTML!==pill)$('statusPill').innerHTML=pill;
- $('devStatus').textContent=message;$('deviceName').textContent=DN||'SmartFooty';
+ $('devStatus').textContent=message;$('deviceName').textContent=ok?(DN||ballLabel()):ballLabel();
  const batteryText=ok?esc($('bpct').textContent)+icon('battery'):icon('Device');
  const batteryHTML=wide.matches||page==='Welcome'?batteryText:'<i aria-hidden="true" class="dot '+(fresh?'ok':ok?'warn':'')+'"></i>'+(fresh?batteryText:esc(message));
  if($('battery').innerHTML!==batteryHTML)$('battery').innerHTML=batteryHTML;
@@ -2722,13 +2784,21 @@ function status(){
  $('battery').title=message;
  if(!wide.matches&&page==='Live'&&!fresh&&ok)$('sampleLabel').textContent=message;
 
- $('connectButton').classList.toggle('linked',ok);$('connectButton').textContent=ok?'Disconnect':dev?'Reconnect':'Connect ball';
- $('pair').textContent=connBusy?'Connecting…':dev?'Reconnect':'Connect ball';
- $('pair').disabled=connBusy||!navigator.bluetooth;
- $('welcomeHint').textContent=!navigator.bluetooth?'Web Bluetooth is unavailable here. Open the page over HTTPS in a compatible Bluetooth browser. Saved sessions are still available.':'Turn on your ball and keep it nearby.';
- $('deviceHelp').textContent=ok?(wide.matches?'Connected to '+(DN||'your ball')+'.':''):navigator.bluetooth?'Use Choose device to see all Bluetooth devices. Readings below may be from the last connection.':$('welcomeHint').textContent;
+ const label=lookingUp?'Checking…':connBusy?'Connecting…':hasBall()?'Reconnect':'Connect ball';
+ $('connectButton').classList.toggle('linked',ok);
+ $('connectButton').textContent=ok?'Disconnect':label;
+ $('pair').textContent=label;
+ $('pair').disabled=$('connectButton').disabled=connBusy||lookingUp||!navigator.bluetooth;
+ const help=lookingUp?'Checking permission…':connBusy?'Connecting…':connectionNote||'Keep your ball awake and nearby.';
+ const welcomeText=!navigator.bluetooth?'Web Bluetooth is unavailable here. Open the page over HTTPS in a compatible Bluetooth browser. Saved sessions are still available.':hasBall()?ballLabel()+' · '+help:'Turn on your ball and keep it nearby.';
+ if($('welcomeHint').textContent!==welcomeText)$('welcomeHint').textContent=welcomeText;
+ $('deviceHelp').textContent=ok?(wide.matches?'Connected to '+(DN||'your ball')+'.':''):navigator.bluetooth?(hasBall()?help+' ':'')+'Choose device shows all nearby devices. Readings may be from the last connection.':$('welcomeHint').textContent;
+ $('app').querySelectorAll('[data-do="connect"]').forEach(button=>{
+  if(button.lastChild?.nodeType===3)button.lastChild.textContent=label;
+  button.disabled=lookingUp||connBusy;
+ });
  document.querySelectorAll('[data-clock]').forEach(n=>n.textContent=(paused(active())&&!n.closest('[data-do=pause]')?'Paused · ':'')+clock(active()));
- $('welcomeHint').textContent=connBusy?'Connecting to your ball…':$('welcomeHint').textContent;
+
  if(!wide.matches&&page==='Live'&&$('liveCue')){
   const cue=paused(active())?'Paused':!fresh?message:active()?'Ready to record':'Ready to play';
   if($('liveCue').textContent!==cue)$('liveCue').textContent=cue
@@ -3062,6 +3132,7 @@ function mount(){
  setInterval(()=>{if(document.hidden)return;status();if($('ago')&&page==='Live'){const e=rows(active())[0];if(e)$('ago').textContent=age(e)}},750);
  chosen=active()?.start||0;
  go('Welcome');
+ restoreBall();
 }
 // Store only changed replay records. Retain a short compatible cache for the original viewer.
 const key=e=>JSON.stringify([e.id,e.at]);
