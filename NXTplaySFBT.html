@@ -1289,7 +1289,7 @@ body.mobile .wrap #orient .tools label select{min-width:0;width:100%}
 <div id="stageHome"></div><button id="perfHandle" data-do="performance" title="Performance" aria-label="Performance"></button><div id="quick" class="actions"></div>
 <div id="livePlot" class="desktopOnly"></div>
 </div>
-<div class="stack bottomZone"><div id="result" class="box stack" aria-live="polite"></div><div id="sessionBar" class="stack"></div><div class="desktopOnly stack" id="activity"></div></div>
+<div class="stack bottomZone"><button class="main full" id="wakeBall" hidden onclick="wakeNow()">Wake ball</button><div id="result" class="box stack" aria-live="polite"></div><div id="sessionBar" class="stack"></div><div class="desktopOnly stack" id="activity"></div></div>
 </section>
 <div id="playerHero" class="hero"><button class="ico" id="unzoom" aria-label="Exit full screen">✕</button></div>
 <section id="sessions" class="screen stack"></section>
@@ -2142,6 +2142,42 @@ function useBall(d){
  dev=d;
  if(dev)dev.addEventListener('gattserverdisconnected',onGone);
 }
+// Standby still has a command channel. Only act on a fresh power reading.
+let wakePlan=null,manualSleep=null,retryTimer=0,retries=0;
+function sameBall(a,b){return !!a&&!!b&&(a===b||!!a.id&&a.id===b.id)}
+function beginWake(){
+ wakePlan={target:dev,attempts:0,next:0,until:Date.now()+30000};
+}
+function waking(){return !!wakePlan&&wakePlan.attempts>0&&Date.now()<wakePlan.next}
+async function checkStandby(power){
+ const plan=wakePlan;
+ if(!plan||!power||!connected()||plan.target!==dev)return;
+ if(power!=='standby'||Date.now()>plan.until||otaRun||quiet||userDisc||sameBall(manualSleep,dev)){
+  wakePlan=null;return
+ }
+ if(document.hidden||Date.now()<plan.next)return;
+ if(plan.attempts>=2){wakePlan=null;return}
+ plan.attempts++;plan.next=Date.now()+3500;
+ const channel=chC;
+ try{
+  await gatt(()=>{if(plan===wakePlan&&channel===chC&&connected()&&!otaRun&&!userDisc)
+   return channel.writeValue(new TextEncoder().encode('wake'))});
+ }catch{}
+}
+async function wakeNow(){
+ if(!connected()||connBusy||otaRun||st.pm!=='standby'||waking())return;
+ manualSleep=null;beginWake();await checkStandby(st.pm)
+}
+// A slow advertising interval can delay restoration. Do not invoke the picker here.
+function retryRestore(){
+ if(retryTimer||retries>=4||!hasBall()||userDisc||document.hidden||otaRun||connected())return;
+ const delay=[1800,3500,6000,10000][retries++];
+ retryTimer=setTimeout(async()=>{
+  retryTimer=0;
+  if(document.hidden||userDisc||connBusy||otaRun||connected()||lookingUp||autoRun)return;
+  if(dev)await connect(false,true);else await restoreBall();
+ },delay)
+}
 // Look up permission in advance. Never open a chooser without a tap.
 async function restoreBall(){
  if(document.hidden||!navigator.bluetooth||!hasBall()||dev||userDisc||lookingUp||connBusy||otaRun)return;
@@ -2158,7 +2194,7 @@ async function restoreBall(){
    useBall(matches[0]);
    lookingUp=false;
    await connect(false,true);
-  }else connectionNote='Confirm your ball in the Bluetooth list.';
+  }else {connectionNote='Confirm your ball in the Bluetooth list.';if(!matches.length)retryRestore()}
  }catch{
   if(ticket===lookupVersion)connectionNote='Confirm your ball in the Bluetooth list.';
  }finally{
@@ -2173,6 +2209,8 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'){cmenuHide();if(findO
 function pickAll(){return connect(true)}
 async function connect(all=false,automatic=false){
  if(connBusy||(!automatic&&!quiet&&otaRun))return;
+ clearTimeout(retryTimer);retryTimer=0;
+ if(!automatic&&!quiet)retries=0;
  const silent=automatic||quiet;
  if(!navigator.bluetooth){if(!silent)ov('Open SmartFooty over HTTPS in a Bluetooth browser such as Bluefy.');return}
  if(silent&&(userDisc||!dev||(connected()&&chM)))return;
@@ -2216,17 +2254,32 @@ async function connect(all=false,automatic=false){
   chM=need(MOT);chS=need(STA);chC=need(CMD);chL=need(LOGC);chO=need(OTAC);chOS=byId[OTAST]||null;   // ...0007: v38+ only
   if(chM.removeEventListener)chM.removeEventListener('characteristicvaluechanged',onMotion);chM.addEventListener('characteristicvaluechanged',onMotion);
   chain=Promise.resolve();                                 // a fresh link starts with an empty queue
+  // Some sleeping sensors cannot subscribe until the wake command has arrived.
+  if(!silent)manualSleep=null;
+  wakePlan=null;
+  if(!otaRun&&!quiet&&!sameBall(dev,manualSleep)){
+   beginWake();
+   const statusChannel=chS;
+   try{
+    const value=await gatt(()=>statusChannel.readValue(),3000);
+    const fresh=JSON.parse(new TextDecoder().decode(value));
+    if(connected()&&statusChannel===chS&&fresh.pm){st=fresh;await checkStandby(fresh.pm)}
+   }catch{} // statusLoop retries a missing first reading
+  }
+  if(!connected())throw new Error('Connection lost during setup');
   await gatt(()=>chM.startNotifications());
   if(!connected())throw new Error('Connection lost during setup');
-  rememberBall(dev);connectionNote='';
+  rememberBall(dev);connectionNote='';retries=0;
   expectGone='';needAuto=true;prevHz=0;statusLoop();setTimeout(battFetch,3000);
  }catch(e){
   if(!picked&&all&&connected())return;
   if(dev&&connected()){try{dev.gatt.disconnect()}catch{}}
-  if(picked)useBall(null);
+  wakePlan=null;
+  if(picked&&!(savedBall.id&&dev?.id===savedBall.id))useBall(null);
+  if(dev&&!autoRun&&!quiet&&!otaRun&&(picked||!all))retryRestore();
   if(e.name!=='NotFoundError'||picked||silent){
    connectionNote=hasBall()?'Keep the ball awake and nearby, then tap Reconnect.':'Check that the ball is awake and nearby.';
-   if(!silent)ov('Could not connect. '+connectionNote+' Use Choose device to select another ball.');
+   if(!silent&&!retryTimer)ov('Could not connect. '+connectionNote+' Use Choose device to select another ball.');
   }
   idle();
  }finally{connBusy=false}
@@ -2354,7 +2407,7 @@ let loopId=0;
 async function statusLoop(){
  const me=++loopId;                                        // a reconnect starts a new loop; the old one stops
  while(connected()&&me==loopId){
-  if(!otaRun)try{const v=await gatt(()=>chS.readValue());const t=new TextDecoder().decode(v);if(t.length>2){st=JSON.parse(t);render();rssiUpdate(st.rs);}}catch(e){}
+  if(!otaRun)try{const v=await gatt(()=>chS.readValue());const t=new TextDecoder().decode(v);if(t.length>2&&me===loopId&&connected()){st=JSON.parse(t);await checkStandby(st.pm);if(me===loopId&&connected()){render();rssiUpdate(st.rs);}}}catch(e){}
   await sleep(1000);
  }
 }
@@ -2374,7 +2427,7 @@ function idle(){
  if(hasBall()&&!expectGone)$('psub').textContent=ballLabel()+' · '+(connectionNote||'Tap Reconnect.');
  if(!dev)$('psub').append(' Use ▾ to show all devices.');
 }
-function onGone(event){if(event&&event.target!==dev)return;kbSeq=null;kAir=null;kEnd=null;chM=chS=chC=chL=chO=chOS=null;chain=Promise.resolve();rsF=null;calEnd=0;rssiShow();idle();findShow();
+function onGone(event){if(event&&event.target!==dev)return;wakePlan=null;kbSeq=null;kAir=null;kEnd=null;chM=chS=chC=chL=chO=chOS=null;chain=Promise.resolve();rsF=null;calEnd=0;rssiShow();idle();findShow();
  if(userDisc||connBusy)return;
  if(!otaRun)autoReconnect();                               // a firmware update reconnects by itself
 }
@@ -2395,6 +2448,7 @@ async function autoReconnect(){
 }
 function resumeBall(){
  if(document.hidden||otaRun||quiet||userDisc||connBusy||connected())return;
+ clearTimeout(retryTimer);retryTimer=0;retries=0;
  if(!dev)restoreBall();else autoReconnect();
 }
 document.addEventListener('visibilitychange',resumeBall);
@@ -2402,10 +2456,17 @@ window.addEventListener('pageshow',event=>{if(event.persisted)resumeBall()});
 async function cmd(c){if(!connected())return;try{await gatt(()=>chC.writeValue(new TextEncoder().encode(c)));}catch(e){}}
 async function pwr(a){
  if(a=='off'&&!await ask('Power off?','Bluetooth stays on at a reduced rate. You can wake the ball here or connect a charger.','Power off',true))return;
- expectGone='';
+ wakePlan=null;expectGone='';
  await cmd(a);
 }
-async function sleepWake(){await cmd(st.pm=='standby'||st.pm=='off'?'wake':'sleep');}   // Bluetooth stays connected either way
+async function sleepWake(){
+ if(!connected()||otaRun||connBusy)return;
+ if(st.pm==='standby')return wakeNow();
+ wakePlan=null;
+ const off=st.pm==='off';
+ manualSleep=off?null:dev;
+ await cmd(off?'wake':'sleep');
+}   // Bluetooth stays connected either way
 // the log characteristic answers whatever was asked last, so one request-and-read at a time
 let logQ=Promise.resolve();
 function logTxn(f){const p=logQ.then(f,f);logQ=p.catch(()=>{});return p;}
@@ -2735,6 +2796,7 @@ async function sessionAction(action){
  const s=active();let t=Date.now();
  if(action==='start'&&!s){
   const name=await ask('Start session','Session name','Start session',false,new Date().getHours()<12?'Morning training':'Training');if(name===null)return;
+  if(connected()&&st.pm==='standby')wakeNow();
   t=Date.now();chosen=t;sessions.unshift({start:t,name:name.trim().slice(0,60)||'Training',breaks:[]});compare=false;filter='All';
  }else if(s){
   if(action==='end'&&!await ask('End session?','Your results will stay in Session history on this browser.','End session'))return;
@@ -2755,8 +2817,12 @@ function speak(t){if(voice&&'speechSynthesis' in window){const u=new SpeechSynth
 function status(){
  if(!document.body.classList.contains('sf'))return;
  const ok=connected()&&!connBusy,state=$('link').textContent;
- const message=ok?(st.pm==='standby'?'Asleep':st.pm==='off'?'Off':kevBusy?'Syncing…':!lastMotionAt||performance.now()-lastMotionAt>3000?'No live motion':'Connected'):!navigator.bluetooth?'Offline':lookingUp?'Checking…':state.startsWith('Reconnecting')?'Reconnecting…':connBusy?'Connecting…':hasBall()?'Reconnect':'Connect';
+ const message=ok?(st.pm==='standby'?(waking()?'Waking…':'Asleep'):st.pm==='off'?'Off':kevBusy?'Syncing…':!lastMotionAt||performance.now()-lastMotionAt>3000?'No live motion':'Connected'):!navigator.bluetooth?'Offline':lookingUp?'Checking…':state.startsWith('Reconnecting')?'Reconnecting…':connBusy?'Connecting…':hasBall()?'Reconnect':'Connect';
  const fresh=ok&&message==='Connected';
+ $('wakeBall').hidden=!ok||st.pm!=='standby';
+ $('wakeBall').disabled=waking()||otaRun;
+ $('wakeBall').textContent=waking()?'Waking…':'Wake ball';
+
  const alignButton=$(wide.matches?'quick':'modeTools').querySelector('[data-do=align]');
  if(alignButton){alignButton.disabled=!fresh;alignButton.title=fresh?'Align ball':'Live motion required to align the ball'}
  $('connectButton').disabled=connBusy||!navigator.bluetooth;
@@ -2789,7 +2855,7 @@ function status(){
  $('connectButton').textContent=ok?'Disconnect':label;
  $('pair').textContent=label;
  $('pair').disabled=$('connectButton').disabled=connBusy||lookingUp||!navigator.bluetooth;
- const help=lookingUp?'Checking permission…':connBusy?'Connecting…':connectionNote||'Keep your ball awake and nearby.';
+ const help=retryTimer?'Looking for your saved ball…':lookingUp?'Checking permission…':connBusy?'Connecting…':connectionNote||'Keep your ball awake and nearby.';
  const welcomeText=!navigator.bluetooth?'Web Bluetooth is unavailable here. Open the page over HTTPS in a compatible Bluetooth browser. Saved sessions are still available.':hasBall()?ballLabel()+' · '+help:'Turn on your ball and keep it nearby.';
  if($('welcomeHint').textContent!==welcomeText)$('welcomeHint').textContent=welcomeText;
  $('deviceHelp').textContent=ok?(wide.matches?'Connected to '+(DN||'your ball')+'.':''):navigator.bluetooth?(hasBall()?help+' ':'')+'Choose device shows all nearby devices. Readings may be from the last connection.':$('welcomeHint').textContent;
@@ -2834,6 +2900,7 @@ function go(dest){
  refresh();lastKey='';$('app').scrollTop=0;window.scrollTo(0,0)
 }
 function developer(){releaseView();
+ $('slp').disabled=false;
  if(field){field=false;theme=beforeField;themeApply()}$('slot1').querySelectorAll('button,select').forEach(el=>el.disabled=false);
  document.body.classList.remove('sf');home.append(cv);layout();setTab(TAB);lastKey='';window.scrollTo(0,0)
 }
